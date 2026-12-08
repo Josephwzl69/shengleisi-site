@@ -645,6 +645,20 @@ const WORD_PACKS = {
     ['storm','暴风雨','⛈️'], ['sword','宝剑','🗡️'], ['tower','高塔','🗼'], ['trap','陷阱','🪤'],
     ['treasure','宝藏','💎'], ['vampire','吸血鬼','🧛'], ['victory','胜利','🏆'], ['volcano','火山','🌋'],
     ['warrior','战士','🪖'], ['weapon','武器','💣'], ['witch','女巫','🧙‍♀️'], ['wizard','巫师','🧙']
+  ]},
+  city: { name: '城市发展 🏙️', words: [
+    ['innovation','创新','💡'], ['reform','改革','🛠️'], ['giant','巨大的；巨人','🧌'], ['transport','交通；运输','🚌'],
+    ['muddy','泥泞的','🟤'], ['theme','主题','🎯'], ['underground','地下的；地铁','🚇'], ['speed','速度','🏎️'],
+    ['crowded','拥挤的','👥'], ['convenient','方便的','👍'], ['southern','南方的','⬇️'], ['high-tech','高科技的','🤖'],
+    ['pioneer','先驱；先锋','🚩'], ['very','非常','🔥'], ['technology','科技','🔬'], ['industry','工业','🏭'],
+    ['lead','带领；领导','🧭'], ['move','移动；搬家','🚚'], ['wealth','财富','💰'], ['excellent','优秀的','🌟'],
+    ['educational','教育的','🎓'], ['award','奖；奖励','🏆'], ['public','公共的','🏛️'], ['citizen','公民','👤'],
+    ['greenway','绿道','🌳'], ['electric','电的；电动的','⚡'], ['planner','规划师','🗺️'], ['since','自从；自……以来','⏳'],
+    ['development','发展','📈'], ['pioneering','开创性的','🚀'], ['creativity','创造力','🎨'], ['certainly','当然；肯定地','💯'],
+    ['key','关键的；钥匙','🔑'], ['world-famous','世界闻名的','🌍'], ['already','已经','✅'], ['yet','还；已经','🤔'],
+    ['reporter','记者','📰'], ['line','线；排队','〰️'], ['step','步；台阶','👣'], ['wide','宽的','↔️'],
+    ['row','一排；一行','🪑'], ['villager','村民','👨‍🌾'], ['recent','最近的','✨'], ['hopeful','充满希望的','🌈'],
+    ['guest','客人','🧳'], ['tourism','旅游业','📸'], ['opinion','意见；看法','💬'], ['common','普通的；常见的','🔄']
   ]}
 };
 /* =====================================================================
@@ -781,6 +795,7 @@ const LS = {
 };
 let settings = Object.assign({ sound: true, autoRead: true, time: 10, count: 10, diff: 'normal' }, LS.get('settings', {}));
 let curPackId = LS.get('pack', 'school');
+let zombiePackId = LS.get('zpack', 'city');   // 打僵尸默认词包：城市发展（在首页选词包时同步更新）
 let customPack = LS.get('custom', null);           // {text, words:[[en,zh,em],...]}
 let wrongBook = LS.get('wrong', {});               // {enLower: {en, zh, em, n}}
 let progress = LS.get('progress', {});             // {packId: {level: stars}}
@@ -828,6 +843,7 @@ function allPackIds() {
   return ids;
 }
 if (!allPackIds().includes(curPackId)) curPackId = 'school';
+if (!allPackIds().includes(zombiePackId)) zombiePackId = 'city';
 
 /* ---------------- utils ---------------- */
 const $ = id => document.getElementById(id);
@@ -953,16 +969,17 @@ function renderHome() {
     const b = document.createElement('button');
     b.className = 'chip' + (id === curPackId ? ' on' : '');
     b.innerHTML = packName(id) + ' <span class="cnt">' + n + ' 词</span>';
-    b.onclick = () => { curPackId = id; LS.set('pack', id); sndClick(); renderHome(); };
+    b.onclick = () => { curPackId = id; LS.set('pack', id); zombiePackId = id; LS.set('zpack', id); sndClick(); renderHome(); };
     wrap.appendChild(b);
   });
   $('wrong-count').textContent = wrongList().length;
   syncHeaderSound();
 }
 function syncHeaderSound() { $('btn-sound').textContent = settings.sound ? '🔊' : '🔇'; }
-function guardPack() {
-  if (packWords(curPackId).length < MIN_PACK_WORDS) {
-    alert('「' + packName(curPackId) + '」只有 ' + packWords(curPackId).length + ' 个词，至少要 ' + MIN_PACK_WORDS + ' 个词才能开始哦！\n请到右上角 ⚙️ 老师词库里多加几个词。');
+function guardPack(id) {
+  id = id || curPackId;
+  if (packWords(id).length < MIN_PACK_WORDS) {
+    alert('「' + packName(id) + '」只有 ' + packWords(id).length + ' 个词，至少要 ' + MIN_PACK_WORDS + ' 个词才能开始哦！\n请到右上角 ⚙️ 老师词库里多加几个词。');
     return false;
   }
   return true;
@@ -990,7 +1007,8 @@ function openSetup(mode, level) {
   document.querySelector('#setup-diff-group .lab').textContent =
     mode === 'zombie' ? '🧟 僵尸速度' : mode === 'siege' ? '👹 怪物强度' : '🤖 电脑难度';
   $('setup-count-group').style.display = (mode === 'zombie' || mode === 'siege') ? 'none' : '';
-  $('setup-note').textContent = '当前词包：' + packName(curPackId) + '（' + packWords(curPackId).length + ' 个词）';
+  const effPack = (mode === 'zombie') ? zombiePackId : curPackId;
+  $('setup-note').textContent = '当前词包：' + packName(effPack) + '（' + packWords(effPack).length + ' 个词）';
   segInit($('setup-diff'), settings.diff, v => { settings.diff = v; saveSettings(); });
   segInit($('setup-time'), settings.time, v => { settings.time = parseInt(v, 10); saveSettings(); });
   segInit($('setup-count'), settings.count, v => { settings.count = parseInt(v, 10); saveSettings(); });
@@ -1413,6 +1431,7 @@ $('btn-save-pack').onclick = () => {
   LS.set('custom', customPack);
   $('ta-custom').value = customPack.text;   // 回显最终词表（含自动配好的图）
   curPackId = 'custom'; LS.set('pack', 'custom');
+  zombiePackId = 'custom'; LS.set('zpack', 'custom');
   msg.className = 'msg';
   msg.textContent = '✅ 已保存 ' + words.length + ' 个词，并设为当前词包！' +
     (auto ? ' 🔤 其中 ' + auto + ' 个词已自动配图（见上方词表）。' : '') +
@@ -1430,6 +1449,7 @@ function openSettingsRefresh() {
 $('btn-default-pack').onclick = () => {
   customPack = null; LS.del('custom');
   if (curPackId === 'custom') { curPackId = 'school'; LS.set('pack', 'school'); }
+  if (zombiePackId === 'custom') { zombiePackId = 'city'; LS.set('zpack', 'city'); }
   $('ta-custom').value = '';
   const msg = $('set-msg'); msg.className = 'msg';
   msg.textContent = '↩️ 已恢复默认词包，自定义词库已删除。';
@@ -1448,10 +1468,10 @@ const Z_SPEED = { easy: 1.6, normal: 2.3, hard: 3.1 };  // 基础推进速度：
 const Z_BASE_Y = 82;                                      // 基地线（top %）
 
 function startZombie() {
-  if (!guardPack()) return;
+  if (!guardPack(zombiePackId)) return;
   quitGame(); D.done = true; quitZombie(); quitSiege(); stopTimer(); stopSpeak();
   Object.assign(Z, {
-    pool: packWords(curPackId).map(toWord),
+    pool: packWords(zombiePackId).map(toWord),
     over: false, locked: false,
     wave: 1, kills: 0, score: 0, right: 0, answered: 0,
     hearts: 3, zombies: [], cur: null, startAt: Date.now(), spawnT: 0
@@ -1613,7 +1633,7 @@ function quitZombie() {
 }
 $('z-speak').onclick = () => { if (Z.cur) speak(Z.cur.target.en, true); };
 $('quit-zombie').onclick = e => { e.preventDefault(); quitZombie(); stopTimer(); stopSpeak(); show('home'); };
-$('go-zombie').onclick = () => { sndClick(); if (guardPack()) openSetup('zombie'); };
+$('go-zombie').onclick = () => { sndClick(); if (guardPack(zombiePackId)) openSetup('zombie'); };
 
 /* =====================================================================
    SIEGE （怪物攻城 · 4–7 年级高强度对战）
