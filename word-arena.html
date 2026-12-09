@@ -286,6 +286,92 @@
   @keyframes ultPulse { from{ transform:scale(1);} to{ transform:scale(1.04);} }
   #s-ult:active { transform:translateY(3px); }
 
+  /* ---------- duel2 （真人对决 · 写实决斗） ---------- */
+  .btn-duel2 { background:linear-gradient(135deg,#1c0b10 0%,#5f1216 52%,#8a6d1f 130%); }
+  #screen-duel2 { background:linear-gradient(180deg,#070a18 0%, #141126 100%); border-radius:14px; color:#ece5d8; }
+  #screen-duel2 .hud { color:#d8c9a3; }
+  #screen-duel2 .hud .score { color:#ffca28; }
+  #screen-duel2 .timer-track { background:#2a2438; }
+  #screen-duel2 .q-card { background:#1d1830; box-shadow:0 4px 14px rgba(0,0,0,.55); }
+  #screen-duel2 .q-word { color:#ffe9b0; }
+  #screen-duel2 .q-zh { color:#b8ab90; }
+  #screen-duel2 .q-prompt { color:#7d7398; }
+  #screen-duel2 .speak-btn { background:#2c2544; }
+  #screen-duel2 .opt { background:#241d3a; border-color:#4a3a2a; color:#f3ead8; }
+  #screen-duel2 .opt:active { background:#2f2450; }
+  #screen-duel2 .opt.right { background:#1d4023; border-color:#66bb6a; color:#e8f5e9; }
+  #screen-duel2 .opt.wrong { background:#4d1420; border-color:#ef5350; color:#ffebee; }
+  #screen-duel2 .hint { color:#6f658c; }
+  .d2-top { display:flex; align-items:stretch; gap:8px; margin-bottom:10px; }
+  .d2-pinfo { flex:1; min-width:0; }
+  .d2-pinfo.r .d2-name { text-align:right; }
+  .d2-name { font-size:14px; font-weight:800; color:#f0e6cf; margin-bottom:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .d2-rank { font-size:11px; font-weight:700; color:#0d0d14; background:linear-gradient(135deg,#d8b45a,#a87f24); border-radius:6px; padding:1px 6px; margin:0 3px; vertical-align:1px; }
+  .d2-vsbadge {
+    flex:none; align-self:center; font-size:19px; font-weight:900; font-style:italic; color:#ff7043;
+    text-shadow:0 0 12px rgba(255,87,34,.65); letter-spacing:1px;
+  }
+  .d2-hp-track { position:relative; height:17px; background:#221c33; border-radius:6px; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(216,180,90,.35), inset 0 2px 5px rgba(0,0,0,.7); }
+  .d2-hp-ghost, .d2-hp-main { position:absolute; top:0; bottom:0; left:0; border-radius:6px; }
+  .d2-hp-ghost { background:rgba(255,224,150,.55); transition:width .85s ease .35s; z-index:1; }
+  .d2-hp-main { transition:width .22s ease; z-index:2; }
+  .d2-hp-main.p { background:linear-gradient(90deg,#2e9e63,#7fd069); }
+  .d2-hp-main.o { background:linear-gradient(90deg,#e0483e,#8e1414); }
+  .d2-hp-track.opp .d2-hp-ghost, .d2-hp-track.opp .d2-hp-main { left:auto; right:0; }
+  .d2-hp-num { position:absolute; top:0; z-index:3; font-size:11px; font-weight:800; color:#fff; line-height:17px; text-shadow:0 1px 2px rgba(0,0,0,.85); padding:0 6px; }
+  .d2-hp-track .d2-hp-num { right:0; }
+  .d2-hp-track.opp .d2-hp-num { right:auto; left:0; }
+  .d2-field {
+    position:relative; height:238px; border-radius:18px; overflow:hidden; margin-bottom:10px;
+    background:
+      radial-gradient(ellipse 55% 46% at 22% -6%, rgba(255,214,140,.30), rgba(255,214,140,0) 62%),
+      radial-gradient(ellipse 55% 46% at 78% -6%, rgba(255,170,110,.24), rgba(255,170,110,0) 62%),
+      linear-gradient(180deg,#0a0d24 0%, #251640 30%, #5c2418 55%, #a34d1c 72%, #40200f 84%, #170b06 100%);
+    box-shadow:inset 0 0 0 3px rgba(216,180,90,.28), inset 0 -34px 44px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.45);
+  }
+  .d2-field.shake { animation:d2Shake .3s ease; }
+  @keyframes d2Shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-5px);} 40%{transform:translateX(5px);} 60%{transform:translateX(-3px);} 80%{transform:translateX(3px);} }
+  .d2-ground {
+    position:absolute; left:0; right:0; bottom:0; height:24%; z-index:1;
+    background:linear-gradient(180deg, rgba(255,150,70,.20) 0%, rgba(64,30,12,.55) 26%, rgba(10,5,3,.92) 100%);
+    border-top:1px solid rgba(255,190,100,.35);
+  }
+  .d2-banner {
+    position:absolute; top:30%; left:0; right:0; z-index:6; text-align:center;
+    font-size:27px; font-weight:900; letter-spacing:2px; color:#ffd54f;
+    text-shadow:0 2px 0 #000, 0 0 22px rgba(255,110,30,.75);
+    opacity:0; transform:scale(.7); pointer-events:none; transition:all .25s;
+  }
+  .d2-banner.show { opacity:1; transform:scale(1); }
+  .d2-fighter { position:absolute; bottom:9%; width:158px; z-index:3; transition:transform .18s ease, opacity .55s ease, filter .2s ease; }
+  .d2-fighter svg { display:block; width:100%; height:auto; filter:drop-shadow(0 6px 7px rgba(0,0,0,.55)); }
+  .d2-fighter.p { left:4%; }
+  .d2-fighter.o { right:4%; }
+  .d2-fighter.o .flip { transform:scaleX(-1); }
+  .d2-fighter.p.lunge { transform:translateX(38px); }
+  .d2-fighter.o.lunge { transform:translateX(-38px); }
+  .d2-fighter.p.hit { animation:d2HitP .32s ease; }
+  .d2-fighter.o.hit { animation:d2HitO .32s ease; }
+  @keyframes d2HitP { 0%{transform:translateX(0); filter:brightness(1);} 30%{transform:translateX(-11px); filter:brightness(2.1);} 100%{transform:translateX(0); filter:brightness(1);} }
+  @keyframes d2HitO { 0%{transform:translateX(0); filter:brightness(1);} 30%{transform:translateX(11px); filter:brightness(2.1);} 100%{transform:translateX(0); filter:brightness(1);} }
+  .d2-fighter.down { transform:rotate(-74deg) translateY(30px) !important; opacity:.22; transform-origin:70% 88%; }
+  .d2-slash {
+    position:absolute; top:26%; width:118px; height:15px; z-index:5; pointer-events:none;
+    background:linear-gradient(90deg, rgba(255,255,255,0) 0%, #fff 38%, #ffb74d 62%, rgba(255,120,40,0) 100%);
+    border-radius:99px; box-shadow:0 0 18px 5px rgba(255,170,60,.75);
+    animation:d2SlashA .34s ease-out forwards;
+  }
+  @keyframes d2SlashA { 0%{opacity:0; transform:rotate(-26deg) scaleX(.4);} 35%{opacity:1; transform:rotate(-26deg) scaleX(1.15);} 100%{opacity:0; transform:rotate(-26deg) scaleX(1.3) translateX(10px);} }
+  .d2-dmg {
+    position:absolute; top:16%; z-index:6; font-size:24px; font-weight:900; color:#ffd54f;
+    text-shadow:0 2px 0 #000, 0 0 10px rgba(0,0,0,.7); pointer-events:none;
+    transform:translateX(-50%); animation:d2DmgUp .78s ease-out forwards;
+  }
+  .d2-dmg.hurt { color:#ff5252; }
+  .d2-dmg.crit { font-size:33px; color:#ff9100; }
+  @keyframes d2DmgUp { 0%{opacity:1; margin-top:0;} 100%{opacity:0; margin-top:-52px;} }
+  .d2-status { text-align:center; font-size:14px; color:#c9b995; min-height:20px; margin-bottom:8px; }
+
   /* ---------- toddler ---------- */
   .t-topbar { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
   .t-jar {
@@ -374,6 +460,7 @@
     <button class="big-btn btn-teal" id="go-duel">👥 双人对战<small>面对面同屏 PK，先答对的得分</small></button>
     <button class="big-btn btn-lime" id="go-zombie">🧟 打僵尸<small>答对单词打僵尸，守住我们的基地</small></button>
     <button class="big-btn btn-blood" id="go-siege">⚔️ 怪物攻城<small>4–7 年级挑战 · 怪物大军压境，连击加大招守住基地！</small></button>
+    <button class="big-btn btn-duel2" id="go-duel2">🥷 真人对决<small>5–7 年级 · 和高手过招，拼手速拼单词</small></button>
     <button class="big-btn btn-sky" id="go-toddler">🐣 幼儿配图<small>听声音找图片，没有计时，慢慢玩</small></button>
     <button class="big-btn btn-pink" id="go-wrong">📕 我的错词本<small>答错的词都在这里 · 已收集 <span id="wrong-count">0</span> 个</small></button>
     <p class="hint" style="text-align:center;">老师/家长点右上角 ⚙️ 可以换成自己准备的单词哦</p>
@@ -400,7 +487,7 @@
           <button data-v="hard">😎 困难</button>
         </div>
       </div>
-      <div class="opt-group">
+      <div class="opt-group" id="setup-time-group">
         <div class="lab">⏱ 每题时间</div>
         <div class="seg" id="setup-time">
           <button data-v="5">5 秒</button>
@@ -512,6 +599,41 @@
     </div>
     <div class="opts" id="s-opts"></div>
     <p class="hint" style="text-align:center; margin-top:14px;"><a href="#" id="quit-siege" style="color:#8d7bb5;">退出这局</a></p>
+  </section>
+
+  <!-- ============ DUEL2 （真人对决） ============ -->
+  <section id="screen-duel2" class="screen hidden">
+    <div class="d2-top">
+      <div class="d2-pinfo">
+        <div class="d2-name">🧑 你 <span class="d2-rank">无名挑战者</span></div>
+        <div class="d2-hp-track"><div class="d2-hp-ghost" id="d2-hpg-p" style="width:100%"></div><div class="d2-hp-main p" id="d2-hp-p" style="width:100%"></div><span class="d2-hp-num" id="d2-hp-pt">100</span></div>
+      </div>
+      <div class="d2-vsbadge">VS</div>
+      <div class="d2-pinfo r">
+        <div class="d2-name">🥷 <span id="d2-opp-name">青锋学员</span> <span class="d2-rank" id="d2-opp-rank">青铜三段</span></div>
+        <div class="d2-hp-track opp"><div class="d2-hp-ghost" id="d2-hpg-o" style="width:100%"></div><div class="d2-hp-main o" id="d2-hp-o" style="width:100%"></div><span class="d2-hp-num" id="d2-hp-ot">100</span></div>
+      </div>
+    </div>
+    <div class="d2-field" id="d2-field">
+      <div class="d2-ground"></div>
+      <div class="d2-banner" id="d2-banner"></div>
+      <div class="d2-fighter p" id="d2-fighter-p"></div>
+      <div class="d2-fighter o" id="d2-fighter-o"></div>
+    </div>
+    <div class="hud">
+      <span id="d2-round">⚔️ 第 1 战 / 共 3 战</span>
+      <span id="d2-combo">🔥 连击 ×0</span>
+      <span class="score" id="d2-score">⭐ 0</span>
+    </div>
+    <div class="d2-status" id="d2-status"></div>
+    <div class="timer-track" id="d2-timer-track"><div class="timer-fill" id="d2-timer-fill"></div></div>
+    <div class="q-card">
+      <button class="speak-btn" id="d2-speak" title="读一读">🔊</button>
+      <div id="d2-q-main"></div>
+      <div class="q-prompt" id="d2-q-prompt"></div>
+    </div>
+    <div class="opts" id="d2-opts"></div>
+    <p class="hint" style="text-align:center; margin-top:14px;"><a href="#" id="quit-duel2" style="color:#6f658c;">退出这局</a></p>
   </section>
 
   <!-- ============ TODDLER ============ -->
@@ -886,7 +1008,7 @@ function speak(text, force) {
 function stopSpeak() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
 
 /* ---------------- screen nav ---------------- */
-const SCREENS = ['home', 'levels', 'setup', 'game', 'duel', 'zombie', 'siege', 'toddler', 'toddlerEnd', 'result', 'wrong', 'settings'];
+const SCREENS = ['home', 'levels', 'setup', 'game', 'duel', 'zombie', 'siege', 'duel2', 'toddler', 'toddlerEnd', 'result', 'wrong', 'settings'];
 function show(name) {
   SCREENS.forEach(s => $('screen-' + s).classList.toggle('hidden', s !== name));
   window.scrollTo(0, 0);
@@ -1002,13 +1124,16 @@ function openSetup(mode, level) {
     mode === 'battle' ? '🤖 打电脑 · 对局设置' :
     mode === 'zombie' ? '🧟 打僵尸 · 对局设置' :
     mode === 'siege'  ? '⚔️ 怪物攻城 · 对局设置' :
+    mode === 'duel2'  ? '🥷 真人对决 · 对局设置' :
     mode === 'level'  ? '🏯 第 ' + setupLevel + ' 关 · 对局设置' : '📕 错词复习 · 对局设置';
   $('setup-diff-group').style.display = (mode === 'battle' || mode === 'zombie' || mode === 'siege') ? '' : 'none';
   document.querySelector('#setup-diff-group .lab').textContent =
     mode === 'zombie' ? '🧟 僵尸速度' : mode === 'siege' ? '👹 怪物强度' : '🤖 电脑难度';
-  $('setup-count-group').style.display = (mode === 'zombie' || mode === 'siege') ? 'none' : '';
+  $('setup-count-group').style.display = (mode === 'zombie' || mode === 'siege' || mode === 'duel2') ? 'none' : '';
+  $('setup-time-group').style.display = (mode === 'duel2') ? 'none' : '';
   const effPack = (mode === 'zombie') ? zombiePackId : curPackId;
-  $('setup-note').textContent = '当前词包：' + packName(effPack) + '（' + packWords(effPack).length + ' 个词）';
+  $('setup-note').textContent = '当前词包：' + packName(effPack) + '（' + packWords(effPack).length + ' 个词）' +
+    (mode === 'duel2' ? '　真人对决规则：每题限时 8 秒，答得越快伤害越高，连对有连击加成；答错、超时或被对手抢先，对方就会攻击你。连胜三位高手夺冠，每胜一场恢复 30 点体力。' : '');
   segInit($('setup-diff'), settings.diff, v => { settings.diff = v; saveSettings(); });
   segInit($('setup-time'), settings.time, v => { settings.time = parseInt(v, 10); saveSettings(); });
   segInit($('setup-count'), settings.count, v => { settings.count = parseInt(v, 10); saveSettings(); });
@@ -1020,6 +1145,7 @@ $('setup-start').onclick = () => {
   if (setupMode === 'review') startReview();
   else if (setupMode === 'zombie') startZombie();
   else if (setupMode === 'siege') startSiege();
+  else if (setupMode === 'duel2') startDuel2();
   else if (setupMode === 'level') startSingle('level', setupLevel);
   else startSingle('battle', 3);
 };
@@ -1932,6 +2058,270 @@ function quitSiege() {
 $('s-speak').onclick = () => { if (S.cur) speak(S.cur.target.en, true); };
 $('quit-siege').onclick = e => { e.preventDefault(); quitSiege(); stopTimer(); stopSpeak(); show('home'); };
 $('go-siege').onclick = () => { sndClick(); if (guardPack()) openSetup('siege'); };
+
+/* =====================================================================
+   DUEL2 （真人对决 · 写实风 1v1 决斗，5–7 年级）
+   ===================================================================== */
+const D2 = {};
+const D2_TIME = 8; // 每题限时（秒）
+const D2_OPPS = [
+  { name: '青锋学员', rank: '青铜三段', accent: '#4fc3f7', art: 'a', react: 6200, acc: 0.55, dmg: 10, intro: '青锋学员拔剑出鞘：「先接我三招！」' },
+  { name: '疾风剑客', rank: '白银一段', accent: '#cfd8dc', art: 'b', react: 5000, acc: 0.70, dmg: 13, intro: '疾风剑客身形如风：「小心，我的剑比声音快。」' },
+  { name: '影子大师', rank: '黄金宗师', accent: '#b388ff', art: 'c', react: 3900, acc: 0.85, dmg: 16, intro: '影子大师无声无息：「你，看不清我的剑。」' }
+];
+function fighterSVG(accent, art) {
+  const dark = '#12121c';
+  const body =
+    '<path d="M84,52 C58,56 38,74 28,102 C44,98 62,88 76,74 C84,66 88,60 84,52 Z" fill="' + accent + '" opacity=".85"/>' +
+    '<path d="M88,104 L62,132 L40,154 L48,161 L72,142 L94,120 Z"/>' +
+    '<path d="M98,102 L122,130 L136,156 L126,161 L108,138 L90,118 Z"/>' +
+    '<path d="M84,44 C95,40 106,46 109,58 L116,98 L86,103 L79,62 C79,52 80,47 84,44 Z"/>' +
+    '<path d="M82,58 L54,80 L58,88 L84,70 Z"/>' +
+    '<path d="M106,56 L142,68 L140,77 L107,68 Z"/>' +
+    '<circle cx="95" cy="34" r="11"/>' +
+    '<path d="M95,23 C99,15 107,13 111,15 C106,18 102,21 101,25 Z"/>';
+  const gear =
+    '<path d="M84,94 L117,90 L118,99 L85,103 Z" fill="' + accent + '"/>' +
+    '<rect x="83" y="27" width="24" height="5" rx="2" transform="rotate(-6 95 30)" fill="' + accent + '"/>' +
+    '<path d="M85,32 C73,36 64,43 60,52 C69,49 78,43 86,37 Z" fill="' + accent + '"/>' +
+    '<circle cx="146" cy="72" r="5"/>' +
+    '<polygon points="140,66 157,70 156,76 139,72" fill="#2a2a35"/>' +
+    '<polygon points="152,61 159,62 157,81 150,80" fill="' + accent + '"/>' +
+    '<polygon points="156,64 219,40 221,46 158,74" fill="#b0bec5"/>' +
+    '<polygon points="156,64 219,40 220,43 158,69" fill="#eceff1"/>';
+  let extra = '';
+  if (art === 'b') extra = '<polygon points="88,103 50,124 52,130 90,111" fill="#90a4ae"/>';
+  if (art === 'c') extra =
+    '<ellipse cx="104" cy="173" rx="86" ry="9" fill="' + accent + '" opacity=".22"/>' +
+    '<path d="M81,37 C81,19 109,19 109,37 C109,44 104,48 95,48 C86,48 81,44 81,37 Z"/>' +
+    '<circle cx="101" cy="34" r="2" fill="' + accent + '"/>';
+  return '<svg viewBox="0 0 220 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<ellipse cx="104" cy="174" rx="72" ry="7" fill="#000" opacity=".38"/>' + extra +
+    '<g fill="' + accent + '" opacity=".45" transform="translate(3.2,0)">' + body + '</g>' +
+    '<g fill="' + dark + '">' + body + '</g>' + gear + '</svg>';
+}
+function startDuel2() {
+  if (!guardPack()) return;
+  quitGame(); D.done = true; quitZombie(); quitSiege(); T.over = true; stopTimer(); stopSpeak();
+  quitDuel2();
+  Object.assign(D2, {
+    pool: packWords(curPackId).map(toWord),
+    over: false, locked: false,
+    hpP: 100, hpO: 100, oppIdx: 0, defeated: 0,
+    combo: 0, bestCombo: 0, score: 0, right: 0, answered: 0, dmgDealt: 0,
+    cur: null, aiT: null, startAt: Date.now(), token: (D2.token || 0) + 1
+  });
+  $('d2-fighter-p').innerHTML = fighterSVG('#ffb300', 'hero');
+  $('d2-fighter-p').classList.remove('down', 'hit', 'lunge');
+  show('duel2');
+  d2SetupOpponent();
+  d2UpdateHud();
+  d2Next();
+}
+function quitDuel2() {
+  D2.over = true;
+  D2.token = (D2.token || 0) + 1;
+  if (D2.aiT) { clearTimeout(D2.aiT); D2.aiT = null; }
+}
+function d2Opp() { return D2_OPPS[D2.oppIdx]; }
+function d2SetupOpponent() {
+  const opp = d2Opp();
+  D2.hpO = 100;
+  $('d2-opp-name').textContent = opp.name;
+  $('d2-opp-rank').textContent = opp.rank;
+  const fo = $('d2-fighter-o');
+  fo.classList.remove('down', 'hit', 'lunge');
+  fo.innerHTML = '<div class="flip">' + fighterSVG(opp.accent, opp.art) + '</div>';
+  $('d2-round').textContent = '⚔️ 第 ' + (D2.oppIdx + 1) + ' 战 / 共 3 战';
+  $('d2-status').textContent = opp.intro;
+  d2UpdateHp();
+  d2Banner('第 ' + (D2.oppIdx + 1) + ' 战 · ' + opp.name);
+}
+function d2UpdateHp() {
+  const p = Math.max(0, D2.hpP), o = Math.max(0, D2.hpO);
+  $('d2-hp-p').style.width = p + '%'; $('d2-hpg-p').style.width = p + '%';
+  $('d2-hp-o').style.width = o + '%'; $('d2-hpg-o').style.width = o + '%';
+  $('d2-hp-pt').textContent = p;
+  $('d2-hp-ot').textContent = o;
+}
+function d2UpdateHud() {
+  $('d2-combo').textContent = '🔥 连击 ×' + D2.combo;
+  $('d2-score').textContent = '⭐ ' + D2.score;
+}
+function d2Banner(txt) {
+  const b = $('d2-banner');
+  b.textContent = txt; b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), 1300);
+}
+function d2BuildQuestion() {
+  const target = D2.pool[Math.floor(Math.random() * D2.pool.length)];
+  const ds = pickDistractors(D2.pool, target, 3, D2.oppIdx >= 1);
+  return { target, type: 'mean', opts: shuffle([target].concat(ds)) };
+}
+function d2Next() {
+  if (D2.over) return;
+  const q = d2BuildQuestion();
+  D2.cur = q; D2.locked = false;
+  $('d2-q-main').innerHTML = questionHTML(q, false);
+  $('d2-q-prompt').textContent = promptText(q);
+  const box = $('d2-opts'); box.innerHTML = '';
+  q.opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.textContent = optLabel(q, o);
+    b.onclick = () => d2Answer(o, b);
+    box.appendChild(b);
+  });
+  $('d2-status').textContent = d2Opp().name + ' 凝神盯着你——抢先答对，打出伤害！';
+  speak(q.target.en);
+  startTimer(D2_TIME, $('d2-timer-fill'), $('d2-timer-track'), d2Timeout);
+  const tok = D2.token;
+  const delay = d2Opp().react * (0.85 + Math.random() * 0.35);
+  D2.aiT = setTimeout(() => d2AiStrike(tok), delay);
+}
+function d2Mark(chosenBtn) {
+  [...$('d2-opts').children].forEach(b => {
+    b.disabled = true;
+    if (b.textContent === optLabel(D2.cur, D2.cur.target) && b !== chosenBtn) b.classList.add('right');
+  });
+}
+function d2OppDmg() { return d2Opp().dmg + Math.floor(Math.random() * 3); }
+function d2Attack(byPlayer, dmg) {
+  const atk = $(byPlayer ? 'd2-fighter-p' : 'd2-fighter-o');
+  const vic = $(byPlayer ? 'd2-fighter-o' : 'd2-fighter-p');
+  atk.classList.remove('lunge'); void atk.offsetWidth; atk.classList.add('lunge');
+  setTimeout(() => atk.classList.remove('lunge'), 240);
+  vic.classList.remove('hit'); void vic.offsetWidth; vic.classList.add('hit');
+  const s = document.createElement('div');
+  s.className = 'd2-slash';
+  if (byPlayer) { s.style.right = '9%'; } else { s.style.left = '9%'; }
+  $('d2-field').appendChild(s);
+  setTimeout(() => s.remove(), 380);
+  const d = document.createElement('div');
+  d.className = 'd2-dmg' + (byPlayer ? '' : ' hurt') + (dmg >= 22 ? ' crit' : '');
+  d.textContent = '-' + dmg;
+  d.style.left = byPlayer ? '76%' : '24%';
+  $('d2-field').appendChild(d);
+  setTimeout(() => d.remove(), 800);
+  if (byPlayer) {
+    D2.hpO = Math.max(0, D2.hpO - dmg);
+    tone(210, .1, 'sawtooth', .08, 0); tone(1250, .07, 'square', .05, .03);
+  } else {
+    D2.hpP = Math.max(0, D2.hpP - dmg);
+    tone(130, .22, 'sawtooth', .08, 0);
+    const fld = $('d2-field');
+    fld.classList.remove('shake'); void fld.offsetWidth; fld.classList.add('shake');
+  }
+  d2UpdateHp();
+}
+function d2Answer(o, btn) {
+  if (D2.locked || D2.over) return;
+  D2.locked = true; stopTimer();
+  if (D2.aiT) { clearTimeout(D2.aiT); D2.aiT = null; }
+  const ok = o.en === D2.cur.target.en;
+  if (btn) btn.classList.add(ok ? 'right' : 'wrong');
+  d2Mark(btn);
+  D2.answered++;
+  if (ok) {
+    D2.right++;
+    D2.combo++;
+    if (D2.combo > D2.bestCombo) D2.bestCombo = D2.combo;
+    const frac = timerTotal ? Math.max(0, timerEnd - Date.now()) / (timerTotal * 1000) : 0;
+    const dmg = Math.round(10 + frac * 8 + Math.min(8, (D2.combo - 1) * 2));
+    D2.dmgDealt += dmg;
+    D2.score += dmg + (D2.combo >= 3 ? D2.combo : 0);
+    sndRight();
+    $('d2-status').textContent = D2.combo >= 3 ? '漂亮！连击 ×' + D2.combo + '，剑势如虹！' : '命中！你的剑更快！';
+    d2Attack(true, dmg);
+    d2UpdateHud();
+    if (D2.hpO <= 0) return d2OppDown();
+    setTimeout(d2Next, 820);
+  } else {
+    addWrong(D2.cur.target);
+    D2.combo = 0;
+    sndWrong();
+    $('d2-status').textContent = '答错了！' + d2Opp().name + ' 抓住破绽反击！';
+    d2Attack(false, d2OppDmg());
+    d2UpdateHud();
+    if (D2.hpP <= 0) return endDuel2(false);
+    setTimeout(d2Next, 1200);
+  }
+}
+function d2Timeout() {
+  if (D2.locked || D2.over) return;
+  D2.locked = true;
+  if (D2.aiT) { clearTimeout(D2.aiT); D2.aiT = null; }
+  d2Mark(null);
+  addWrong(D2.cur.target);
+  D2.answered++;
+  D2.combo = 0;
+  sndWrong();
+  $('d2-status').textContent = '太慢了！' + d2Opp().name + ' 出手了！';
+  d2Attack(false, d2OppDmg());
+  d2UpdateHud();
+  if (D2.hpP <= 0) return endDuel2(false);
+  setTimeout(d2Next, 1200);
+}
+function d2AiStrike(tok) {
+  if (tok !== D2.token || D2.over || D2.locked) return;
+  if ($('screen-duel2').classList.contains('hidden')) return;
+  const opp = d2Opp();
+  if (Math.random() > opp.acc) {
+    $('d2-status').textContent = opp.name + ' 迟疑了一下——好机会，快答！';
+    tone(330, .12, 'sine', .05, 0);
+    return;
+  }
+  D2.locked = true; stopTimer();
+  d2Mark(null);
+  addWrong(D2.cur.target);
+  D2.answered++;
+  D2.combo = 0;
+  sndWrong();
+  $('d2-status').textContent = opp.name + ' 抢先答对，出手了！';
+  d2Attack(false, d2OppDmg());
+  d2UpdateHud();
+  if (D2.hpP <= 0) return endDuel2(false);
+  setTimeout(d2Next, 1200);
+}
+function d2OppDown() {
+  const opp = d2Opp();
+  D2.defeated++;
+  D2.score += 50;
+  $('d2-fighter-o').classList.add('down');
+  d2Banner('💥 击败 ' + opp.name + '！');
+  tone(98, .4, 'sawtooth', .08, 0); tone(784, .25, 'sine', .06, .1);
+  d2UpdateHud();
+  if (D2.oppIdx >= D2_OPPS.length - 1) {
+    setTimeout(() => endDuel2(true), 1000);
+    return;
+  }
+  D2.oppIdx++;
+  D2.hpP = Math.min(100, D2.hpP + 30);
+  setTimeout(() => {
+    if (D2.over) return;
+    d2SetupOpponent();
+    d2UpdateHp();
+    d2Next();
+  }, 1800);
+}
+function endDuel2(win) {
+  if (D2.over) return;
+  D2.over = true;
+  quitDuel2();
+  stopTimer(); stopSpeak();
+  const total = Math.max(1, D2.answered);
+  const acc = Math.round(D2.right / total * 100);
+  showResult({
+    emoji: win ? '🥷' : '💪',
+    title: win ? '三战全胜！你就是单词擂台之王！' : '惜败给' + d2Opp().name + '，再来挑战！',
+    score: D2.score, acc, right: D2.right, total: D2.answered,
+    ms: Date.now() - D2.startAt, win,
+    stats: [[D2.defeated, '击败对手'], ['×' + D2.bestCombo, '最高连击'], [D2.dmgDealt, '总伤害'], [Math.max(0, D2.hpP), '剩余体力']],
+    again: () => startDuel2()
+  });
+}
+$('d2-speak').onclick = () => { if (D2.cur) speak(D2.cur.target.en, true); };
+$('quit-duel2').onclick = e => { e.preventDefault(); quitDuel2(); stopTimer(); stopSpeak(); show('home'); };
+$('go-duel2').onclick = () => { sndClick(); if (guardPack()) openSetup('duel2'); };
 
 /* =====================================================================
    TODDLER （幼儿配图）
