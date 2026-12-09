@@ -504,6 +504,93 @@
     100% { opacity:0; transform:translateX(-50%) translateY(-62px) scale(.96); }
   }
   .d2-status { text-align:center; font-size:14px; color:#c9b995; min-height:20px; margin-bottom:8px; }
+  /* ---------- duel2 v3（大型游戏版：战役 / 回合 / 必杀 / 暴击格挡 / 难度 / 暂停 / 战绩） ---------- */
+  #screen-duel2 { position:relative; }
+  /* 气槽 */
+  .d2-kirow { display:flex; align-items:center; gap:9px; margin:0 2px 10px; }
+  .d2-ki-lab { font-size:13px; font-weight:900; color:#ffca28; letter-spacing:1px; }
+  .d2-ki { display:flex; gap:5px; }
+  .d2-ki i { display:block; width:54px; height:13px; border-radius:4px; background:#2a2438; box-shadow:inset 0 0 0 1px rgba(255,202,40,.35), inset 0 2px 4px rgba(0,0,0,.7); transition:all .25s; }
+  .d2-ki i.on { background:linear-gradient(90deg,#ffb300,#ff7043); box-shadow:0 0 9px rgba(255,150,40,.75), inset 0 0 0 1px rgba(255,220,130,.8); }
+  .d2-ki.full i { animation:d2HpPulse .38s ease-in-out infinite alternate; }
+  .d2-ki-tip { font-size:12px; color:#a99bc4; }
+  .d2-ki-tip.hot { color:#ffca28; font-weight:800; }
+  /* 镜头推近（作用于人物外层，姿态在内层 .d2-fig，不冲突） */
+  .d2-fighter { transition:transform .28s ease; }
+  .d2-field.push-p .d2-fighter.p { transform:scale(1.15) translateX(13px); }
+  .d2-field.push-p .d2-fighter.o { transform:scale(1.05); }
+  .d2-field.push-o .d2-fighter.o { transform:scale(1.15) translateX(-13px); }
+  .d2-field.push-o .d2-fighter.p { transform:scale(1.05); }
+  /* 暗场 / BOSS 二阶段氛围（::after 压暗层：盖人物、不盖特效与横幅） */
+  .d2-field::after { content:''; position:absolute; inset:0; z-index:4; background:#000; opacity:0; transition:opacity .25s; pointer-events:none; }
+  .d2-field.ult-dark::after { opacity:.55; }
+  .d2-field.boss2::after { background:#2a0a3a; opacity:.22; }
+  .d2-field.boss2 .d2-fighter.o .d2-fig { filter:drop-shadow(0 0 14px rgba(190,80,255,.85)) saturate(1.35); }
+  .d2-field.boss2 .d2-fighter.o .d2-sh { background:radial-gradient(ellipse at center, rgba(150,40,220,.55), rgba(150,40,220,0) 70%); }
+  /* 五关主场色调（在 v2 场景元素上换色，不重写场景） */
+  .d2-field.th0 { background:linear-gradient(180deg,#274a7d 0%, #6f9fd0 26%, #d9b878 44%, #e0aa5e 58%, #96682e 68%, #4a2a10 78%, #170a03 100%); }
+  .d2-field.th0 .d2-sun { background:radial-gradient(circle, #fff7d6 0%, #ffd76a 42%, rgba(255,190,80,.55) 62%, rgba(255,190,80,0) 74%); box-shadow:0 0 44px 16px rgba(255,200,90,.4); }
+  .d2-field.th0 .d2-cloud { background:radial-gradient(ellipse at center, rgba(255,240,200,.5), rgba(255,220,160,0) 70%); }
+  .d2-field.th2 { background:linear-gradient(180deg,#0a1030 0%, #1c1440 28%, #3a1c50 46%, #7a2c3c 60%, #40160a 74%, #120602 100%); }
+  .d2-field.th2 .d2-sun { opacity:.3; }
+  .d2-field.th2 .d2-crowd { background:
+      radial-gradient(circle at 12px 6px, rgba(255,150,50,.85) 2.6px, rgba(255,150,50,0) 3.6px),
+      radial-gradient(circle at 24px 16px, rgba(255,90,60,.8) 2.6px, rgba(255,90,60,0) 3.6px),
+      radial-gradient(circle at 7px 9px, rgba(8,5,16,.88) 4.6px, rgba(8,5,16,0) 5.4px),
+      radial-gradient(circle at 20px 21px, rgba(10,6,20,.8) 4.6px, rgba(10,6,20,0) 5.4px),
+      linear-gradient(180deg, rgba(30,14,34,0) 0%, rgba(24,10,28,.55) 30%, rgba(16,7,20,.85) 100%);
+    background-size:38px 22px, 38px 22px, 27px 15px, 27px 15px, 100% 100%; }
+  .d2-field.th3 { background:linear-gradient(180deg,#020208 0%, #06060f 32%, #0d0a18 52%, #17102a 68%, #050308 100%); }
+  .d2-field.th3 .d2-sun { opacity:.1; }
+  .d2-field.th3 .d2-cone { filter:brightness(1.6); }
+  .d2-field.th3 .d2-crowd { opacity:.55; }
+  .d2-field.th4 { background:linear-gradient(180deg,#05070f 0%, #101528 28%, #232038 46%, #3c3358 60%, #141020 78%, #050308 100%); }
+  .d2-field.th4 .d2-sun { background:radial-gradient(circle, #f4f6ff 0%, #c9d4f2 42%, rgba(180,200,255,.4) 62%, rgba(180,200,255,0) 74%); box-shadow:0 0 34px 10px rgba(160,190,255,.3); }
+  .d2-field.th4 .d2-cloud { background:radial-gradient(ellipse at center, rgba(120,130,190,.4), rgba(120,130,190,0) 70%); }
+  .d2-bolt { position:absolute; inset:0; z-index:2; background:#dfe8ff; opacity:0; pointer-events:none; }
+  .d2-field.th4 .d2-bolt { animation:d2Bolt 7s linear infinite; }
+  @keyframes d2Bolt { 0%, 92.9%, 95.6%, 100% { opacity:0; } 93%, 95% { opacity:.26; } }
+  /* VS 属性条 */
+  .d2-vs-stats { margin-top:9px; text-align:left; }
+  .d2-vs-srow { display:flex; align-items:center; gap:6px; margin-top:4px; font-size:11px; font-weight:700; color:#cfc4e8; }
+  .d2-vs-srow span { flex:none; width:30px; }
+  .d2-vs-bar { flex:1; height:8px; border-radius:4px; background:rgba(255,255,255,.14); overflow:hidden; }
+  .d2-vs-bar i { display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#ffb300,#ff5722); transition:width .5s ease .35s; }
+  /* 飘字变体：必杀 / 格挡 */
+  .d2-arc.big { width:196px; height:196px; border-width:9px; }
+  .d2-dmg.ult { font-size:41px; color:#e1bee7; text-shadow:0 2px 0 #000, 0 0 20px rgba(200,110,255,.95); }
+  .d2-dmg.blk { font-size:19px; color:#b0bec5; text-shadow:0 2px 0 #000, 0 0 8px rgba(0,0,0,.8); }
+  /* 新题型 */
+  .d2-qzh { font-size:36px; font-weight:900; color:#ffe9b0; line-height:1.25; }
+  .d2-sent { font-size:26px; font-weight:800; color:#ffe9b0; line-height:1.5; }
+  .d2-blank { color:#ff7043; border-bottom:3px dashed #ff7043; padding:0 4px; }
+  /* 暂停 */
+  .d2-pause-btn { background:#2c2544; color:#d8c9a3; border:1.5px solid #4a3a2a; border-radius:999px; padding:5px 16px; font-size:14px; font-weight:700; cursor:pointer; }
+  .d2-pause-btn:active { background:#3a2f58; }
+  .d2-pause { position:absolute; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; background:rgba(4,3,10,.9); border-radius:14px; opacity:0; pointer-events:none; transition:opacity .25s; }
+  .d2-pause.show { opacity:1; pointer-events:auto; }
+  .d2-pause-box { width:min(320px, 86%); text-align:center; }
+  .d2-pause-t { font-size:30px; font-weight:900; color:#ffe9b0; margin-bottom:18px; letter-spacing:2px; }
+  .d2-pause-box .big-btn { width:100%; margin-top:10px; }
+  /* 战役进度图 */
+  .d2-map { position:absolute; inset:0; z-index:29; overflow-y:auto; background:linear-gradient(180deg,#0a0817 0%, #17102b 100%); border-radius:14px; padding:20px 16px 24px; opacity:0; pointer-events:none; transition:opacity .3s; }
+  .d2-map.show { opacity:1; pointer-events:auto; }
+  .d2-map-title { font-size:21px; font-weight:900; color:#ffe9b0; text-align:center; letter-spacing:1px; margin-bottom:16px; }
+  .d2-map-route { display:flex; align-items:stretch; justify-content:center; flex-wrap:wrap; gap:0; margin-bottom:16px; }
+  .d2-node { flex:1 1 96px; max-width:118px; background:#1d1830; border:2px solid #4a3a2a; border-radius:14px; padding:10px 4px 8px; cursor:pointer; color:#ece5d8; display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .d2-node-ic { font-size:22px; }
+  .d2-node-nm { font-size:13px; font-weight:800; white-space:nowrap; }
+  .d2-node-st { font-size:12px; color:#ffca28; min-height:16px; letter-spacing:1px; }
+  .d2-node.done { border-color:#43a047; background:#16281a; }
+  .d2-node.cur { border-color:#ffca28; box-shadow:0 0 14px rgba(255,180,40,.5); animation:d2HpPulse .6s ease-in-out infinite alternate; }
+  .d2-node.lock { opacity:.42; cursor:not-allowed; filter:grayscale(.7); }
+  .d2-node-line { align-self:center; flex:none; width:12px; height:3px; background:repeating-linear-gradient(90deg,#8a6d1f 0 4px, transparent 4px 7px); border-radius:2px; }
+  .d2-map-info { background:#1d1830; border:1.5px solid #4a3a2a; border-radius:14px; padding:13px 15px; font-size:14px; line-height:1.65; color:#d8c9a3; margin-bottom:10px; min-height:86px; }
+  .d2-map-info b { color:#ffe9b0; }
+  .d2-map-info .d2-map-ch { color:#ffca28; font-weight:900; }
+  .d2-map-best { text-align:center; font-size:13px; color:#a99bc4; margin-bottom:14px; min-height:18px; }
+  .d2-map .big-btn { width:100%; }
+  .d2-map .plain-btn { display:block; margin:10px auto 0; background:none; border:none; font-size:14px; cursor:pointer; }
   /* ---------- toddler ---------- */
   .t-topbar { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
   .t-jar {
@@ -568,6 +655,107 @@
   }
   .flash.show { animation:flashA .7s ease; }
   @keyframes flashA { 0%{opacity:0; transform:scale(.5);} 30%{opacity:1; transform:scale(1.15);} 100%{opacity:0; transform:scale(1);} }
+
+  /* ================= v4 全场升级 ================= */
+  /* --- 闯关地图 --- */
+  .lvl-map { display:flex; flex-direction:column; align-items:center; }
+  .lvl-node {
+    width:64%; border:none; border-radius:18px; padding:13px 8px 10px; cursor:pointer;
+    font-size:19px; font-weight:800; box-shadow:0 4px 0 rgba(0,0,0,.15); color:#5d4037;
+    background:linear-gradient(160deg,#ffe082,#ffb300);
+  }
+  .lvl-node .stars { display:block; font-size:15px; margin-top:4px; letter-spacing:2px; }
+  .lvl-node .st-lab { display:block; font-size:12px; font-weight:700; margin-top:2px; opacity:.75; }
+  .lvl-node.done { background:linear-gradient(160deg,#a5d6a7,#66bb6a); color:#1b5e20; }
+  .lvl-node.current { outline:4px solid #ff7043; outline-offset:2px; animation:lvlPulse 1s ease-in-out infinite alternate; }
+  .lvl-node.locked { background:#e0e0e0; color:#9e9e9e; box-shadow:none; cursor:not-allowed; }
+  .lvl-node:active { transform:translateY(2px); }
+  @keyframes lvlPulse { from{ transform:scale(1);} to{ transform:scale(1.045);} }
+  .lvl-link { width:5px; height:24px; border-radius:3px;
+    background:repeating-linear-gradient(180deg,#ffb300 0 6px,transparent 6px,12px); }
+  /* --- 打电脑：机器人表情/台词 --- */
+  .cpu-react { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:10px; }
+  .cpu-face { font-size:42px; line-height:1; }
+  .cpu-face.pop { animation:cpuPop .35s ease; }
+  @keyframes cpuPop { 0%{transform:scale(.6) rotate(-8deg);} 60%{transform:scale(1.25) rotate(5deg);} 100%{transform:scale(1);} }
+  .cpu-bubble {
+    position:relative; background:#fff; border:2px solid #ffe0b2; border-radius:14px;
+    padding:7px 13px; font-size:14px; font-weight:700; color:#6d4c41; max-width:70%;
+  }
+  .cpu-bubble::before {
+    content:''; position:absolute; left:-9px; top:50%; margin-top:-6px;
+    border:6px solid transparent; border-right-color:#ffe0b2; border-left:0;
+  }
+  /* --- 双人同屏：播报 + 领先高亮 --- */
+  .duel-banner {
+    min-height:30px; font-size:19px; font-weight:800; color:#e65100;
+    opacity:0; transform:scale(.7); transition:all .22s; pointer-events:none;
+  }
+  .duel-banner.show { opacity:1; transform:scale(1); }
+  .duel-wrap .side { border-radius:14px; transition:background .3s, box-shadow .3s; }
+  .duel-wrap .side.lead { background:rgba(255,213,79,.16); box-shadow:inset 0 0 0 3px #ffb300; }
+  .duel-wrap .side.lead .who { color:#e65100 !important; }
+  /* --- 打僵尸：BOSS + 冰冻 --- */
+  .zombie.boss { font-size:86px; z-index:3; filter:drop-shadow(0 0 10px rgba(244,67,54,.75)); }
+  .zombie .z-hp {
+    position:absolute; top:-16px; left:50%; transform:translateX(-50%);
+    font-size:12px; letter-spacing:1px; white-space:nowrap;
+  }
+  .zombie.frozen { filter:drop-shadow(0 0 8px #29b6f6) brightness(1.25) saturate(.6); }
+  .zombie.hit { animation:zHit .25s ease; }
+  @keyframes zHit { 0%{ margin-left:0;} 30%{ margin-left:-7px;} 60%{ margin-left:6px;} 100%{ margin-left:0;} }
+  /* --- 怪物攻城：下一波预告 + 城墙裂纹 --- */
+  .s-next {
+    font-size:13px; font-weight:700; color:#ffccbc; background:rgba(255,112,67,.13);
+    border:1.5px dashed rgba(255,138,101,.55); border-radius:11px;
+    padding:6px 10px; margin-bottom:10px; text-align:center;
+  }
+  .s-base { overflow:hidden; }
+  .s-base.crack1::before, .s-base.crack2::before, .s-base.crack2::after {
+    content:''; position:absolute; inset:0; pointer-events:none;
+  }
+  .s-base.crack1::before, .s-base.crack2::before {
+    background:linear-gradient(102deg, transparent 40%, rgba(0,0,0,.6) 41%, transparent 43%, transparent 62%, rgba(0,0,0,.45) 63%, transparent 65%);
+  }
+  .s-base.crack2::after {
+    background:linear-gradient(168deg, transparent 30%, rgba(0,0,0,.55) 31%, transparent 34%, transparent 55%, rgba(0,0,0,.5) 56%, transparent 59%);
+    box-shadow:inset 0 0 22px rgba(160,0,0,.5);
+  }
+  /* --- 幼儿配图：贴纸册 --- */
+  .t-review { cursor:pointer; }
+  .t-review-new { font-size:16px; font-weight:800; color:#fb8c00; margin-top:4px; }
+  .stk-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .stk-item {
+    background:#fff; border-radius:14px; padding:10px 2px 8px; text-align:center;
+    box-shadow:0 3px 8px rgba(230,120,60,.13);
+  }
+  .stk-item .em { font-size:42px; line-height:1.15; display:block; }
+  .stk-item .en { font-size:14px; font-weight:800; color:#37474f; display:block; word-break:break-word; }
+  .stk-item .zh { font-size:12px; color:#999; display:block; }
+  /* --- 我的词表 --- */
+  .stu-name-in {
+    width:100%; box-sizing:border-box; border:3px solid #ffe0b2; border-radius:13px;
+    padding:11px 13px; font-size:17px; font-weight:700; color:#4e342e; margin-bottom:10px;
+  }
+  .stu-name-in:focus { outline:none; border-color:#ffb74d; }
+  .stu-row {
+    display:flex; align-items:center; gap:9px; background:#fff; border-radius:13px;
+    padding:10px 12px; margin-bottom:9px; box-shadow:0 2px 6px rgba(0,0,0,.06);
+  }
+  .stu-row .wd { flex:1; }
+  .stu-row .wd b { font-size:17px; color:#4e342e; }
+  .stu-row .wd span { display:block; color:#999; font-size:13px; }
+  .stu-row button {
+    border:2px solid #ffe0b2; background:#fff8e1; border-radius:10px; cursor:pointer;
+    font-size:13px; font-weight:700; color:#6d4c41; padding:6px 9px;
+  }
+  .stu-row button.use { background:#66bb6a; border-color:#66bb6a; color:#fff; }
+  .stu-row button.del { background:#fff; border-color:#ffcdd2; color:#c62828; }
+  .stu-miss {
+    background:#fff3e0; border:2px dashed #fb8c00; border-radius:13px;
+    padding:10px 13px; font-size:14px; color:#6d4c41; margin-top:10px; line-height:1.7;
+  }
+  .stu-miss b { color:#e65100; }
 </style>
 </head>
 <body>
@@ -587,6 +775,7 @@
         <div class="chips" id="pack-chips"></div>
       </div>
     </div>
+    <button class="big-btn btn-teal" id="go-mylists">📚 我的词表<small>把课本单词粘进来，存成自己的词表来玩</small></button>
     <button class="big-btn btn-orange" id="go-levels">🏯 单人闯关<small>一关一关往前冲，集齐星星当学霸</small></button>
     <button class="big-btn btn-purple" id="go-battle">🤖 打电脑<small>和机器人比一比，看谁的单词更厉害</small></button>
     <button class="big-btn btn-teal" id="go-duel">👥 双人对战<small>面对面同屏 PK，先答对的得分</small></button>
@@ -602,6 +791,7 @@
   <section id="screen-levels" class="screen hidden">
     <button class="back-btn" data-back="home">← 返回</button>
     <h2 class="screen-title">🏯 单人闯关 · <span id="levels-pack-name"></span></h2>
+    <p class="hint" id="levels-summary" style="text-align:center; margin-bottom:12px;"></p>
     <div class="lvl-grid" id="lvl-grid"></div>
     <p class="hint" style="margin-top:14px;">答对 60% 就能过关开下一关；答得越准，星星越多 ⭐</p>
   </section>
@@ -647,6 +837,7 @@
       <div class="hp-row"><span>🧒 我</span><div class="hp-track"><div class="hp-fill hp-p" id="hp-player" style="width:100%"></div></div><span id="hp-player-t">100</span></div>
       <div class="hp-row"><span>🤖 电脑</span><div class="hp-track"><div class="hp-fill hp-c" id="hp-cpu" style="width:100%"></div></div><span id="hp-cpu-t">100</span></div>
       <div class="cpu-status" id="cpu-status"></div>
+      <div class="cpu-react"><div class="cpu-face" id="cpu-face">🤖</div><div class="cpu-bubble" id="cpu-say">来比一比吧，看谁的单词更厉害！</div></div>
     </div>
     <div class="hud">
       <span class="prog" id="hud-prog">第 1/10 题</span>
@@ -672,6 +863,7 @@
       </div>
       <div class="duel-mid">
         <div class="vs"><span id="duel-prog">第 1 题</span> · 先到 <span id="duel-target"></span> 分赢</div>
+        <div class="duel-banner" id="duel-banner"></div>
         <div class="timer-track" id="duel-timer-track"><div class="timer-fill" id="duel-timer-fill"></div></div>
         <button class="speak-btn" id="btn-speak-duel" style="position:static; width:40px; height:40px; font-size:18px;">🔊</button>
         <a href="#" id="quit-duel" style="color:#bbb; font-size:12px; margin-left:10px;">退出</a>
@@ -689,6 +881,7 @@
     <div class="hud">
       <span id="z-wave">🌊 第 1 波</span>
       <span id="z-kills">💥 击杀 0</span>
+      <span id="z-combo">🔥 连击 ×0</span>
       <span id="z-hearts" style="margin-left:auto;">❤️❤️❤️</span>
       <span class="score" id="z-score" style="margin-left:0;">⭐ 0</span>
     </div>
@@ -715,6 +908,7 @@
       <span class="score" id="s-score">⭐ 0</span>
     </div>
     <div class="s-bar-row hidden" id="s-bossbar"><span>👹 BOSS</span><div class="s-bar-track"><div class="s-bar-fill s-boss-fill" id="s-boss-fill" style="width:100%"></div></div><span id="s-boss-t">10</span></div>
+    <div class="s-next" id="s-next"></div>
     <div class="s-field" id="s-field">
       <div class="s-banner" id="s-banner"></div>
       <div class="s-redflash" id="s-redflash"></div>
@@ -733,7 +927,7 @@
     <p class="hint" style="text-align:center; margin-top:14px;"><a href="#" id="quit-siege" style="color:#8d7bb5;">退出这局</a></p>
   </section>
 
-  <!-- ============ DUEL2 （真人对决） ============ -->
+  <!-- ============ DUEL2 （真人对决 · 大型游戏版） ============ -->
   <section id="screen-duel2" class="screen hidden">
     <div class="d2-top">
       <div class="d2-pinfo">
@@ -746,6 +940,11 @@
         <div class="d2-hp-track opp"><div class="d2-hp-ghost" id="d2-hpg-o" style="width:100%"></div><div class="d2-hp-main o" id="d2-hp-o" style="width:100%"></div><span class="d2-hp-num" id="d2-hp-ot">100</span></div>
       </div>
     </div>
+    <div class="d2-kirow">
+      <span class="d2-ki-lab">⚡ 气</span>
+      <div class="d2-ki" id="d2-ki"><i id="d2-ki-1"></i><i id="d2-ki-2"></i><i id="d2-ki-3"></i></div>
+      <span class="d2-ki-tip" id="d2-ki-tip">连对攒气，满 3 格下一题必杀！</span>
+    </div>
     <div class="d2-field" id="d2-field">
       <div class="d2-sun"></div>
       <div class="d2-cloud c1"></div>
@@ -753,6 +952,7 @@
       <div class="d2-crowd"></div>
       <div class="d2-cone l"></div>
       <div class="d2-cone r"></div>
+      <div class="d2-bolt"></div>
       <div class="d2-ground"><div class="d2-slabs"></div></div>
       <div class="d2-dust">
         <i style="left:16%; top:30%"></i>
@@ -770,17 +970,28 @@
         <div class="d2-vs-side l">
           <div class="d2-vs-name">你</div>
           <span class="d2-vs-rank">无名挑战者</span>
+          <div class="d2-vs-stats">
+            <div class="d2-vs-srow"><span>攻击</span><div class="d2-vs-bar"><i style="width:55%"></i></div></div>
+            <div class="d2-vs-srow"><span>速度</span><div class="d2-vs-bar"><i style="width:60%"></i></div></div>
+            <div class="d2-vs-srow"><span>防御</span><div class="d2-vs-bar"><i style="width:50%"></i></div></div>
+          </div>
         </div>
         <div class="d2-vs-mid">VS</div>
         <div class="d2-vs-side r">
           <div class="d2-vs-name" id="d2-vs-oname">青锋学员</div>
           <span class="d2-vs-rank" id="d2-vs-orank">青铜三段</span>
+          <div class="d2-vs-stats">
+            <div class="d2-vs-srow"><span>攻击</span><div class="d2-vs-bar"><i id="d2-vs-oa" style="width:35%"></i></div></div>
+            <div class="d2-vs-srow"><span>速度</span><div class="d2-vs-bar"><i id="d2-vs-os" style="width:40%"></i></div></div>
+            <div class="d2-vs-srow"><span>防御</span><div class="d2-vs-bar"><i id="d2-vs-od" style="width:30%"></i></div></div>
+          </div>
         </div>
         <div class="d2-vs-line" id="d2-vs-line"></div>
       </div>
     </div>
     <div class="hud">
-      <span id="d2-round">⚔️ 第 1 战 / 共 3 战</span>
+      <span id="d2-round">⚔️ 第 1 关</span>
+      <span id="d2-rounds">第 1 局 · 局分 0 : 0</span>
       <span id="d2-combo">🔥 连击 ×0</span>
       <span class="score" id="d2-score">⭐ 0</span>
     </div>
@@ -792,13 +1003,29 @@
       <div class="q-prompt" id="d2-q-prompt"></div>
     </div>
     <div class="opts" id="d2-opts"></div>
-    <p class="hint" style="text-align:center; margin-top:14px;"><a href="#" id="quit-duel2" style="color:#6f658c;">退出这局</a></p>
+    <p class="hint" style="text-align:center; margin-top:14px;"><button class="d2-pause-btn" id="d2-pause-btn">⏸ 暂停</button>　<a href="#" id="quit-duel2" style="color:#6f658c;">退出这局</a></p>
+    <div class="d2-map" id="d2-map">
+      <div class="d2-map-title">🗺️ 剑客之路 · 战役进度</div>
+      <div class="d2-map-route" id="d2-map-route"></div>
+      <div class="d2-map-info" id="d2-map-info"></div>
+      <div class="d2-map-best" id="d2-map-best"></div>
+      <button class="big-btn btn-duel2" id="d2-map-go" style="text-align:center;">▶ 开始挑战</button>
+      <button class="plain-btn" id="d2-map-home" style="color:#a99bc4;">🏠 回主页</button>
+    </div>
+    <div class="d2-pause" id="d2-pause">
+      <div class="d2-pause-box">
+        <div class="d2-pause-t">⏸ 已暂停</div>
+        <button class="big-btn btn-green" id="d2-resume" style="text-align:center;">▶ 继续战斗</button>
+        <button class="big-btn btn-orange" id="d2-pause-quit" style="text-align:center;">🏠 退出这局</button>
+      </div>
+    </div>
   </section>
   <!-- ============ TODDLER ============ -->
   <section id="screen-toddler" class="screen hidden">
     <div class="t-topbar">
       <div class="t-jar" id="t-jar">⭐ <span id="t-stars">0</span></div>
       <span class="t-prog" id="t-prog"></span>
+      <button class="t-speak" id="t-book" title="我的贴纸册">📖</button>
       <button class="t-speak" id="t-speak" title="再听一遍">🔊</button>
     </div>
     <div class="t-top-area" id="t-top-area"></div>
@@ -815,6 +1042,7 @@
     <div class="big-stars">⭐⭐⭐</div>
     <p style="text-align:center; font-size:19px; margin-bottom:18px;">你一共收集了 <b id="t-end-count" style="color:#e65100; font-size:26px;">0</b> 颗星星</p>
     <button class="big-btn btn-green" id="t-again" style="text-align:center;">🔁 再来一次</button>
+    <button class="big-btn btn-sky" id="t-book2" style="text-align:center;">📖 看我的贴纸册</button>
     <button class="big-btn btn-orange" id="t-home2" style="text-align:center;">🏠 回首页</button>
   </section>
 
@@ -833,6 +1061,39 @@
     <button class="big-btn btn-green" id="res-again" style="text-align:center;">🔁 再来一局</button>
     <button class="big-btn btn-orange" id="res-home" style="text-align:center;">🏠 换个模式</button>
     <button class="plain-btn" id="res-wrong">📕 看看错词本</button>
+  </section>
+
+  <!-- ============ MY LISTS （学生自传词表） ============ -->
+  <section id="screen-mylists" class="screen hidden">
+    <button class="back-btn" data-back="home">← 返回</button>
+    <h2 class="screen-title">📚 我的词表</h2>
+    <div id="stu-list"></div>
+    <div class="card">
+      <div class="lab" style="font-weight:700; color:#6d4c41; margin-bottom:8px;">✏️ <span id="stu-edit-title">新建词表</span></div>
+      <input class="stu-name-in" id="stu-name" maxlength="20" placeholder="给词表起个名字，如：五上 Unit3">
+      <p class="hint" style="margin-bottom:9px;">把课本单词<b>整段粘贴</b>进来，一行一个词。下面三种写法都认：<br>
+      ① 只写英文，系统自动补意思：<b>apple</b><br>
+      ② 英文 空格 中文：<b>apple 苹果</b><br>
+      ③ 英文 = 中文：<b>apple = 苹果</b><br>
+      查不到意思的词会标出来，补上中文就能存啦。</p>
+      <textarea id="ta-stu" placeholder="apple&#10;banana 香蕉&#10;cat = 猫&#10;elephant"></textarea>
+      <div class="msg" id="stu-msg"></div>
+      <div class="stu-miss hidden" id="stu-miss"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="plain-btn" id="btn-stu-save" style="background:#26a69a; color:#fff; border-color:#26a69a;">💾 保存词表</button>
+        <button class="plain-btn" id="btn-stu-new">✨ 新建一份</button>
+      </div>
+    </div>
+    <p class="hint">保存后回首页，在「选择词包」里就能选到你的词表，7 个游戏都能用它来玩！词表只存在这台手机/电脑里。</p>
+  </section>
+
+  <!-- ============ STICKERS （幼儿贴纸册） ============ -->
+  <section id="screen-stickers" class="screen hidden">
+    <button class="back-btn" data-back="home">← 返回</button>
+    <h2 class="screen-title">🧸 我的贴纸册</h2>
+    <p class="hint" id="stk-info" style="text-align:center; margin-bottom:12px;"></p>
+    <div class="stk-grid" id="stk-grid"></div>
+    <p class="hint" style="margin-top:14px; text-align:center;">玩「🐣 幼儿配图」答对新单词，就能把它的贴纸收集到这里哦！</p>
   </section>
 
   <!-- ============ WRONG BOOK ============ -->
@@ -1022,6 +1283,81 @@ const EMOJI_MAP = {
   rescue:'🆘', shadow:'👤', shield:'🛡️', skeleton:'💀', storm:'⛈️', sword:'🗡️', tower:'🗼', trap:'🪤',
   treasure:'💎', vampire:'🧛', victory:'🏆', volcano:'🌋', warrior:'🪖', weapon:'💣', witch:'🧙‍♀️', wizard:'🧙'
 };
+/* =====================================================================
+   学生词表专用中文词典：只写英文时自动补意思。
+   先查内置词包（WORD_PACKS 的中文），再查这张表（覆盖 EMOJI_MAP 全部词条）。
+   ===================================================================== */
+const ZH_DICT = {
+  sheep:'绵羊', goat:'山羊', mouse:'老鼠', giraffe:'长颈鹿', zebra:'斑马', deer:'鹿', fox:'狐狸',
+  kangaroo:'袋鼠', koala:'考拉', camel:'骆驼', hamster:'仓鼠', squirrel:'松鼠', shark:'鲨鱼', whale:'鲸鱼',
+  dolphin:'海豚', octopus:'章鱼', squid:'鱿鱼', crab:'螃蟹', shrimp:'虾', lobster:'龙虾', snail:'蜗牛',
+  turtle:'海龟', crocodile:'鳄鱼', snake:'蛇', seal:'海豹', jellyfish:'水母', chicken:'鸡', goose:'鹅',
+  swan:'天鹅', owl:'猫头鹰', eagle:'老鹰', penguin:'企鹅', parrot:'鹦鹉', peacock:'孔雀', bee:'蜜蜂',
+  butterfly:'蝴蝶', ant:'蚂蚁', ladybug:'瓢虫', spider:'蜘蛛', worm:'虫子', bat:'蝙蝠',
+  apple:'苹果', banana:'香蕉', orange:'橙子', grape:'葡萄', strawberry:'草莓', watermelon:'西瓜', peach:'桃子',
+  pear:'梨', lemon:'柠檬', mango:'芒果', pineapple:'菠萝', cherry:'樱桃', melon:'甜瓜', coconut:'椰子',
+  avocado:'牛油果', tomato:'西红柿', blueberry:'蓝莓', carrot:'胡萝卜', potato:'土豆', corn:'玉米', cucumber:'黄瓜',
+  pumpkin:'南瓜', eggplant:'茄子', mushroom:'蘑菇', broccoli:'西兰花', onion:'洋葱', garlic:'大蒜', pepper:'辣椒',
+  pea:'豌豆', yam:'山药', rice:'米饭', bread:'面包', cake:'蛋糕', cookie:'饼干', candy:'糖果',
+  chocolate:'巧克力', 'ice cream':'冰淇淋', pizza:'披萨', hamburger:'汉堡包', sandwich:'三明治', noodle:'面条', soup:'汤',
+  egg:'鸡蛋', cheese:'奶酪', butter:'黄油', milk:'牛奶', juice:'果汁', tea:'茶', coffee:'咖啡',
+  soda:'汽水', breakfast:'早餐', food:'食物', popcorn:'爆米花', fries:'薯条', 'hot dog':'热狗', sushi:'寿司',
+  dumpling:'饺子', meat:'肉', donut:'甜甜圈', crayon:'蜡笔', notebook:'笔记本', map:'地图', clock:'时钟',
+  scissors:'剪刀', computer:'电脑', phone:'电话', homework:'家庭作业', test:'考试', question:'问题', answer:'答案',
+  library:'图书馆', music:'音乐', art:'美术', science:'科学', math:'数学', letter:'字母', number:'数字',
+  picture:'图画', game:'游戏', toy:'玩具', ball:'球', head:'头', eye:'眼睛', ear:'耳朵',
+  nose:'鼻子', mouth:'嘴巴', teeth:'牙齿', finger:'手指', foot:'脚', feet:'脚', leg:'腿',
+  arm:'胳膊', bone:'骨头', brain:'大脑', heart:'心脏', thumb:'大拇指', mother:'妈妈', father:'爸爸',
+  mom:'妈妈', dad:'爸爸', baby:'宝宝', boy:'男孩', girl:'女孩', man:'男人', woman:'女人',
+  grandma:'奶奶', grandpa:'爷爷', sister:'姐妹', brother:'兄弟', family:'家人', princess:'公主', doctor:'医生',
+  farmer:'农民', singer:'歌手', police:'警察', child:'孩子', cap:'鸭舌帽', jeans:'牛仔裤', sock:'袜子',
+  shoe:'鞋', boot:'靴子', glove:'手套', sunglasses:'太阳镜', jacket:'夹克', swimsuit:'泳衣', crown:'王冠',
+  helmet:'头盔', mask:'面具', chair:'椅子', table:'桌子', door:'门', window:'窗户', lock:'锁',
+  lamp:'台灯', sofa:'沙发', tv:'电视', cup:'杯子', glass:'玻璃杯', bowl:'碗', spoon:'勺子',
+  fork:'叉子', chopsticks:'筷子', bottle:'瓶子', box:'盒子', toilet:'马桶', broom:'扫帚', money:'钱',
+  coin:'硬币', house:'房子', kitchen:'厨房', bathroom:'浴室', bedroom:'卧室', sun:'太阳', moon:'月亮',
+  star:'星星', cloud:'云', rain:'雨', snow:'雪', wind:'风', rainbow:'彩虹', sky:'天空',
+  sea:'大海', mountain:'山', tree:'树', flower:'花', leaf:'叶子', grass:'草', stone:'石头',
+  beach:'海滩', earth:'地球', spring:'春天', summer:'夏天', autumn:'秋天', winter:'冬天', sunflower:'向日葵',
+  car:'汽车', bus:'公共汽车', taxi:'出租车', truck:'卡车', train:'火车', subway:'地铁', plane:'飞机',
+  ship:'轮船', boat:'小船', bike:'自行车', motorcycle:'摩托车', helicopter:'直升机', rocket:'火箭', ambulance:'救护车',
+  'police car':'警车', 'fire truck':'消防车', red:'红色', blue:'蓝色', green:'绿色', yellow:'黄色', purple:'紫色',
+  pink:'粉色', brown:'棕色', black:'黑色', white:'白色', gray:'灰色', zero:'零', one:'一',
+  two:'二', three:'三', four:'四', five:'五', six:'六', seven:'七', eight:'八',
+  nine:'九', ten:'十', run:'跑', walk:'走', swim:'游泳', sing:'唱歌', dance:'跳舞',
+  eat:'吃', drink:'喝', jump:'跳', climb:'爬', draw:'画画', cook:'做饭', fly:'飞',
+  drive:'开车', ride:'骑', play:'玩', listen:'听', look:'看', open:'打开', close:'关上',
+  speak:'说话', cry:'哭', laugh:'笑', smile:'微笑', think:'想；思考', teach:'教', help:'帮助',
+  buy:'买', make:'做；制作', cut:'切；剪', kick:'踢', sit:'坐', stand:'站', stop:'停',
+  go:'去', win:'赢', love:'爱', like:'喜欢', count:'数数', hot:'热的', cold:'冷的',
+  big:'大的', small:'小的', long:'长的', short:'短的；矮的', tall:'高的', fast:'快的', slow:'慢的',
+  happy:'开心的', sad:'难过的', angry:'生气的', tired:'累的', hungry:'饿的', good:'好的', bad:'坏的',
+  new:'新的', old:'旧的；老的', clean:'干净的', dirty:'脏的', easy:'简单的', strong:'强壮的', sunny:'晴朗的',
+  rainy:'下雨的', cloudy:'多云的', snowy:'下雪的', windy:'有风的', cute:'可爱的', funny:'有趣的', beautiful:'美丽的', kind:'友善的'
+};
+let _wpZh = null;
+function stuLookupZh(en) {
+  const w = (en || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!w) return '';
+  if (!_wpZh) {
+    _wpZh = {};
+    Object.values(WORD_PACKS).forEach(p => p.words.forEach(a => {
+      const k = a[0].toLowerCase();
+      if (!_wpZh[k]) _wpZh[k] = a[1];
+    }));
+  }
+  const direct = _wpZh[w] || ZH_DICT[w];
+  if (direct) return direct;
+  const cands = [];
+  if (w.endsWith('ies') && w.length > 3) cands.push(w.slice(0, -3) + 'y');
+  if (w.endsWith('ves') && w.length > 3) cands.push(w.slice(0, -3) + 'f');
+  if (w.endsWith('es')) cands.push(w.slice(0, -2));
+  if (w.endsWith('s')) cands.push(w.slice(0, -1));
+  if (w.endsWith('ing') && w.length > 4) { const b = w.slice(0, -3); cands.push(b, b + 'e'); }
+  if (w.endsWith('ed') && w.length > 3) { const b = w.slice(0, -2); cands.push(b, b + 'e'); }
+  for (const c of cands) { const v = _wpZh[c] || ZH_DICT[c]; if (v) return v; }
+  return '';
+}
 const LETTER_COLORS = ['#ef5350', '#fb8c00', '#f9a825', '#66bb6a', '#26a69a', '#42a5f5', '#5c6bc0', '#7e57c2', '#ec407a', '#26c6da', '#9ccc65', '#ffa726'];
 
 /* 查词典自动配图：精确匹配 → 词形还原（复数 s/es/ies、-ves→f、动词 ing/ed 常见还原）；查不到返回 '' */
@@ -1077,6 +1413,8 @@ let settings = Object.assign({ sound: true, autoRead: true, time: 10, count: 10,
 let curPackId = LS.get('pack', 'school');
 let zombiePackId = LS.get('zpack', 'city');   // 打僵尸默认词包：城市发展（在首页选词包时同步更新）
 let customPack = LS.get('custom', null);           // {text, words:[[en,zh,em],...]}
+let stuPacks = LS.get('stupacks', []);             // [{id:'stu<ts>', name, words:[[en,zh,em],...]}] 学生自传词表
+let stickers = LS.get('stickers', []);             // [enLower,...] 幼儿配图贴纸册收集
 let wrongBook = LS.get('wrong', {});               // {enLower: {en, zh, em, n}}
 let progress = LS.get('progress', {});             // {packId: {level: stars}}
 
@@ -1109,16 +1447,22 @@ function saveSettings() { LS.set('settings', settings); }
 function saveWrong() { LS.set('wrong', wrongBook); }
 function wrongList() { return Object.values(wrongBook).sort((a, b) => b.n - a.n); }
 
+function stuPack(id) { return stuPacks.find(p => p.id === id) || null; }
 function packWords(id) {
   if (id === 'custom') return customPack ? customPack.words : [];
+  const sp = stuPack(id);
+  if (sp) return sp.words;
   return (WORD_PACKS[id] || WORD_PACKS.school).words;
 }
 function packName(id) {
   if (id === 'custom') return '我的词库 ⭐';
+  const sp = stuPack(id);
+  if (sp) return '我的词表：' + sp.name + ' 📚';
   return (WORD_PACKS[id] || WORD_PACKS.school).name;
 }
 function allPackIds() {
   const ids = Object.keys(WORD_PACKS);
+  stuPacks.forEach(p => ids.push(p.id));
   if (customPack) ids.push('custom');
   return ids;
 }
@@ -1166,7 +1510,7 @@ function speak(text, force) {
 function stopSpeak() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
 
 /* ---------------- screen nav ---------------- */
-const SCREENS = ['home', 'levels', 'setup', 'game', 'duel', 'zombie', 'siege', 'duel2', 'toddler', 'toddlerEnd', 'result', 'wrong', 'settings'];
+const SCREENS = ['home', 'levels', 'setup', 'game', 'duel', 'zombie', 'siege', 'duel2', 'toddler', 'toddlerEnd', 'result', 'wrong', 'settings', 'mylists', 'stickers'];
 function show(name) {
   SCREENS.forEach(s => $('screen-' + s).classList.toggle('hidden', s !== name));
   window.scrollTo(0, 0);
@@ -1284,14 +1628,14 @@ function openSetup(mode, level) {
     mode === 'siege'  ? '⚔️ 怪物攻城 · 对局设置' :
     mode === 'duel2'  ? '🥷 真人对决 · 对局设置' :
     mode === 'level'  ? '🏯 第 ' + setupLevel + ' 关 · 对局设置' : '📕 错词复习 · 对局设置';
-  $('setup-diff-group').style.display = (mode === 'battle' || mode === 'zombie' || mode === 'siege') ? '' : 'none';
+  $('setup-diff-group').style.display = (mode === 'battle' || mode === 'zombie' || mode === 'siege' || mode === 'duel2') ? '' : 'none';
   document.querySelector('#setup-diff-group .lab').textContent =
-    mode === 'zombie' ? '🧟 僵尸速度' : mode === 'siege' ? '👹 怪物强度' : '🤖 电脑难度';
+    mode === 'zombie' ? '🧟 僵尸速度' : mode === 'siege' ? '👹 怪物强度' : mode === 'duel2' ? '🥷 对手强度' : '🤖 电脑难度';
   $('setup-count-group').style.display = (mode === 'zombie' || mode === 'siege' || mode === 'duel2') ? 'none' : '';
   $('setup-time-group').style.display = (mode === 'duel2') ? 'none' : '';
   const effPack = (mode === 'zombie') ? zombiePackId : curPackId;
   $('setup-note').textContent = '当前词包：' + packName(effPack) + '（' + packWords(effPack).length + ' 个词）' +
-    (mode === 'duel2' ? '　真人对决规则：每题限时 8 秒，答得越快伤害越高，连对有连击加成；答错、超时或被对手抢先，对方就会攻击你。连胜三位高手夺冠，每胜一场恢复 30 点体力。' : '');
+    (mode === 'duel2' ? '　真人对决·战役版：五关闯关、三局两胜；每题 8 秒，三种题型轮换（看词选义 / 看义选词 / 语境填空）；2 秒内答对暴击 ×1.5；连对攒气，满 3 格触发 25 伤必杀；难度决定对手的抢答速度与伤害。' : '');
   segInit($('setup-diff'), settings.diff, v => { settings.diff = v; saveSettings(); });
   segInit($('setup-time'), settings.time, v => { settings.time = parseInt(v, 10); saveSettings(); });
   segInit($('setup-count'), settings.count, v => { settings.count = parseInt(v, 10); saveSettings(); });
@@ -1314,17 +1658,28 @@ $('setup-start').onclick = () => {
 function openLevels() {
   if (!guardPack()) return;
   $('levels-pack-name').textContent = packName(curPackId);
-  const grid = $('lvl-grid'); grid.innerHTML = '';
+  const grid = $('lvl-grid'); grid.innerHTML = ''; grid.className = 'lvl-map';
   const prog = progress[curPackId] || {};
   let unlocked = 1;
   for (let i = 1; i <= LEVELS_PER_PACK; i++) if (prog[i]) unlocked = Math.max(unlocked, i + 1);
+  let totalStars = 0;
+  for (let i = 1; i <= LEVELS_PER_PACK; i++) totalStars += prog[i] || 0;
+  const curLv = Math.min(unlocked, LEVELS_PER_PACK);
+  const allDone = !!prog[LEVELS_PER_PACK];
+  $('levels-summary').textContent = '🗺️ 闯关地图 · 已获得 ⭐ ' + totalStars + ' / ' + (LEVELS_PER_PACK * 3) +
+    (allDone ? ' · 全图通关，太厉害了！👑' : ' · 当前第 ' + curLv + ' 关');
   for (let lv = 1; lv <= LEVELS_PER_PACK; lv++) {
+    if (lv > 1) { const lk = document.createElement('div'); lk.className = 'lvl-link'; grid.appendChild(lk); }
     const b = document.createElement('button');
     const locked = lv > unlocked;
-    b.className = 'lvl' + (locked ? ' locked' : '');
     const st = prog[lv] || 0;
-    b.innerHTML = (locked ? '🔒 ' : '') + '第 ' + lv + ' 关' +
-      '<span class="stars">' + (locked ? '还没解锁' : ('★'.repeat(st) + '☆'.repeat(3 - st))) + '</span>';
+    const isCur = !locked && !allDone && lv === curLv && !prog[lv];
+    b.className = 'lvl-node' + (locked ? ' locked' : st > 0 ? ' done' : '') + (isCur ? ' current' : '');
+    b.style.marginLeft = (lv % 2 === 0 ? 30 : 0) + '%';
+    b.style.marginRight = (lv % 2 === 0 ? 0 : 30) + '%';
+    b.innerHTML = (locked ? '🔒 ' : st > 0 ? '✅ ' : isCur ? '▶ ' : '') + '第 ' + lv + ' 关' +
+      '<span class="stars">' + (locked ? '☆☆☆' : ('★'.repeat(st) + '☆'.repeat(3 - st))) + '</span>' +
+      '<span class="st-lab">' + (locked ? '还没解锁' : st > 0 ? '已通关' : isCur ? '当前关卡，冲！' : '已解锁') + '</span>';
     if (!locked) b.onclick = () => { sndClick(); openSetup('level', lv); };
     grid.appendChild(b);
   }
@@ -1357,6 +1712,7 @@ function startSingle(mode, level) {
   $('battle-hud').classList.toggle('hidden', mode !== 'battle');
   updateHp();
   show('game');
+  if (mode === 'battle') cpuReact('start');
   nextQuestion();
 }
 function toWordArr(o) { return [o.en, o.zh, o.em]; }
@@ -1407,12 +1763,12 @@ function answer(o, btn) {
     let gain = 10;
     if (settings.time && timerTotal) gain += Math.round(Math.max(0, timerEnd - Date.now()) / (timerTotal * 1000) * 5);
     G.score += gain; G.right++;
-    if (G.mode === 'battle') { G.hpC = Math.max(0, G.hpC - 20); $('cpu-status').textContent = '💥 打中电脑啦！'; }
+    if (G.mode === 'battle') { G.hpC = Math.max(0, G.hpC - 20); $('cpu-status').textContent = '💥 打中电脑啦！'; cpuReact(G.hpC <= 30 ? 'cLow' : 'pRight'); }
     if (G.mode === 'review') { if (forgiveWrong(G.cur.target)) flash('🎓'); }
     sndRight();
   } else {
     registerWrong(G.cur.target, false);
-    if (G.mode === 'battle') { G.hpP = Math.max(0, G.hpP - 12); $('cpu-status').textContent = '😖 答错了，自己掉血…'; }
+    if (G.mode === 'battle') { G.hpP = Math.max(0, G.hpP - 12); $('cpu-status').textContent = '😖 答错了，自己掉血…'; cpuReact(G.hpP <= 30 ? 'pLow' : 'pWrong'); }
     sndWrong();
   }
   G.answered++;
@@ -1442,6 +1798,25 @@ const CPU_CFG = {
   normal: { delay: [5000, 8000],  acc: 0.65, dmg: 15, label: '😐 普通电脑' },
   hard:   { delay: [3200, 5600],  acc: 0.85, dmg: 18, label: '😎 困难电脑' }
 };
+/* v4：机器人表情 + 台词反馈（难度三档沿用 CPU_CFG / settings.diff） */
+const CPU_FACE = { start: '🤖', pRight: '😖', pWrong: '😏', cRight: '😎', cWrong: '😵', cLow: '😰', pLow: '😈' };
+const CPU_LINES = {
+  start:  ['来比一比吧，看谁的单词更厉害！', '我可是背了好多单词哦！', '放马过来，我不怕你！'],
+  pRight: ['哎呀，被你打中了！', '这题你居然会！', '哼，下一题我更快！'],
+  pWrong: ['嘿嘿，我的机会来了！', '答错啦答错啦～', '这题是有点难哦。'],
+  cRight: ['这题我会！看我的！', '答对啦，轮到你紧张了！', '我的单词库可厉害了！'],
+  cWrong: ['呜…这题好难。', '我居然答错了…', '失误失误，不算数！'],
+  cLow:   ['我血量不多了…', '别打啦别打啦！', '我要没电了…'],
+  pLow:   ['你快不行啦！', '胜利是我的！', '投降吧，哈哈！']
+};
+function cpuReact(kind) {
+  if (G.mode !== 'battle' || !$('cpu-face')) return;
+  $('cpu-face').textContent = CPU_FACE[kind] || '🤖';
+  const lines = CPU_LINES[kind] || CPU_LINES.start;
+  $('cpu-say').textContent = lines[Math.floor(Math.random() * lines.length)];
+  const f = $('cpu-face');
+  f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop');
+}
 function scheduleCpu() {
   clearCpu();
   if (G.mode !== 'battle' || G.over) return;
@@ -1455,11 +1830,13 @@ function scheduleCpu() {
       G.hpP = Math.max(0, G.hpP - cfg.dmg);
       G.answered++; G.idx++;
       $('cpu-status').textContent = '🤖💥 电脑先答对了！你被打中啦';
+      cpuReact(G.hpP <= 30 ? 'pLow' : 'cRight');
       markCorrectOpt(null);
       sndWrong(); updateHp();
       setTimeout(() => { if (!G.over) nextQuestion(); }, 1150);
     } else {
       $('cpu-status').textContent = '🤖 电脑答错了，好机会！';
+      cpuReact('cWrong');
       tone(330, .12, 'sine', .05, 0);
     }
   }, d);
@@ -1479,6 +1856,32 @@ function quitGame() { G.over = true; stopTimer(); clearCpu(); stopSpeak(); }
    DUEL （双人同屏）
    ===================================================================== */
 const D = {};
+/* v4：回合播报 + 领先方高亮 + 获胜庆祝 */
+function duelAnnounce(txt, hold) {
+  const b = $('duel-banner');
+  if (!b) return;
+  b.textContent = txt;
+  b.classList.add('show');
+  clearTimeout(duelAnnounce._t);
+  duelAnnounce._t = setTimeout(() => b.classList.remove('show'), hold || 1150);
+}
+function duelLead() {
+  const lead = D.scores.a === D.scores.b ? '' : (D.scores.a > D.scores.b ? 'a' : 'b');
+  ['a', 'b'].forEach(s => { const el = $('side-' + s); if (el) el.classList.toggle('lead', lead === s); });
+}
+function celebrateRain() {
+  const rain = $('star-rain'); rain.innerHTML = '';
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('span');
+    s.textContent = ['🎉', '⭐', '🌟', '✨'][Math.floor(Math.random() * 4)];
+    s.style.left = Math.random() * 96 + '%';
+    s.style.fontSize = (20 + Math.random() * 26) + 'px';
+    s.style.animationDuration = (2.2 + Math.random() * 2.2) + 's';
+    s.style.animationDelay = (Math.random() * 1.2) + 's';
+    rain.appendChild(s);
+  }
+  setTimeout(() => { rain.innerHTML = ''; }, 5200);
+}
 function startDuel() {
   if (!guardPack()) return;
   const pool = packWords(curPackId);
@@ -1491,6 +1894,7 @@ function startDuel() {
     startAt: Date.now(), cur: null, seen: 0
   });
   $('duel-target').textContent = D.target;
+  ['a', 'b'].forEach(s => $('side-' + s).classList.remove('lead'));
   show('duel');
   duelNext();
 }
@@ -1504,6 +1908,9 @@ function duelNext() {
   $('duel-prog').textContent = '第 ' + (D.idx + 1) + '/' + D.total + ' 题';
   $('score-a').textContent = D.scores.a;
   $('score-b').textContent = D.scores.b;
+  duelLead();
+  duelAnnounce('📣 第 ' + (D.idx + 1) + ' 题' +
+    ((D.scores.a === D.target - 1 || D.scores.b === D.target - 1) ? ' · 赛点！' : '') + ' 开始！', 900);
   ['a', 'b'].forEach(side => {
     $('q-' + side).innerHTML = questionHTML(q, true) +
       '<div class="mini-zh" style="margin-top:2px;">' + promptText(q) + '</div>';
@@ -1535,6 +1942,8 @@ function duelAnswer(side, o, btn) {
     btn.classList.add('right');
     [...$('opts-' + side).children].forEach(b => b.disabled = true);
     $('score-' + side).textContent = D.scores[side];
+    duelLead();
+    duelAnnounce((side === 'a' ? '🟠 玩家一' : '🟢 玩家二') + ' 得分！ ' + D.scores.a + ' : ' + D.scores.b);
     flash(side === 'a' ? '🟠' : '🟢');
     sndRight();
     D.idx++;
@@ -1631,13 +2040,25 @@ function endDuel() {
   const a = D.scores.a, b = D.scores.b;
   const total = Math.max(1, D.seen);
   const acc = Math.round((a + b) / total * 100);
-  showResult({
+  const res = {
     emoji: a === b ? '🤝' : '🏆',
     title: a === b ? '平局！两个人都厉害' : (a > b ? '🟠 玩家一获胜！' : '🟢 玩家二获胜！'),
     score: a + ' : ' + b, acc, right: a + b, total: D.seen, ms: Date.now() - D.startAt,
     win: true,
     again: () => startDuel()
-  });
+  };
+  if (a !== b) {
+    /* v4：先庆祝再结算——星星雨 + 胜利播报 */
+    celebrateRain();
+    flash('🏆');
+    duelAnnounce('🏆 ' + (a > b ? '🟠 玩家一' : '🟢 玩家二') + ' 获胜！太厉害了！', 1600);
+    sndWin();
+    setTimeout(() => {
+      if (!$('screen-duel').classList.contains('hidden')) showResult(res);
+    }, 1650);
+  } else {
+    showResult(res);
+  }
 }
 $('res-home').onclick = () => show('home');
 $('res-wrong').onclick = () => show('wrong');
@@ -1744,6 +2165,180 @@ $('tgl-sound').onchange = e => { settings.sound = e.target.checked; saveSettings
 $('tgl-read').onchange = e => { settings.autoRead = e.target.checked; saveSettings(); };
 
 /* =====================================================================
+   MY LISTS （学生自传词表 · v4）
+   存储：LS key 'stupacks' = [{id:'stu<时间戳>', name, words:[[en,zh,em],...]}]
+   通过 packWords/packName/allPackIds 注册进选包机制，7 个模式通用。
+   ===================================================================== */
+let stuEditId = null;
+function parseStuText(text) {
+  const words = [], missing = [], seen = {};
+  let auto = 0, dup = 0, bad = 0;
+  (text || '').split(/\r?\n/).forEach(raw => {
+    let t = (raw || '').trim();
+    if (!t) return;
+    t = t.replace(/^\d+\s*[.、．):：]\s*/, '');            // 去掉行首序号 1. / 1、
+    let en = '', zh = '', em = '';
+    if (/[|｜]/.test(t)) {                                  // 英文 | 中文 | emoji（兼容老师格式）
+      const ps = t.split(/[|｜]/).map(s => s.trim());
+      en = ps[0] || ''; zh = ps[1] || ''; em = ps[2] || '';
+    } else if (t.indexOf('=') >= 0 || t.indexOf('＝') >= 0) {  // 英文 = 中文
+      const ps = t.split(/[=＝]/);
+      en = (ps[0] || '').trim(); zh = ps.slice(1).join('=').trim();
+    } else {
+      const mc = t.match(/^([A-Za-z][A-Za-z' \-]*?)\s*[:：]\s*(\S[\s\S]*)$/);   // 英文 : 中文 / 英文：中文
+      if (mc && /[^\x00-\xff]/.test(mc[2])) { en = mc[1].trim(); zh = mc[2].trim(); }
+      else {
+        const mw = t.match(/^([A-Za-z][A-Za-z' \-]*?)\s+([^\x00-\xff][\s\S]*)$/); // 英文 空格/Tab 中文
+        if (mw) { en = mw[1].trim(); zh = mw[2].trim(); }
+        else en = t;                                        // 只写了英文
+      }
+    }
+    en = en.replace(/\s+/g, ' ').trim();
+    zh = (zh || '').replace(/\s+/g, ' ').trim();
+    if (!/^[A-Za-z][A-Za-z' \-]*$/.test(en) || en.length > 40) { bad++; return; }
+    const key = en.toLowerCase();
+    if (seen[key]) { dup++; return; }
+    seen[key] = 1;
+    if (!zh) {
+      zh = stuLookupZh(en);
+      if (zh) auto++;
+      else { missing.push(en); return; }
+    }
+    if (!em || em === '❓') em = autoEmoji(en);
+    words.push([en, zh, em]);
+  });
+  return { words, missing, auto, dup, bad };
+}
+function openMyLists() { renderStuList(); show('mylists'); }
+function renderStuList() {
+  const box = $('stu-list'); box.innerHTML = '';
+  if (!stuPacks.length) {
+    box.innerHTML = '<p class="hint" style="text-align:center; padding:8px 0 14px;">还没有自己的词表，在下面粘贴课本单词，存第一份吧！👇</p>';
+    return;
+  }
+  stuPacks.forEach(p => {
+    const d = document.createElement('div');
+    d.className = 'stu-row';
+    const on = p.id === curPackId;
+    d.innerHTML = '<span style="font-size:26px;">📚</span><span class="wd"><b>' + p.name + '</b><span>' +
+      p.words.length + ' 个词' + (on ? ' · 正在用这个词表 ✅' : '') + '</span></span>';
+    const bUse = document.createElement('button');
+    bUse.className = 'use'; bUse.textContent = on ? '已在用' : '用它学习';
+    bUse.onclick = () => {
+      curPackId = p.id; LS.set('pack', p.id);
+      zombiePackId = p.id; LS.set('zpack', p.id);
+      sndClick(); renderStuList(); renderHome();
+    };
+    const bEdit = document.createElement('button');
+    bEdit.textContent = '✏️ 改';
+    bEdit.onclick = () => { loadStuEditor(p); };
+    const bDel = document.createElement('button');
+    bDel.className = 'del'; bDel.textContent = '🗑 删';
+    bDel.onclick = () => {
+      if (!confirm('确定要删除词表「' + p.name + '」吗？')) return;
+      stuPacks = stuPacks.filter(x => x.id !== p.id);
+      LS.set('stupacks', stuPacks);
+      if (curPackId === p.id) { curPackId = 'school'; LS.set('pack', 'school'); }
+      if (zombiePackId === p.id) { zombiePackId = 'city'; LS.set('zpack', 'city'); }
+      if (stuEditId === p.id) resetStuEditor();
+      sndClick(); renderStuList(); renderHome();
+    };
+    d.appendChild(bUse); d.appendChild(bEdit); d.appendChild(bDel);
+    box.appendChild(d);
+  });
+}
+function loadStuEditor(p) {
+  stuEditId = p.id;
+  $('stu-edit-title').textContent = '修改词表：' + p.name;
+  $('stu-name').value = p.name;
+  $('ta-stu').value = packText(p.words);
+  $('stu-msg').textContent = ''; $('stu-msg').className = 'msg';
+  $('stu-miss').classList.add('hidden');
+  $('ta-stu').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function resetStuEditor() {
+  stuEditId = null;
+  $('stu-edit-title').textContent = '新建词表';
+  $('stu-name').value = '';
+  $('ta-stu').value = '';
+  $('stu-msg').textContent = ''; $('stu-msg').className = 'msg';
+  $('stu-miss').classList.add('hidden');
+}
+$('btn-stu-new').onclick = () => { sndClick(); resetStuEditor(); $('stu-name').focus(); };
+$('btn-stu-save').onclick = () => {
+  const name = $('stu-name').value.trim() || '我的词表';
+  const r = parseStuText($('ta-stu').value);
+  const msg = $('stu-msg');
+  const miss = $('stu-miss');
+  if (r.missing.length) {
+    msg.className = 'msg err';
+    msg.textContent = '有 ' + r.missing.length + ' 个词还没查到意思，补上中文才能保存哦 👇';
+    miss.innerHTML = '这些词要补意思（照着改：<b>英文 空格 中文</b>）：<br>' +
+      r.missing.map(w => '<b>' + w + '</b>').join('、');
+    miss.classList.remove('hidden');
+    return;
+  }
+  miss.classList.add('hidden');
+  if (r.words.length < 4) {
+    msg.className = 'msg err';
+    msg.textContent = '只读到 ' + r.words.length + ' 个词，至少要 4 个词才能存——题目要有 4 个选项，词太少凑不齐哦，再加几个吧！' +
+      (r.bad ? '（另有 ' + r.bad + ' 行没读懂，已跳过）' : '');
+    return;
+  }
+  if (stuEditId && stuPack(stuEditId)) {
+    const p = stuPack(stuEditId);
+    p.name = name; p.words = r.words;
+  } else {
+    stuPacks.push({ id: 'stu' + Date.now(), name, words: r.words });
+  }
+  LS.set('stupacks', stuPacks);
+  msg.className = 'msg';
+  msg.textContent = '✅ 已保存词表「' + name + '」，共 ' + r.words.length + ' 个词！' +
+    (r.auto ? ' 其中 ' + r.auto + ' 个词的意思是自动补上的。' : '') +
+    (r.dup ? ' 跳过 ' + r.dup + ' 个重复的词。' : '') +
+    (r.bad ? ' 有 ' + r.bad + ' 行没读懂，已跳过。' : '') +
+    (r.words.length < MIN_PACK_WORDS ? ' ⚠️ 还不满 ' + MIN_PACK_WORDS + ' 个词，大部分游戏还开不了局，再多存几个吧。' : ' 回首页选这个词包就能玩啦！');
+  renderStuList(); renderHome();
+  sndRight();
+};
+$('go-mylists').onclick = () => { sndClick(); openMyLists(); };
+
+/* =====================================================================
+   STICKERS （幼儿贴纸册 · v4）
+   存储：LS key 'stickers' = [enLower,...]；贴纸全集 = 所有词包（含学生词表）的不同单词。
+   ===================================================================== */
+function stickerUniverse() {
+  const map = {};
+  allPackIds().forEach(id => packWords(id).forEach(a => {
+    const w = toWord(a);
+    const k = w.en.toLowerCase();
+    if (!map[k]) map[k] = w;
+  }));
+  return map;
+}
+function renderStickers() {
+  const uni = stickerUniverse();
+  const got = stickers.filter(k => uni[k]);
+  $('stk-info').textContent = '已收集 ' + got.length + ' / ' + Object.keys(uni).length + ' 张贴纸' +
+    (got.length >= Object.keys(uni).length && got.length ? ' · 全集齐啦，太厉害了！👑' : '');
+  const grid = $('stk-grid'); grid.innerHTML = '';
+  if (!got.length) {
+    grid.innerHTML = '<p class="hint" style="grid-column:1/-1; text-align:center; padding:14px 0;">还没有贴纸，去玩「🐣 幼儿配图」，答对新单词就能收集！</p>';
+    return;
+  }
+  got.slice().sort().forEach(k => {
+    const w = uni[k];
+    const d = document.createElement('div');
+    d.className = 'stk-item';
+    d.innerHTML = '<span class="em">' + renderPic(w) + '</span><span class="en">' + w.en + '</span><span class="zh">' + w.zh + '</span>';
+    grid.appendChild(d);
+  });
+}
+function openStickers() { renderStickers(); show('stickers'); }
+$('t-book').onclick = () => { sndClick(); openStickers(); };
+$('t-book2').onclick = () => { sndClick(); openStickers(); };
+
+/* =====================================================================
    ZOMBIE （打僵尸）
    ===================================================================== */
 const Z = {};
@@ -1758,7 +2353,8 @@ function startZombie() {
     pool: packWords(zombiePackId).map(toWord),
     over: false, locked: false,
     wave: 1, kills: 0, score: 0, right: 0, answered: 0,
-    hearts: 3, zombies: [], cur: null, startAt: Date.now(), spawnT: 0
+    hearts: 3, zombies: [], cur: null, startAt: Date.now(), spawnT: 0,
+    combo: 0, frozenUntil: 0, bossKills: 0
   });
   $('z-field').querySelectorAll('.zombie').forEach(e => e.remove());
   show('zombie');
@@ -1777,8 +2373,36 @@ function spawnZombie(y) {
   $('z-field').appendChild(el);
   Z.zombies.push(z);
 }
+function spawnBossZombie() {
+  const el = document.createElement('div');
+  el.className = 'zombie boss';
+  el.innerHTML = '👹<span class="z-hp">❤️❤️❤️</span>';
+  const z = { el, y: -12, x: 50, v: 0.8, boss: true, hp: 3 };
+  el.style.left = z.x + '%';
+  el.style.top = z.y + '%';
+  $('z-field').appendChild(el);
+  Z.zombies.push(z);
+  zombieBanner('👹 BOSS 僵尸来了！');
+  tone(98, .5, 'sawtooth', .08, 0); tone(98, .5, 'sawtooth', .08, .18);
+}
+/* v4 连击补给：每连对 5 次掉一个补给——基地有伤先回血（+1 ❤️，上限 3），满血则冰冻全场僵尸 5 秒 */
+function zombieSupply() {
+  if (Z.hearts < 3) {
+    Z.hearts++;
+    zombieBanner('🎁 连击补给：基地修复 +1 ❤️');
+    tone(880, .15, 'sine', .06, 0); tone(1175, .2, 'sine', .06, .1);
+  } else {
+    Z.frozenUntil = Date.now() + 5000;
+    Z.zombies.forEach(z => z.el.classList.add('frozen'));
+    zombieBanner('🎁 连击补给：冰冻僵尸 5 秒！');
+    tone(1200, .2, 'sine', .05, 0); tone(1500, .25, 'sine', .05, .1);
+  }
+  updateZombieHud();
+}
 function zombieTick() {
   if (Z.over || Z.locked) return;
+  if (Date.now() < Z.frozenUntil) return;   // 冰冻中：僵尸不推进
+  if (Z.frozenUntil) { Z.frozenUntil = 0; Z.zombies.forEach(z => z.el.classList.remove('frozen')); }
   const mult = (Z_SPEED[settings.diff] || Z_SPEED.normal) * (1 + 0.12 * (Z.wave - 1));
   const target = Math.min(3 + Math.floor((Z.wave - 1) / 2), 5);
   Z.spawnT += 0.1;
@@ -1811,6 +2435,7 @@ function frontZombie() {
 function updateZombieHud() {
   $('z-wave').textContent = '🌊 第 ' + Z.wave + ' 波';
   $('z-kills').textContent = '💥 击杀 ' + Z.kills;
+  $('z-combo').textContent = '🔥 连击 ×' + (Z.combo || 0);
   $('z-score').textContent = '⭐ ' + Z.score;
   $('z-hearts').textContent = '❤️'.repeat(Math.max(0, Z.hearts)) + '🖤'.repeat(Math.max(0, 3 - Z.hearts));
 }
@@ -1833,6 +2458,7 @@ function zombieNext() {
 function zombieTimeout() {
   if (Z.locked || Z.over) return;
   Z.locked = true;
+  Z.combo = 0;
   zombieMark(null);
   addWrong(Z.cur.target);
   Z.answered++;
@@ -1851,22 +2477,37 @@ function zombieAnswer(o, btn) {
     let gain = 10;
     if (settings.time && timerTotal) gain += Math.round(Math.max(0, timerEnd - Date.now()) / (timerTotal * 1000) * 5);
     Z.score += gain; Z.right++;
+    Z.combo++;
     sndRight();
     const f = frontZombie();
     if (f) {
-      Z.zombies.splice(Z.zombies.indexOf(f), 1);
-      f.el.textContent = '💥'; f.el.classList.add('boom');
-      setTimeout(() => f.el.remove(), 260);
-      Z.kills++;
-      if (Z.kills % 10 === 0) {
-        Z.wave++;
-        zombieBanner('🌊 第 ' + Z.wave + ' 波来了！');
+      if (f.boss && f.hp > 1) {
+        /* BOSS 僵尸血厚：一击不倒，扣 1 颗心标记 */
+        f.hp--;
+        const hpEl = f.el.querySelector('.z-hp');
+        if (hpEl) hpEl.textContent = '❤️'.repeat(f.hp);
+        f.el.classList.remove('hit'); void f.el.offsetWidth; f.el.classList.add('hit');
+        tone(200, .1, 'square', .06, 0);
+      } else {
+        const wasBoss = !!f.boss;
+        Z.zombies.splice(Z.zombies.indexOf(f), 1);
+        f.el.textContent = '💥'; f.el.classList.add('boom');
+        setTimeout(() => f.el.remove(), 260);
+        Z.kills++;
+        if (wasBoss) { Z.bossKills++; zombieBanner('🎉 BOSS 僵尸被打倒了！'); }
+        if (Z.kills % 10 === 0) {
+          Z.wave++;
+          zombieBanner('🌊 第 ' + Z.wave + ' 波来了！');
+          if (Z.wave % 5 === 0) spawnBossZombie();   // 每 5 波一只 BOSS
+        }
       }
     }
+    if (Z.combo > 0 && Z.combo % 5 === 0) zombieSupply();
     updateZombieHud();
     setTimeout(zombieNext, 750);
   } else {
     addWrong(Z.cur.target);
+    Z.combo = 0;
     sndWrong();
     zombieAdvanceAll();
     updateZombieHud();
@@ -1907,7 +2548,7 @@ function endZombie() {
     title: '僵尸冲进基地啦！你守到了第 ' + Z.wave + ' 波',
     score: Z.score, acc, right: Z.right, total: Z.answered,
     ms: Date.now() - Z.startAt, win: Z.wave >= 3,
-    stats: [[Z.kills, '击杀僵尸'], ['第 ' + Z.wave + ' 波', '到达波次']],
+    stats: [[Z.kills, '击杀僵尸'], [Z.bossKills, '打倒 BOSS'], ['第 ' + Z.wave + ' 波', '到达波次']],
     again: () => startZombie()
   });
 }
@@ -2025,11 +2666,19 @@ function updateSiegeHud() {
   $('s-kills').textContent = '💥 击杀 ' + S.kills;
   $('s-combo').textContent = '🔥 连击 ×' + S.combo;
   $('s-score').textContent = '⭐ ' + S.score;
+  /* v4：下一波预告 */
+  const toNext = 10 - (S.kills % 10);
+  let nx = '📣 下一波：第 ' + (S.wave + 1) + ' 波 · 再击杀 ' + toNext + ' 只到来，怪物更快更多！';
+  if ((S.wave + 1) % 5 === 0) nx += ' ⚠️ 警告：下一波有 BOSS 现身！';
+  $('s-next').textContent = nx;
 }
 function updateBaseBar() {
   $('s-base-fill').style.width = Math.max(0, S.baseHp) + '%';
   $('s-base-t').textContent = Math.max(0, S.baseHp);
   $('s-base').classList.toggle('danger', S.baseHp <= 30 && S.baseHp > 0);
+  /* v4：城墙裂纹随耐久下降出现（≤60 一道裂纹，≤30 裂纹加深） */
+  $('s-base').classList.toggle('crack1', S.baseHp <= 60 && S.baseHp > 30);
+  $('s-base').classList.toggle('crack2', S.baseHp <= 30 && S.baseHp > 0);
 }
 function updateRageBar() {
   $('s-rage-fill').style.width = Math.min(100, S.rage) + '%';
@@ -2218,38 +2867,66 @@ $('quit-siege').onclick = e => { e.preventDefault(); quitSiege(); stopTimer(); s
 $('go-siege').onclick = () => { sndClick(); if (guardPack()) openSetup('siege'); };
 
 /* =====================================================================
-   DUEL2 （真人对决 · 真人真实感版 1v1 决斗，5–7 年级）
+   DUEL2 （真人对决 · 大型游戏版 v3：战役五关 / 三局两胜 / 必杀 / 暴击格挡 / 三题型）
    ===================================================================== */
 const D2 = {};
 const D2_TIME = 8; // 每题限时（秒）
+/* 难度（在设置页选，读 settings.diff）：影响对手抢答速度 / 命中 / 伤害 */
+const D2_DIFFS = {
+  easy:   { label: '简单', react: 1.30, acc: -0.15, dmg: 0.70 },
+  normal: { label: '正常', react: 1.00, acc: 0,     dmg: 1.00 },
+  hard:   { label: '困难', react: 0.75, acc: 0.10,  dmg: 1.30 }
+};
+/* 战役五关：闯关线 + 章节 + 主场色调 + VS 属性（攻击/速度/防御） */
 const D2_OPPS = [
-  { name: '青锋学员', rank: '青铜三段', char: 'a', react: 6200, acc: 0.55, dmg: 10,
+  { name: '青锋学员', rank: '青铜三段', char: 'a', react: 6200, acc: 0.55, dmg: 10, hp: 100, theme: 0,
+    chapter: '第一章 · 晨光道场', atk: 35, spd: 40, def: 30,
     intro: '青锋学员拔剑出鞘：「先接我三招！」',
     hurtLines: ['唔……好快！', '这招我没见过！', '被、被打中了……'],
     hitLines: ['接招！', '破绽百出！', '轮到我了！'],
     lowLines: ['我、我还没输！'],
     loseLines: ['我输了……心服口服。'],
     winLines: ['回去再练一百年吧！'] },
-  { name: '疾风剑客', rank: '白银一段', char: 'b', react: 5000, acc: 0.70, dmg: 13,
+  { name: '疾风剑客', rank: '白银一段', char: 'b', react: 5000, acc: 0.70, dmg: 13, hp: 100, theme: 1,
+    chapter: '第二章 · 黄昏峡谷', atk: 55, spd: 75, def: 40,
     intro: '疾风剑客身形如风：「小心，我的剑比声音快。」',
     hurtLines: ['啧，被看穿了。', '有点意思。', '哼，运气不错。'],
     hitLines: ['太慢了。', '风会指引我的剑。', '看见了吗？这就是快。'],
     lowLines: ['认真起来了……别眨眼。'],
     loseLines: ['我的剑……居然输了。'],
     winLines: ['你连风都追不上。'] },
-  { name: '影子大师', rank: '黄金宗师', char: 'c', react: 3900, acc: 0.85, dmg: 16,
+  { name: '双刀游侠', rank: '黄金二段', char: 'd', react: 4400, acc: 0.78, dmg: 14, hp: 110, theme: 2,
+    chapter: '第三章 · 夜市擂台', atk: 70, spd: 65, def: 55,
+    intro: '双刀游侠旋刀入场：「两把刀，两种死法——你选一个。」',
+    hurtLines: ['哦？能碰到我？', '双刀……被挡住了？', '有意思的对手。'],
+    hitLines: ['双刀流·十字斩！', '左边？还是右边？', '太慢，太慢！'],
+    lowLines: ['看来得认真了……双刀全开！'],
+    loseLines: ['我的双刀……碎了。'],
+    winLines: ['夜市的风，会记住你的名字。'] },
+  { name: '影子大师', rank: '黄金宗师', char: 'c', react: 3900, acc: 0.85, dmg: 16, hp: 120, theme: 3,
+    chapter: '第四章 · 暗影神殿', atk: 80, spd: 85, def: 65,
     intro: '影子大师无声无息：「你，看不清我的剑。」',
     hurtLines: ['……', '有点本事。', '影子，被碰到了。'],
     hitLines: ['消失吧。', '太弱了。', '结束了。'],
     lowLines: ['有点本事……那就全力吧。'],
     loseLines: ['影子……也会败吗。'],
-    winLines: ['沉入影子吧。'] }
+    winLines: ['沉入影子吧。'] },
+  { name: '无名剑圣', rank: '传说剑圣', char: 'e', react: 3400, acc: 0.90, dmg: 18, hp: 150, theme: 4, boss: true,
+    chapter: '终章 · 雷云之巅', atk: 95, spd: 80, def: 85,
+    intro: '无名剑圣立于雷云之下：「三十年了，你是第一个走到我面前的人。」',
+    hurtLines: ['不错的剑。', '老夫……竟然后退了。', '呵，有点当年的味道。'],
+    hitLines: ['剑圣一击。', '天雷为引！', '你的剑，还太嫩。'],
+    lowLines: ['好！好！这才是决斗！'],
+    loseLines: ['后生可畏……天下第一，是你的了。'],
+    winLines: ['回去，再练三十年。'] }
 ];
 const D2_CHARS = {
   hero: { skin: '#e9b58c', skinD: '#c98d5f', hair: '#26222e', top: '#2e6da4', topD: '#1c4a73', topL: '#5f97c6', inner: '#ece5d3', pants: '#2b2f3a', pantsD: '#1a1d26', belt: '#8a2323', accent: '#d8402a', shoes: '#20242e' },
   a:    { skin: '#eec39c', skinD: '#d09c6c', hair: '#454b57', top: '#5e8f6a', topD: '#3d6448', topL: '#86b894', inner: '#e6e0cc', pants: '#3a3f4a', pantsD: '#272b34', belt: '#5a4028', accent: '#4fc3f7', shoes: '#26221e' },
   b:    { skin: '#e9b58c', skinD: '#c98d5f', hair: '#d3dae1', top: '#31435f', topD: '#1f2c42', topL: '#546c8f', inner: '#cfd8e2', pants: '#232936', pantsD: '#161b26', belt: '#20303f', accent: '#6ec6e8', shoes: '#1d2129' },
-  c:    { skin: '#0d0a14', skinD: '#0d0a14', hair: '#241b31', top: '#2c2140', topD: '#1a1228', topL: '#453364', inner: '#120d1e', pants: '#1d1830', pantsD: '#120e20', belt: '#0f0b18', accent: '#c39bff', shoes: '#14101f' }
+  c:    { skin: '#0d0a14', skinD: '#0d0a14', hair: '#241b31', top: '#2c2140', topD: '#1a1228', topL: '#453364', inner: '#120d1e', pants: '#1d1830', pantsD: '#120e20', belt: '#0f0b18', accent: '#c39bff', shoes: '#14101f' },
+  d:    { skin: '#dcb088', skinD: '#b98a5e', hair: '#1f1a24', top: '#46589e', topD: '#2f3c6e', topL: '#6a7fc0', inner: '#e8ddc8', pants: '#33302e', pantsD: '#232120', belt: '#6e4520', accent: '#ff9f43', shoes: '#241d18' },
+  e:    { skin: '#e9b58c', skinD: '#c98d5f', hair: '#e8e4da', top: '#4a3a20', topD: '#2e2413', topL: '#77603a', inner: '#d8c491', pants: '#2a2118', pantsD: '#1a140d', belt: '#191007', accent: '#ffd54f', shoes: '#171208' }
 };
 function fighterSVG(key) {
   const c = D2_CHARS[key];
@@ -2265,10 +2942,16 @@ function fighterSVG(key) {
   s += '<path d="M140,190 L166,190 Q172,194 169,200 L138,200 Q136,194 140,190 Z" fill="' + c.shoes + '"/>';
   s += '<path d="M119,134 L133,158" stroke="' + c.pantsD + '" stroke-width="2" fill="none" opacity=".6"/>';
   s += '<g class="fg-breathe"><g class="fg-torso">';
-  /* 后臂 + 剑鞘 */
+  /* 后臂 + 剑鞘（游侠 d 是双刀：后手改为短刃，不挂剑鞘） */
   s += '<path d="M104,62 Q90,80 93,99 L100,118 L110,112 L105,94 Q104,78 112,68 Z" fill="' + c.topD + '"/>';
-  s += '<path d="M100,112 L107,118 L74,147 L66,141 Z" fill="#3a2a1c"/>';
-  s += '<path d="M74,147 L66,141 L63,149 L71,154 Z" fill="#c9a227"/>';
+  if (key === 'd') {
+    s += '<polygon points="104,110 64,134 60,126 100,102" fill="#d5dde4"/>';
+    s += '<polygon points="103,111 66,132 64,129 100,105" fill="#f4f8fa" opacity=".85"/>';
+    s += '<polygon points="98,104 108,110 105,117 95,111" fill="#2b2019"/>';
+  } else {
+    s += '<path d="M100,112 L107,118 L74,147 L66,141 Z" fill="#3a2a1c"/>';
+    s += '<path d="M74,147 L66,141 L63,149 L71,154 Z" fill="#c9a227"/>';
+  }
   s += '<circle cx="104" cy="117" r="4.5" fill="' + handFill + '"/>';
   /* 上衣：主体 + 明暗 + 褶皱 + 衣襟 */
   s += '<path d="M98,132 L94,86 Q96,58 114,52 Q132,47 143,58 L153,94 L151,130 Q124,138 98,132 Z" fill="' + c.top + '"/>';
@@ -2294,6 +2977,12 @@ function fighterSVG(key) {
     s += '<path d="M116,58 Q94,68 78,60 Q74,58 76,68 Q78,80 92,80 Q108,79 122,70 Z" fill="' + c.accent + '"/>';
     s += '<path d="M92,66 Q84,64 78,60 Q80,72 90,76 Z" fill="rgba(0,0,0,.18)"/>';
   }
+  if (key === 'e') {
+    /* 无名剑圣：金纹长袍下摆 */
+    s += '<path d="M100,130 L96,168 L112,164 L114,134 Z" fill="' + c.topD + '"/>';
+    s += '<path d="M146,128 L154,164 L138,166 L136,132 Z" fill="' + c.topD + '"/>';
+    s += '<path d="M112,160 L138,158" stroke="' + c.accent + '" stroke-width="2.4" fill="none" opacity=".8"/>';
+  }
   /* 头：脖颈 + 侧脸 + 五官 */
   s += '<path d="M119,56 L133,56 L134,70 L120,70 Z" fill="' + faceFill + '"/>';
   s += '<path d="M123,17 Q139,14 146,25 L153,37 Q154.5,40.5 151,42 L149,43.5 Q151,49 147,53.5 Q140,60 131,58 Q123,55.5 121.5,45 Q120,28 123,17 Z" fill="' + faceFill + '"/>';
@@ -2304,8 +2993,14 @@ function fighterSVG(key) {
     s += '<circle cx="141.5" cy="35" r=".9" fill="#fff"/>';
     s += '<path d="M135.5,30.5 L146.5,29.5" stroke="' + c.hair + '" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
   }
-  /* 发型 / 兜帽（四人各不同） */
-  if (key === 'hero') {
+  if (key === 'e') {
+    /* 剑圣：垂胸白须 + 白眉 */
+    s += '<path d="M127,52 Q123,78 129,100 Q135,106 140,95 Q144,76 141,54 Q134,64 127,52 Z" fill="' + c.hair + '"/>';
+    s += '<path d="M131,58 Q130,80 133,96" stroke="#c9c2b2" stroke-width="2" fill="none" opacity=".7"/>';
+    s += '<path d="M134,49 Q140,46 147,48 Q141,52 134,49 Z" fill="' + c.hair + '"/>';
+  }
+  /* 发型 / 兜帽（六人各不同） */
+  if (key === 'hero' || key === 'e') {
     s += '<path d="M123,13 Q106,20 104,42 Q103,55 108,66 Q113,51 117,33 Q120,20 126,16 Z" fill="' + c.hair + '"/>';
     s += '<path d="M121,23 Q121,7 136,6.5 Q149,6 151,20 Q145,12.5 136,12.5 Q127,12.5 121,23 Z" fill="' + c.hair + '"/>';
     s += '<path d="M127,10 Q134,7 141,9 Q134,10.5 127,12.5 Z" fill="#fff" opacity=".16"/>';
@@ -2320,6 +3015,13 @@ function fighterSVG(key) {
     s += '<path d="M113,30 Q106,52 105,78" stroke="#fff" stroke-width="2" fill="none" opacity=".3"/>';
     s += '<path d="M121,23 Q121,7 136,6.5 Q149,6 151,20 Q145,12.5 136,12.5 Q127,12.5 121,23 Z" fill="' + c.hair + '"/>';
     s += '<circle cx="122" cy="15" r="3.2" fill="' + c.accent + '"/>';
+  } else if (key === 'd') {
+    s += '<path d="M121,24 Q120,8 135,7 Q150,7 152,21 Q146,13 137,13 Q128,13 121,24 Z" fill="' + c.hair + '"/>';
+    /* 游侠：宽檐斗笠 + 系带 */
+    s += '<path d="M94,23 Q137,-12 180,23 Q137,37 94,23 Z" fill="#c9a86a"/>';
+    s += '<path d="M94,23 Q137,37 180,23 Q137,31 94,23 Z" fill="#a8894e"/>';
+    s += '<path d="M137,-4 Q146,-4 148,3 Q137,7 126,3 Q128,-4 137,-4 Z" fill="#a8894e"/>';
+    s += '<path d="M128,28 L131,44" stroke="#6e4520" stroke-width="2" fill="none"/>';
   } else if (hood) {
     s += '<path d="M116,58 Q108,20 128,11 Q150,5 158,26 Q163,40 158,56 L146,60 Q150,42 144,30 Q137,20 129,26 Q121,32 122,46 Q122,55 125,61 Z" fill="' + c.hair + '"/>';
     s += '<path d="M124,56 Q120,34 130,25 Q140,19 146,29 Q151,40 147,57 Q136,63 124,56 Z" fill="#171021"/>';
@@ -2343,12 +3045,18 @@ function fighterSVG(key) {
   } else if (key === 'b') {
     s += '<polygon points="178,55 240,18 242,22 181,62" fill="#d5dde4"/>';
     s += '<polygon points="179,56 239,20 240,21.5 181,59" fill="#fff" opacity=".85"/>';
+  } else if (key === 'd') {
+    s += '<polygon points="178,54 232,20 235,26 181,64" fill="#ccd6dd"/>';
+    s += '<polygon points="179,55 231,22 232,24 181,58" fill="#f4f8fa" opacity=".85"/>';
+  } else if (key === 'e') {
+    s += '<polygon points="178,53 238,8 241,15 181,64" fill="#e6ddc8"/>';
+    s += '<polygon points="179,54 237,10 238,12 181,58" fill="#fffbe8" opacity=".9"/>';
   } else {
     s += '<polygon points="178,54 241,15 244,21 181,64" fill="#ccd6dd"/>';
     s += '<polygon points="179,55 240,17 241,19 181,58" fill="#f4f8fa" opacity=".85"/>';
   }
   s += '</g></g>';
-  const tr = key === 'b' ? ' transform="translate(0,-6) scale(1,1.03)"' : key === 'c' ? ' transform="translate(-9,0) scale(1.08,1.01)"' : '';
+  const tr = key === 'b' ? ' transform="translate(0,-6) scale(1,1.03)"' : key === 'c' ? ' transform="translate(-9,0) scale(1.08,1.01)"' : key === 'e' ? ' transform="translate(-12,-10) scale(1.1,1.05)"' : '';
   return '<svg viewBox="0 0 240 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g' + tr + '>' + s + '</g></svg>';
 }
 function d2FigHTML(key, flip) {
@@ -2409,38 +3117,117 @@ function d2SfxThud() {
   d2Noise(.14, 'lowpass', 520, 130, .16);
 }
 function d2SfxKO() { d2SfxThud(); tone(392, .3, 'sawtooth', .05, .05); tone(196, .5, 'sawtooth', .06, .16); }
-/* ---------------- 流程 ---------------- */
+function d2SfxUlt() { d2Noise(.5, 'bandpass', 300, 3400, .2); tone(98, .5, 'sawtooth', .07, 0); tone(147, .45, 'sawtooth', .05, .08); d2SfxClash(); }
+/* ---------------- 战役存档（localStorage：解锁关卡 / 每关星数 / 最佳战绩） ---------------- */
+function d2LoadCamp() {
+  const c = LS.get('d2camp', null);
+  if (c && typeof c === 'object') return { unlocked: c.unlocked || 0, stars: c.stars || {}, best: c.best || null };
+  return { unlocked: 0, stars: {}, best: null };
+}
+function d2SaveCamp() { LS.set('d2camp', { unlocked: D2.camp.unlocked, stars: D2.camp.stars, best: D2.camp.best }); }
+function d2StarsStr(n) { return n > 0 ? '★★★'.slice(0, n) : '———'; }
+function d2Grade() {
+  const acc = D2.answered ? D2.right / D2.answered * 100 : 0;
+  const pts = acc * 0.6 + Math.max(0, D2.hpP) * 0.25 + Math.min(15, D2.bestCombo * 1.5) - (Date.now() - D2.runStart > 600000 ? 10 : 0);
+  return pts >= 85 ? 'S' : pts >= 70 ? 'A' : pts >= 50 ? 'B' : 'C';
+}
+function d2SaveBest(cleared) {
+  const rec = { score: D2.score, combo: D2.bestCombo, grade: d2Grade(), cleared: !!cleared || !!(D2.camp.best && D2.camp.best.cleared) };
+  if (!D2.camp.best || rec.score > D2.camp.best.score) D2.camp.best = rec;
+  else if (cleared && !D2.camp.best.cleared) D2.camp.best.cleared = true;
+  d2SaveCamp();
+}
+/* ---------------- 计时辅助（token 防陈旧，quit 时统一清理） ---------------- */
+function d2After(ms, fn) {
+  const tok = D2.token;
+  const id = setTimeout(() => { if (tok === D2.token && !D2.over) fn(); }, ms);
+  D2.timers.push(id);
+  return id;
+}
+function d2Opp() { return D2_OPPS[D2.stage]; }
+function d2ClearPose(el) { el.classList.remove('windup', 'strike', 'hurt', 'block'); }
+/* ---------------- 流程：进入 / 战役地图 / 关卡 / 回合 ---------------- */
 function startDuel2() {
   if (!guardPack()) return;
   quitGame(); D.done = true; quitZombie(); quitSiege(); T.over = true; stopTimer(); stopSpeak();
   quitDuel2();
   Object.assign(D2, {
     pool: packWords(curPackId).map(toWord),
-    over: false, locked: true,
-    hpP: 100, hpO: 100, oppIdx: 0, defeated: 0,
-    combo: 0, bestCombo: 0, score: 0, right: 0, answered: 0, dmgDealt: 0,
-    cur: null, aiT: null, sayT: null, lowWarned: false, startAt: Date.now(), token: (D2.token || 0) + 1
+    over: false, locked: true, live: false, paused: false,
+    camp: d2LoadCamp(), diff: D2_DIFFS[settings.diff] || D2_DIFFS.normal,
+    stage: 0, selStage: 0, round: 0, winsP: 0, winsO: 0,
+    hpP: 100, hpO: 100, hpOMax: 100,
+    combo: 0, bestCombo: 0, ki: 0, score: 0, right: 0, answered: 0, dmgDealt: 0,
+    cur: null, qCount: 0, qStart: 0, oppHits: 0, bossP2: false,
+    aiT: null, aiFireAt: 0, sayT: null, timers: [], lowWarned: false,
+    runStages: 0, lastMsg: '', runStart: Date.now(), startAt: Date.now(), token: (D2.token || 0) + 1
   });
+  D2.selStage = Math.min(D2.camp.unlocked, D2_OPPS.length - 1);
   $('d2-fighter-p').innerHTML = d2FigHTML('hero', false);
   show('duel2');
-  d2SetupOpponent();
-  d2UpdateHud();
-  d2ShowVS(() => { if (!D2.over) d2Next(); });
+  d2ShowMap();
 }
 function quitDuel2() {
   D2.over = true;
+  D2.paused = false;
+  D2.live = false;
   D2.token = (D2.token || 0) + 1;
   if (D2.aiT) { clearTimeout(D2.aiT); D2.aiT = null; }
   if (D2.sayT) { clearTimeout(D2.sayT); D2.sayT = null; }
+  (D2.timers || []).forEach(clearTimeout);
+  D2.timers = [];
   const b = $('d2-bubble'); if (b) b.classList.remove('show');
   const v = $('d2-vs'); if (v) v.classList.remove('show');
-  const f = $('d2-field'); if (f) f.classList.remove('freeze', 'slowmo', 'shk1', 'shk2', 'shk3');
+  const m = $('d2-map'); if (m) m.classList.remove('show');
+  const p = $('d2-pause'); if (p) p.classList.remove('show');
+  const f = $('d2-field');
+  if (f) f.classList.remove('freeze', 'slowmo', 'shk1', 'shk2', 'shk3', 'boss2', 'ult-dark', 'push-p', 'push-o', 'th0', 'th1', 'th2', 'th3', 'th4');
 }
-function d2Opp() { return D2_OPPS[D2.oppIdx]; }
-function d2ClearPose(el) { el.classList.remove('windup', 'strike', 'hurt', 'block'); }
+function d2ShowMap() {
+  const route = $('d2-map-route');
+  route.innerHTML = '';
+  D2_OPPS.forEach((opp, i) => {
+    const st = D2.camp.stars[i] || 0;
+    const locked = i > D2.camp.unlocked;
+    const b = document.createElement('button');
+    b.className = 'd2-node' + (locked ? ' lock' : st > 0 ? ' done' : '') + (i === D2.selStage ? ' cur' : '');
+    b.innerHTML = '<span class="d2-node-ic">' + (locked ? '🔒' : st > 0 ? '✔️' : '⚔️') + '</span>' +
+      '<span class="d2-node-nm">' + opp.name + '</span>' +
+      '<span class="d2-node-st">' + (st > 0 ? '★★★'.slice(0, st) : '') + '</span>';
+    if (!locked) b.onclick = () => { D2.selStage = i; sndClick(); d2ShowMap(); };
+    route.appendChild(b);
+    if (i < D2_OPPS.length - 1) { const ln = document.createElement('span'); ln.className = 'd2-node-line'; route.appendChild(ln); }
+  });
+  const opp = D2_OPPS[D2.selStage];
+  const st = D2.camp.stars[D2.selStage] || 0;
+  $('d2-map-info').innerHTML =
+    (D2.lastMsg ? '<div style="margin-bottom:6px;">' + D2.lastMsg + '</div>' : '') +
+    '<span class="d2-map-ch">' + opp.chapter + '</span><br>' +
+    '对手：<b>' + opp.name + '</b>（' + opp.rank + '）· 体力 ' + opp.hp + (opp.boss ? ' · <b>最终 BOSS</b>，血量过半进入二阶段！' : '') + '<br>' +
+    opp.intro + '<br>' +
+    '本关最佳：' + d2StarsStr(st) + '　难度：' + D2.diff.label + '（设置页可改）';
+  const best = D2.camp.best;
+  $('d2-map-best').textContent = best ?
+    '🏆 最佳战绩：总分 ' + best.score + ' · 最高连击 ×' + best.combo + ' · 评级 ' + best.grade + (best.cleared ? ' · 👑 已通关' : '') :
+    '🏆 暂无战绩——来创造你的传说！';
+  $('d2-map-go').textContent = '▶ 挑战第 ' + (D2.selStage + 1) + ' 关：' + opp.name;
+  $('d2-map').classList.add('show');
+}
+function d2StartStage(idx) {
+  D2.stage = idx;
+  D2.winsP = 0; D2.winsO = 0; D2.round = 0; D2.qCount = 0;
+  D2.combo = 0; D2.ki = 0;
+  $('d2-map').classList.remove('show');
+  d2SetupOpponent();
+  d2UpdateHud();
+  d2ShowVS(() => d2StartRound());
+}
 function d2SetupOpponent() {
   const opp = d2Opp();
-  D2.hpO = 100;
+  D2.hpOMax = opp.hp;
+  D2.hpO = opp.hp;
+  D2.hpP = 100;
+  D2.bossP2 = false;
   D2.lowWarned = false;
   $('d2-opp-name').textContent = opp.name;
   $('d2-opp-rank').textContent = opp.rank;
@@ -2451,15 +3238,45 @@ function d2SetupOpponent() {
   const fp = $('d2-fighter-p');
   fp.classList.remove('down');
   d2ClearPose(fp);
-  $('d2-round').textContent = '⚔️ 第 ' + (D2.oppIdx + 1) + ' 战 / 共 3 战';
+  const fld = $('d2-field');
+  fld.classList.remove('th0', 'th1', 'th2', 'th3', 'th4', 'boss2', 'ult-dark');
+  fld.classList.add('th' + opp.theme);
+  $('d2-round').textContent = '⚔️ 第 ' + (D2.stage + 1) + ' 关 · ' + opp.chapter;
   $('d2-status').textContent = '—— 对决即将开始 ——';
   d2UpdateHp();
+}
+function d2StartRound() {
+  if (D2.over) return;
+  D2.round++;
+  D2.hpP = 100;
+  D2.hpO = D2.hpOMax;
+  D2.bossP2 = false;
+  D2.oppHits = 0;
+  D2.lowWarned = false;
+  D2.combo = 0;
+  const fp = $('d2-fighter-p'), fo = $('d2-fighter-o');
+  fp.classList.remove('down'); fo.classList.remove('down');
+  d2ClearPose(fp); d2ClearPose(fo);
+  $('d2-field').classList.remove('boss2');
+  d2UpdateHp();
+  d2UpdateHud();
+  $('d2-status').textContent = '第 ' + D2.round + ' 局——双方回满体力，先赢两局过关！';
+  d2Banner('ROUND ' + D2.round);
+  tone(330, .18, 'sawtooth', .05, 0);
+  d2After(950, () => {
+    d2Banner('⚔️ FIGHT!');
+    tone(523, .16, 'square', .05, 0); tone(784, .22, 'square', .05, .07);
+    d2After(620, d2Next);
+  });
 }
 function d2ShowVS(cb) {
   const opp = d2Opp();
   $('d2-vs-oname').textContent = opp.name;
   $('d2-vs-orank').textContent = opp.rank;
-  $('d2-vs-line').textContent = opp.intro;
+  $('d2-vs-line').textContent = opp.chapter + ' —— ' + opp.intro;
+  $('d2-vs-oa').style.width = opp.atk + '%';
+  $('d2-vs-os').style.width = opp.spd + '%';
+  $('d2-vs-od').style.width = opp.def + '%';
   const vs = $('d2-vs');
   vs.classList.remove('show'); void vs.offsetWidth;
   vs.classList.add('show');
@@ -2470,7 +3287,7 @@ function d2ShowVS(cb) {
     vs.classList.remove('show');
     if (tok !== D2.token || D2.over) return;
     if (cb) cb();
-  }, 1750);
+  }, 2100);
 }
 function d2Say(txt, ms) {
   if (!txt) return;
@@ -2482,17 +3299,24 @@ function d2Say(txt, ms) {
 }
 function d2UpdateHp() {
   const p = Math.max(0, D2.hpP), o = Math.max(0, D2.hpO);
-  $('d2-hp-p').style.width = p + '%'; $('d2-hpg-p').style.width = p + '%';
-  $('d2-hp-o').style.width = o + '%'; $('d2-hpg-o').style.width = o + '%';
+  const pw = p, ow = Math.round(o / D2.hpOMax * 100);
+  $('d2-hp-p').style.width = pw + '%'; $('d2-hpg-p').style.width = pw + '%';
+  $('d2-hp-o').style.width = ow + '%'; $('d2-hpg-o').style.width = ow + '%';
   $('d2-hp-pt').textContent = p;
   $('d2-hp-ot').textContent = o;
   $('d2-hp-p').classList.toggle('low', p <= 30 && p > 0);
-  $('d2-hp-o').classList.toggle('low', o <= 30 && o > 0);
+  $('d2-hp-o').classList.toggle('low', ow <= 30 && o > 0);
   $('d2-fighter-o').classList.toggle('enrage', o <= 35 && o > 0);
 }
 function d2UpdateHud() {
   $('d2-combo').textContent = '🔥 连击 ×' + D2.combo;
   $('d2-score').textContent = '⭐ ' + D2.score;
+  $('d2-rounds').textContent = '第 ' + Math.max(1, D2.round) + ' 局 · 局分 ' + D2.winsP + ' : ' + D2.winsO;
+  for (let i = 1; i <= 3; i++) $('d2-ki-' + i).classList.toggle('on', D2.ki >= i);
+  $('d2-ki').classList.toggle('full', D2.ki >= 3);
+  const tip = $('d2-ki-tip');
+  tip.textContent = D2.ki >= 3 ? '气满了！下一题答对触发必杀！' : '连对攒气，满 3 格下一题必杀！';
+  tip.classList.toggle('hot', D2.ki >= 3);
 }
 function d2Banner(txt, cls) {
   const b = $('d2-banner');
@@ -2500,55 +3324,106 @@ function d2Banner(txt, cls) {
   b.className = 'd2-banner' + (cls ? ' ' + cls : '');
   void b.offsetWidth;
   b.classList.add('show');
-  setTimeout(() => b.classList.remove('show'), cls === 'ko' ? 1500 : 1300);
+  setTimeout(() => b.classList.remove('show'), cls === 'ko' ? 1500 : 1250);
+}
+/* ---------------- 题型（轮换比例 看词选义 : 看义选词 : 语境填空 = 2 : 1 : 1） ---------------- */
+const D2_QPATTERN = ['mean', 'word', 'mean', 'fill'];
+const D2_FILL_SKIP = { is: 1, am: 1, are: 1, was: 1, were: 1, be: 1, been: 1, can: 1, will: 1, do: 1, does: 1, did: 1, have: 1, has: 1, had: 1, the: 1, a: 1, an: 1, i: 1, you: 1, he: 1, she: 1, it: 1, we: 1, they: 1, my: 1, your: 1, his: 1, her: 1, our: 1, their: 1, this: 1, that: 1, what: 1, how: 1, not: 1, no: 1, yes: 1 };
+function d2WordClass(w) {
+  const en = (w.en || '').toLowerCase();
+  if (!/^[a-z][a-z'-]*$/.test(en) || en.length > 14 || D2_FILL_SKIP[en] || /ing$|ly$/.test(en)) return null;
+  const zh = w.zh || '';
+  if (/的$/.test(zh)) return 'adj';
+  if (/^[吃喝跑跳看听读写唱游玩去来坐站开关给买卖说想喜欢需要帮助学习做穿戴走飞洗画问答找等停笑哭爱怕希望是]/.test(zh)) return 'verb';
+  return 'noun';
+}
+const D2_FILL = {
+  noun: ['The ___ is very big.', 'I have a new ___.', 'Look at the ___ over there!'],
+  verb: ['I can ___ very well.', 'We ___ every day.', 'Please ___ with me.'],
+  adj: ['The sky is ___ today.', 'She is very ___.', 'It looks so ___!']
+};
+function d2BuildFill() {
+  const elig = D2.pool.filter(w => d2WordClass(w));
+  if (elig.length < 4) return null;
+  const target = elig[Math.floor(Math.random() * elig.length)];
+  const cls = d2WordClass(target);
+  let ds = shuffle(elig.filter(w => w.en !== target.en && d2WordClass(w) === cls)).slice(0, 3);
+  if (ds.length < 3) ds = ds.concat(pickDistractors(D2.pool, target, 3 - ds.length, false)).slice(0, 3);
+  const sent = d2Pick(D2_FILL[cls]).replace('___', '<span class="d2-blank">___</span>');
+  return { target, type: 'fill', opts: shuffle([target].concat(ds)), sent };
 }
 function d2BuildQuestion() {
+  const want = D2_QPATTERN[D2.qCount % D2_QPATTERN.length];
+  if (want === 'fill') { const q = d2BuildFill(); if (q) return q; }
   const target = D2.pool[Math.floor(Math.random() * D2.pool.length)];
-  const ds = pickDistractors(D2.pool, target, 3, D2.oppIdx >= 1);
-  return { target, type: 'mean', opts: shuffle([target].concat(ds)) };
+  const hard = D2.stage >= 1;
+  const ds = pickDistractors(D2.pool, target, 3, hard);
+  return { target, type: want === 'word' ? 'word' : 'mean', opts: shuffle([target].concat(ds)) };
 }
+function d2OptLabel(q, w) { return q.type === 'mean' ? w.zh : w.en; }
 function d2Next() {
-  if (D2.over) return;
+  if (D2.over || D2.paused) return;
   d2ClearPose($('d2-fighter-p'));
   d2ClearPose($('d2-fighter-o'));
   const q = d2BuildQuestion();
-  D2.cur = q; D2.locked = false;
-  $('d2-q-main').innerHTML = questionHTML(q, false);
-  $('d2-q-prompt').textContent = promptText(q);
+  D2.cur = q; D2.locked = false; D2.live = true;
+  D2.qCount++;
+  D2.qStart = Date.now();
+  if (q.type === 'mean') {
+    $('d2-q-main').innerHTML = questionHTML(q, false);
+    $('d2-q-prompt').textContent = promptText(q);
+  } else if (q.type === 'word') {
+    $('d2-q-main').innerHTML = '<div class="d2-qzh">' + q.target.zh + '</div>';
+    $('d2-q-prompt').textContent = '哪个是它的英文名字？';
+  } else {
+    $('d2-q-main').innerHTML = '<div class="d2-sent">' + q.sent + '</div><div class="q-zh">（' + q.target.zh + '）</div>';
+    $('d2-q-prompt').textContent = '选一个词，填进句子里！';
+  }
   const box = $('d2-opts'); box.innerHTML = '';
   q.opts.forEach(o => {
     const b = document.createElement('button');
-    b.className = 'opt'; b.textContent = optLabel(q, o);
+    b.className = 'opt'; b.textContent = d2OptLabel(q, o);
     b.onclick = () => d2Answer(o, b);
     box.appendChild(b);
   });
   $('d2-status').textContent = d2Opp().name + ' 凝神盯着你——抢先答对，打出伤害！';
-  speak(q.target.en);
+  if (q.type !== 'word') speak(q.target.en);
   startTimer(D2_TIME, $('d2-timer-fill'), $('d2-timer-track'), d2Timeout);
   const tok = D2.token;
-  const enr = D2.hpO <= 35 ? 0.8 : 1; // 对手残血急躁：抢答变快
-  const delay = d2Opp().react * enr * (0.85 + Math.random() * 0.35);
+  const enr = D2.hpO <= 35 ? 0.85 : 1; // 对手残血急躁：抢答变快
+  const p2 = D2.bossP2 ? 0.8 : 1;       // BOSS 二阶段：抢答更快
+  const delay = d2Opp().react * D2.diff.react * enr * p2 * (0.85 + Math.random() * 0.35);
+  D2.aiFireAt = Date.now() + delay;
   D2.aiT = setTimeout(() => d2AiStrike(tok), delay);
 }
 function d2Mark(chosenBtn) {
   [...$('d2-opts').children].forEach(b => {
     b.disabled = true;
-    if (b.textContent === optLabel(D2.cur, D2.cur.target) && b !== chosenBtn) b.classList.add('right');
+    if (b.textContent === d2OptLabel(D2.cur, D2.cur.target) && b !== chosenBtn) b.classList.add('right');
   });
 }
-function d2OppDmg() { return d2Opp().dmg + Math.floor(Math.random() * 3); }
-function d2SpawnFx(byPlayer, dmg) {
+/* ---------------- 战斗：伤害公式 / 暴击 / 必杀 / 格挡（规则均为确定性，见构建记录） ----------------
+   玩家伤害 = round(10 + 剩余时间比例×8 + min(8,(连击-1)×2))
+   暴击（固定规则）：答对且用时 < 2 秒 → 伤害 ×1.5（必杀不叠加暴击）
+   必杀：气满 3 格时下一题答对触发，固定 25 伤，不可格挡，用完清零；答错/超时/被抢：气 -1
+   格挡：对手体力 ≤40 时，每第 4 次受击必格挡，伤害减半（向上取整），必杀不可格挡 */
+function d2OppDmg() {
+  const base = d2Opp().dmg + Math.floor(Math.random() * 3) + (D2.bossP2 ? 4 : 0);
+  return Math.max(1, Math.round(base * D2.diff.dmg));
+}
+function d2SpawnFx(byPlayer, dmg, fx) {
   const fld = $('d2-field');
   const arc = document.createElement('div');
-  arc.className = 'd2-arc' + (byPlayer ? '' : ' mir');
+  arc.className = 'd2-arc' + (byPlayer ? '' : ' mir') + (fx && fx.ult ? ' big' : '');
   if (byPlayer) { arc.style.right = '9%'; } else { arc.style.left = '9%'; }
   fld.appendChild(arc);
-  setTimeout(() => arc.remove(), 340);
+  setTimeout(() => arc.remove(), fx && fx.ult ? 460 : 340);
   const cx = byPlayer ? 75 : 25, cy = 32;
-  for (let i = 0; i < 7; i++) {
+  const sparks = fx && fx.ult ? 14 : 7;
+  for (let i = 0; i < sparks; i++) {
     const sp = document.createElement('span');
     sp.className = 'd2-spark';
-    const ang = Math.random() * Math.PI * 2, dist = 22 + Math.random() * 36;
+    const ang = Math.random() * Math.PI * 2, dist = 22 + Math.random() * (fx && fx.ult ? 58 : 36);
     sp.style.left = cx + '%'; sp.style.top = cy + '%';
     sp.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
     sp.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
@@ -2557,57 +3432,77 @@ function d2SpawnFx(byPlayer, dmg) {
     setTimeout(() => sp.remove(), 430);
   }
   const d = document.createElement('div');
-  d.className = 'd2-dmg' + (byPlayer ? '' : ' hurt') + (dmg >= 22 ? ' crit' : '');
-  d.textContent = '-' + dmg;
+  let cls = 'd2-dmg' + (byPlayer ? '' : ' hurt'), txt = '-' + dmg;
+  if (fx && fx.ult) { cls = 'd2-dmg ult'; txt = '-' + dmg + ' 必杀！'; }
+  else if (fx && fx.blocked) { cls = 'd2-dmg blk'; txt = '-' + dmg + ' 格挡！'; }
+  else if (fx && fx.crit) { cls = 'd2-dmg crit'; txt = '-' + dmg + ' 暴击！'; }
+  d.className = cls;
+  d.textContent = txt;
   d.style.left = (byPlayer ? 75 : 25) + '%';
   fld.appendChild(d);
   setTimeout(() => d.remove(), 830);
-  const shk = dmg >= 20 ? 'shk3' : dmg >= 14 ? 'shk2' : 'shk1';
+  const shk = (fx && fx.ult) || dmg >= 20 ? 'shk3' : dmg >= 14 ? 'shk2' : 'shk1';
   fld.classList.remove('shk1', 'shk2', 'shk3'); void fld.offsetWidth; fld.classList.add(shk);
   setTimeout(() => fld.classList.remove(shk), 460);
 }
-function d2Attack(byPlayer, dmg, onImpact) {
+function d2Attack(byPlayer, dmg, fx, onImpact) {
+  fx = fx || {};
   const atk = $(byPlayer ? 'd2-fighter-p' : 'd2-fighter-o');
   const vic = $(byPlayer ? 'd2-fighter-o' : 'd2-fighter-p');
   const fld = $('d2-field');
   d2ClearPose(atk); d2ClearPose(vic);
+  fld.classList.add(byPlayer ? 'push-p' : 'push-o'); // 镜头推近
+  if (fx.ult) { fld.classList.add('ult-dark'); d2Banner('⚡ 必杀！'); d2SfxUlt(); }
   atk.classList.add('windup');
   d2SfxWhoosh(false);
-  setTimeout(() => {
-    if (D2.over) return;
+  d2After(155, () => {
     atk.classList.remove('windup');
     atk.classList.add('strike');
     d2SfxWhoosh(true);
-    setTimeout(() => {
-      if (D2.over) return;
+    d2After(95, () => {
       fld.classList.add('freeze'); // hit-stop：命中瞬间短暂停顿
-      d2SfxClash();
-      if (dmg >= 15) d2SfxThud();
-      d2SpawnFx(byPlayer, dmg);
-      setTimeout(() => {
+      if (!fx.ult) d2SfxClash();
+      if (dmg >= 15 || fx.ult) d2SfxThud();
+      d2SpawnFx(byPlayer, dmg, fx);
+      d2After(fx.ult ? 150 : 80, () => {
         fld.classList.remove('freeze');
-        const blocked = dmg < 14 && Math.random() < .45;
-        vic.classList.add(blocked ? 'block' : 'hurt');
-        if (blocked) { tone(1560, .09, 'square', .04, 0); tone(2093, .07, 'square', .03, .02); }
+        vic.classList.add(fx.blocked ? 'block' : 'hurt');
+        if (fx.blocked) { tone(1560, .09, 'square', .04, 0); tone(2093, .07, 'square', .03, .02); }
         if (byPlayer) {
           D2.hpO = Math.max(0, D2.hpO - dmg);
           const opp = d2Opp();
-          if (D2.hpO > 0 && D2.hpO <= 35 && !D2.lowWarned) { D2.lowWarned = true; d2Say(d2Pick(opp.lowLines), 1500); }
+          if (fx.blocked) d2Say('格挡！', 900);
+          else if (D2.hpO > 0 && D2.hpO <= 35 && !D2.lowWarned) { D2.lowWarned = true; d2Say(d2Pick(opp.lowLines), 1500); }
           else if (dmg >= 15 || Math.random() < .35) d2Say(d2Pick(opp.hurtLines), 1100);
         } else {
           D2.hpP = Math.max(0, D2.hpP - dmg);
           if (Math.random() < .5) d2Say(d2Pick(d2Opp().hitLines), 1100);
         }
         d2UpdateHp();
-        setTimeout(() => { atk.classList.remove('strike'); vic.classList.remove('hurt', 'block'); }, 320);
+        d2After(320, () => {
+          atk.classList.remove('strike'); vic.classList.remove('hurt', 'block');
+          fld.classList.remove('push-p', 'push-o', 'ult-dark');
+        });
         if (onImpact) onImpact();
-      }, 80);
-    }, 95);
-  }, 155);
+      });
+    });
+  });
+}
+function d2CheckBossP2() {
+  const opp = d2Opp();
+  if (opp.boss && !D2.bossP2 && D2.hpO > 0 && D2.hpO <= D2.hpOMax / 2) {
+    D2.bossP2 = true;
+    $('d2-field').classList.add('boss2');
+    d2Banner('🔥 剑圣 · 二阶段！');
+    d2Say('真正的战斗，现在开始！', 1600);
+    tone(98, .5, 'sawtooth', .06, 0); tone(147, .5, 'sawtooth', .05, .12);
+    return true;
+  }
+  return false;
 }
 function d2Answer(o, btn) {
-  if (D2.locked || D2.over) return;
-  D2.locked = true; stopTimer();
+  if (D2.locked || D2.over || D2.paused) return;
+  D2.locked = true; D2.live = false; stopTimer();
   if (D2.aiT) { clearTimeout(D2.aiT); D2.aiT = null; }
   const ok = o.en === D2.cur.target.en;
   if (btn) btn.classList.add(ok ? 'right' : 'wrong');
@@ -2617,128 +3512,187 @@ function d2Answer(o, btn) {
     D2.right++;
     D2.combo++;
     if (D2.combo > D2.bestCombo) D2.bestCombo = D2.combo;
+    const elapsed = Date.now() - D2.qStart;
     const frac = timerTotal ? Math.max(0, timerEnd - Date.now()) / (timerTotal * 1000) : 0;
-    const dmg = Math.round(10 + frac * 8 + Math.min(8, (D2.combo - 1) * 2));
+    const ult = D2.ki >= 3;
+    const crit = !ult && elapsed < 2000;
+    let dmg = Math.round(10 + frac * 8 + Math.min(8, (D2.combo - 1) * 2));
+    if (crit) dmg = Math.round(dmg * 1.5);
+    if (ult) dmg = 25;
+    D2.oppHits++;
+    const blocked = !ult && D2.hpO <= 40 && D2.oppHits % 4 === 0;
+    if (blocked) dmg = Math.ceil(dmg / 2);
+    if (ult) D2.ki = 0; else D2.ki = Math.min(3, D2.ki + 1);
     D2.dmgDealt += dmg;
-    D2.score += dmg + (D2.combo >= 3 ? D2.combo : 0);
+    D2.score += dmg + (D2.combo >= 3 ? D2.combo : 0) + (ult ? 15 : 0);
     sndRight();
-    $('d2-status').textContent = D2.combo >= 3 ? '漂亮！连击 ×' + D2.combo + '，剑势如虹！' : '命中！你的剑更快！';
+    $('d2-status').textContent = ult ? '⚡ 气贯长虹——必杀一击！' :
+      blocked ? '命中！但被 ' + d2Opp().name + ' 格挡，伤害减半！' :
+      crit ? '⚡ 暴击！出手如电，伤害大增！' :
+      D2.combo >= 3 ? '漂亮！连击 ×' + D2.combo + '，剑势如虹！' : '命中！你的剑更快！';
     d2UpdateHud();
-    d2Attack(true, dmg, () => {
-      if (D2.hpO <= 0) return d2OppDown();
-      setTimeout(d2Next, 400);
+    d2Attack(true, dmg, { crit, ult, blocked }, () => {
+      if (D2.hpO <= 0) return d2RoundEnd(true);
+      if (d2CheckBossP2()) { d2After(700, d2Next); return; }
+      d2After(400, d2Next);
     });
   } else {
     addWrong(D2.cur.target);
     D2.combo = 0;
+    D2.ki = Math.max(0, D2.ki - 1);
     sndWrong();
     $('d2-status').textContent = '答错了！' + d2Opp().name + ' 抓住破绽反击！';
     d2UpdateHud();
-    d2Attack(false, d2OppDmg(), () => {
-      if (D2.hpP <= 0) return d2PlayerDown();
-      setTimeout(d2Next, 640);
+    d2Attack(false, d2OppDmg(), {}, () => {
+      if (D2.hpP <= 0) return d2RoundEnd(false);
+      d2After(640, d2Next);
     });
   }
 }
 function d2Timeout() {
-  if (D2.locked || D2.over) return;
-  D2.locked = true;
+  if (D2.locked || D2.over || D2.paused) return;
+  D2.locked = true; D2.live = false;
   if (D2.aiT) { clearTimeout(D2.aiT); D2.aiT = null; }
   d2Mark(null);
   addWrong(D2.cur.target);
   D2.answered++;
   D2.combo = 0;
+  D2.ki = Math.max(0, D2.ki - 1);
   sndWrong();
   $('d2-status').textContent = '太慢了！' + d2Opp().name + ' 出手了！';
   d2UpdateHud();
-  d2Attack(false, d2OppDmg(), () => {
-    if (D2.hpP <= 0) return d2PlayerDown();
-    setTimeout(d2Next, 640);
+  d2Attack(false, d2OppDmg(), {}, () => {
+    if (D2.hpP <= 0) return d2RoundEnd(false);
+    d2After(640, d2Next);
   });
 }
 function d2AiStrike(tok) {
-  if (tok !== D2.token || D2.over || D2.locked) return;
+  if (tok !== D2.token || D2.over || D2.locked || D2.paused) return;
   if ($('screen-duel2').classList.contains('hidden')) return;
   const opp = d2Opp();
-  if (Math.random() > opp.acc) {
+  const acc = Math.min(0.97, Math.max(0.05, opp.acc + D2.diff.acc + (D2.bossP2 ? 0.05 : 0)));
+  if (Math.random() > acc) {
     $('d2-status').textContent = opp.name + ' 迟疑了一下——好机会，快答！';
     tone(330, .12, 'sine', .05, 0);
     return;
   }
-  D2.locked = true; stopTimer();
+  D2.locked = true; D2.live = false; stopTimer();
   d2Mark(null);
   addWrong(D2.cur.target);
   D2.answered++;
   D2.combo = 0;
+  D2.ki = Math.max(0, D2.ki - 1);
   sndWrong();
   $('d2-status').textContent = opp.name + ' 抢先答对，出手了！';
   d2UpdateHud();
-  d2Attack(false, d2OppDmg(), () => {
-    if (D2.hpP <= 0) return d2PlayerDown();
-    setTimeout(d2Next, 640);
+  d2Attack(false, d2OppDmg(), {}, () => {
+    if (D2.hpP <= 0) return d2RoundEnd(false);
+    d2After(640, d2Next);
   });
 }
-function d2OppDown() {
+/* ---------------- 局 / 关 / 战役结算 ---------------- */
+function d2RoundEnd(playerWon) {
+  D2.live = false;
+  stopTimer();
+  if (D2.aiT) { clearTimeout(D2.aiT); D2.aiT = null; }
   const opp = d2Opp();
-  const tok = D2.token;
-  D2.defeated++;
-  D2.score += 50;
-  $('d2-fighter-o').classList.add('down');
+  if (playerWon) { D2.winsP++; $('d2-fighter-o').classList.add('down'); d2Say(d2Pick(opp.loseLines), 1500); }
+  else { D2.winsO++; $('d2-fighter-p').classList.add('down'); d2Say(d2Pick(opp.winLines), 1500); }
   const fld = $('d2-field');
   fld.classList.add('slowmo');
   d2SfxKO();
   d2Banner('K.O.', 'ko');
-  d2Say(d2Pick(opp.loseLines), 1500);
   d2UpdateHud();
-  const last = D2.oppIdx >= D2_OPPS.length - 1;
-  setTimeout(() => {
-    if (tok !== D2.token) return;
+  d2After(1700, () => {
     fld.classList.remove('slowmo');
-    if (last) { endDuel2(true); return; }
-    d2Banner('💥 击败 ' + opp.name + '！');
-    D2.oppIdx++;
-    D2.hpP = Math.min(100, D2.hpP + 30);
-    setTimeout(() => {
-      if (tok !== D2.token || D2.over) return;
-      d2SetupOpponent();
-      d2UpdateHp();
-      d2ShowVS(() => { if (!D2.over) d2Next(); });
-    }, 950);
-  }, 1550);
+    if (D2.winsP >= 2) return d2StageWin();
+    if (D2.winsO >= 2) return d2StageLose();
+    d2Banner(playerWon ? '💥 本局拿下！' : '💥 本局落败……');
+    d2After(900, d2StartRound);
+  });
 }
-function d2PlayerDown() {
-  const tok = D2.token;
-  $('d2-fighter-p').classList.add('down');
-  const fld = $('d2-field');
-  fld.classList.add('slowmo');
-  d2SfxKO();
-  d2Banner('K.O.', 'ko');
-  d2Say(d2Pick(d2Opp().winLines), 1500);
-  setTimeout(() => {
-    if (tok !== D2.token) return;
-    fld.classList.remove('slowmo');
-    endDuel2(false);
-  }, 1650);
+function d2StageWin() {
+  const stars = D2.hpP >= 70 ? 3 : D2.hpP >= 40 ? 2 : 1;
+  D2.score += 100;
+  D2.runStages++;
+  D2.camp.stars[D2.stage] = Math.max(D2.camp.stars[D2.stage] || 0, stars);
+  D2.camp.unlocked = Math.max(D2.camp.unlocked, Math.min(D2_OPPS.length - 1, D2.stage + 1));
+  d2SaveCamp();
+  sndWin();
+  if (D2.stage >= D2_OPPS.length - 1) return d2CampaignClear(stars);
+  D2.lastMsg = '🎉 第 ' + (D2.stage + 1) + ' 关过关！本关 ' + d2StarsStr(stars) + ' · 过关奖励 +100 分';
+  D2.selStage = D2.stage + 1;
+  d2SaveBest(false);
+  d2ShowMap();
 }
-function endDuel2(win) {
-  if (D2.over) return;
+function d2CampaignClear(stars) {
   D2.over = true;
+  d2SaveBest(true);
   quitDuel2();
   stopTimer(); stopSpeak();
-  const total = Math.max(1, D2.answered);
-  const acc = Math.round(D2.right / total * 100);
+  const totalStars = D2_OPPS.reduce((s, _, i) => s + (D2.camp.stars[i] || 0), 0);
+  const acc = D2.answered ? Math.round(D2.right / D2.answered * 100) : 0;
   showResult({
-    emoji: win ? '🥷' : '💪',
-    title: win ? '三战全胜！你就是单词擂台之王！' : '惜败给' + d2Opp().name + '，再来挑战！',
+    emoji: '👑',
+    title: '⚡ 剑圣陨落！五关全通——你就是单词擂台之王！',
+    stars: '⭐ 本关 ' + d2StarsStr(stars) + ' · 战役总星数 ' + totalStars + ' / 15',
     score: D2.score, acc, right: D2.right, total: D2.answered,
-    ms: Date.now() - D2.startAt, win,
-    stats: [[D2.defeated, '击败对手'], ['×' + D2.bestCombo, '最高连击'], [D2.dmgDealt, '总伤害'], [Math.max(0, D2.hpP), '剩余体力']],
+    ms: Date.now() - D2.runStart, win: true,
+    stats: [[d2Grade(), '综合评级'], ['×' + D2.bestCombo, '最高连击'], [D2.dmgDealt, '总伤害'], [D2.runStages, '通关关卡']],
     again: () => startDuel2()
   });
 }
+function d2StageLose() {
+  D2.over = true;
+  d2SaveBest(false);
+  quitDuel2();
+  stopTimer(); stopSpeak();
+  const acc = D2.answered ? Math.round(D2.right / D2.answered * 100) : 0;
+  showResult({
+    emoji: '💪',
+    title: '惜败给' + d2Opp().name + '——第 ' + (D2.stage + 1) + ' 关还没过去，再战！',
+    score: D2.score, acc, right: D2.right, total: D2.answered,
+    ms: Date.now() - D2.runStart, win: false,
+    stats: [[d2Grade(), '当前评级'], [D2.runStages, '已过关卡'], ['×' + D2.bestCombo, '最高连击'], [D2.dmgDealt, '总伤害']],
+    again: () => { show('duel2'); d2StartStage(D2.stage); }
+  });
+}
+/* ---------------- 暂停 / 继续（冻结题目计时与对手抢答，排除暂停时长） ---------------- */
+function d2Pause() {
+  if (D2.over || D2.paused || !D2.live || D2.locked) return;
+  D2.paused = true;
+  D2.pausedAt = Date.now();
+  D2.pauseTimerLeft = Math.max(0, (timerEnd - Date.now()) / 1000);
+  stopTimer();
+  D2.pauseAiLeft = Math.max(0, D2.aiFireAt - Date.now());
+  if (D2.aiT) { clearTimeout(D2.aiT); D2.aiT = null; }
+  $('d2-field').classList.add('freeze');
+  $('d2-pause').classList.add('show');
+  sndClick();
+}
+function d2Resume() {
+  if (!D2.paused || D2.over) return;
+  D2.paused = false;
+  $('d2-pause').classList.remove('show');
+  $('d2-field').classList.remove('freeze');
+  D2.qStart += Date.now() - D2.pausedAt; // 暴击计时不算暂停时长
+  if (D2.live && D2.cur && !D2.locked) {
+    startTimer(D2.pauseTimerLeft, $('d2-timer-fill'), $('d2-timer-track'), d2Timeout);
+    const tok = D2.token;
+    D2.aiFireAt = Date.now() + D2.pauseAiLeft;
+    D2.aiT = setTimeout(() => d2AiStrike(tok), D2.pauseAiLeft);
+  }
+  sndClick();
+}
 $('d2-speak').onclick = () => { if (D2.cur) speak(D2.cur.target.en, true); };
+$('d2-pause-btn').onclick = () => d2Pause();
+$('d2-resume').onclick = () => d2Resume();
+$('d2-pause-quit').onclick = () => { quitDuel2(); stopTimer(); stopSpeak(); show('home'); };
+$('d2-map-go').onclick = () => { sndClick(); $('d2-map').classList.remove('show'); d2StartStage(D2.selStage); };
+$('d2-map-home').onclick = () => { quitDuel2(); stopTimer(); stopSpeak(); show('home'); };
 $('quit-duel2').onclick = e => { e.preventDefault(); quitDuel2(); stopTimer(); stopSpeak(); show('home'); };
 $('go-duel2').onclick = () => { sndClick(); if (guardPack()) openSetup('duel2'); };
+
 
 /* =====================================================================
    TODDLER （幼儿配图）
@@ -2767,6 +3721,7 @@ function startToddler() {
     idx: 0, stars: 0, cur: null
   });
   $('t-stars').textContent = '0';
+  $('t-review').onclick = () => { if (T.cur) speakSlow(T.cur.target.en); };  // v4：点复习卡再听一次
   show('toddler');
   toddlerNext();
 }
@@ -2784,6 +3739,9 @@ function toddlerNext() {
   const top = $('t-top-area');
   const cards = $('t-cards');
   cards.innerHTML = '';
+  top.style.cursor = 'pointer';
+  top.title = '点一点，再听一次';
+  top.onclick = () => { if (!T.over) speakSlow(target.en); };   // v4：点上方图/喇叭区重听发音
   if (type === 'pic') {
     top.innerHTML = '<div class="t-listen">👂</div><div class="t-listen-txt">听一听，点一点</div>';
     cards.className = 't-cards';
@@ -2819,8 +3777,15 @@ function toddlerTap(o, btn) {
       const jar = $('t-jar');
       jar.classList.remove('pop'); void jar.offsetWidth; jar.classList.add('pop');
     }, 550);
+    /* v4：答对新单词收集贴纸（已收集的不重复） */
+    const sKey = t.en.toLowerCase();
+    const isNewSticker = !stickers.includes(sKey);
+    if (isNewSticker) { stickers.push(sKey); LS.set('stickers', stickers); }
     const rv = $('t-review');
-    rv.innerHTML = '<div class="t-review-em">' + renderPic(t) + '</div><div class="t-review-en">' + t.en + '</div><div class="t-review-zh">' + t.zh + '</div>';
+    rv.innerHTML = '<div class="t-review-em">' + renderPic(t) + '</div><div class="t-review-en">' + t.en + '</div><div class="t-review-zh">' + t.zh + '</div>' +
+      (isNewSticker
+        ? '<div class="t-review-new">🎉 新贴纸到手！去贴纸册看看 📖</div>'
+        : '<div class="t-review-new">点一点这张卡，再听一次 🔊</div>');
     rv.classList.remove('hidden');
     speakSlow(t.en);
     setTimeout(() => { T.idx++; toddlerNext(); }, 1700);
