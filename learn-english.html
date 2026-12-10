@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跟着圣类思学英语</title>
+<meta name="description" content="圣类思英语分级晨读小工具：地图闯关、逐句朗读、点词查词、生词本复习。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#3d2c1e;--muted:#8a7460;--brand:#f2762e;--brand2:#ffb020;--green:#37b24d;--blue:#3b9bd4;--card:#fff;--soft:#fff4e6;--line:#f3e2cf;--radius:20px}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff7ea 0%,#ffeeda 45%,#fff9f0 100%);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+header.top{display:flex;align-items:center;gap:12px;padding:8px 2px 14px}
+.logo{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 6px 16px rgba(242,118,46,.35);flex:none}
+h1{font-size:24px;margin:0;letter-spacing:.5px}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 4px 18px rgba(160,100,40,.08);margin-bottom:16px}
+.today{background:linear-gradient(135deg,#ff8a3d,#ffb020);color:#fff;border:none}
+.today .tag{display:inline-block;background:rgba(255,255,255,.28);padding:3px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.today h2{margin:10px 0 4px;font-size:24px}
+.today p{margin:0 0 14px;opacity:.95;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-weight:800;border-radius:16px;padding:14px 22px;font-size:17px;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn-white{background:#fff;color:var(--brand)}
+.btn-brand{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 16px rgba(242,118,46,.35)}
+.btn-soft{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn-block{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 6px;text-align:center;box-shadow:0 4px 18px rgba(160,100,40,.08)}
+.stat .num{font-size:26px;font-weight:900}
+.stat .lab{color:var(--muted);font-size:13px;margin-top:2px}
+.sec-title{font-size:19px;font-weight:900;margin:22px 2px 12px}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.level{border:2px solid var(--line);background:var(--card);border-radius:var(--radius);padding:16px 14px;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink);position:relative;transition:border-color .15s,transform .08s}
+.level:active{transform:scale(.98)}
+.level.sel{border-color:var(--brand);background:#fff8ef}
+.level .emo{font-size:34px}
+.level .lv{font-size:12px;font-weight:900;color:var(--brand);letter-spacing:1px;margin-top:6px}
+.level .cn{font-size:18px;font-weight:900;margin-top:2px}
+.level .en{font-size:13px;color:var(--muted)}
+.level .meta{font-size:12px;color:var(--muted);margin-top:8px}
+.level.locked{opacity:.75}
+.badge-soon{position:absolute;top:12px;right:12px;background:#efe6da;color:var(--muted);font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+.lesson{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;margin-bottom:12px;cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 3px 12px rgba(160,100,40,.06)}
+.lesson:active{transform:scale(.99)}
+.lesson .no{width:46px;height:46px;flex:none;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:var(--brand)}
+.lesson.done .no{background:#e6f7ea;color:var(--green)}
+.lesson.locked{opacity:.6;cursor:default}
+.lesson .tt{flex:1;min-width:0}
+.lesson .tt .cn{font-size:18px;font-weight:900}
+.lesson .tt .en{font-size:14px;color:var(--muted)}
+.lesson .st{font-size:15px;flex:none;text-align:right}
+.lesson .st .stars{color:var(--brand2);letter-spacing:2px;font-size:16px}
+.lesson .st .hint{color:var(--muted);font-size:12px}
+.view{display:none}
+.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.backbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 16px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink)}
+.backbar h2{margin:0;font-size:21px}
+.backbar .en{color:var(--muted);font-size:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.sent{background:var(--card);border:2px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;transition:border-color .2s,background .2s}
+.sent.playing{border-color:var(--brand2);background:#fffaf0}
+.sent .en-line{font-size:23px;line-height:1.55;font-weight:700}
+.sent .zh{color:var(--muted);font-size:16px;margin-top:8px;line-height:1.5}
+.w{cursor:pointer;border-radius:7px;padding:0 2px}
+.w:active,.w:hover{background:#ffe3c2}
+.sent .row{display:flex;justify-content:flex-end;margin-top:8px}
+.spk{border:none;background:var(--soft);border-radius:999px;padding:7px 16px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--brand)}
+.qprog{height:12px;background:#f6e7d4;border-radius:999px;overflow:hidden;margin-bottom:16px}
+.qprog i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:999px;transition:width .3s}
+.qtext{font-size:21px;font-weight:900;line-height:1.5;margin-bottom:16px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:15px 16px;font-size:18px;font-weight:700;margin-bottom:11px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt .emo{font-size:24px}
+.opt.right{border-color:var(--green);background:#eafaf0}
+.opt.wrong{border-color:#e5534b;background:#fdecea}
+.opt:disabled{cursor:default;opacity:1}
+.feedback{font-size:17px;font-weight:800;margin:6px 2px 14px;min-height:26px}
+.feedback.ok{color:var(--green)} .feedback.no{color:#e5534b}
+.result{text-align:center;padding:30px 18px}
+.result .bigstars{font-size:56px;letter-spacing:10px;color:var(--brand2);margin:8px 0}
+.result .bigstars .dim{color:#ead9c4}
+.result .score{font-size:20px;font-weight:900}
+.result .meta{color:var(--muted);margin:10px 0 22px;font-size:16px;line-height:1.7}
+.btnrow{display:flex;gap:11px;flex-wrap:wrap}
+.btnrow .btn{flex:1;min-width:130px}
+.worditem{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-bottom:10px}
+.worditem .emo{font-size:26px}
+.worditem .main{flex:1;min-width:0}
+.worditem .w-en{font-size:19px;font-weight:900}
+.worditem .w-cn{color:var(--muted);font-size:14px}
+.iconbtn{border:none;background:var(--soft);width:42px;height:42px;border-radius:50%;font-size:18px;cursor:pointer;flex:none}
+.flash{background:linear-gradient(135deg,#fff,#fff4e6);border:2px solid var(--line);border-radius:24px;padding:38px 20px;text-align:center;cursor:pointer;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.flash .emo{font-size:54px}
+.flash .fw{font-size:38px;font-weight:900}
+.flash .fc{font-size:20px;color:var(--muted)}
+.flash .fe{font-size:16px;color:var(--muted);line-height:1.6}
+.empty{text-align:center;color:var(--muted);padding:44px 20px;font-size:16px;line-height:1.8}
+.empty .emo{font-size:52px;display:block;margin-bottom:10px}
+.grow-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.grow-row:last-child{border-bottom:none}
+.grow-row .tt{flex:1}
+.grow-row .stars{color:var(--brand2);letter-spacing:2px}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:40}
+nav.bottom .inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+nav.bottom button{border:none;background:none;font-family:inherit;font-size:13px;font-weight:800;color:var(--muted);padding:7px 0;cursor:pointer;border-radius:14px}
+nav.bottom button .emo{display:block;font-size:23px;margin-bottom:2px}
+nav.bottom button.on{color:var(--brand);background:var(--soft)}
+.mask{position:fixed;inset:0;background:rgba(61,44,30,.45);display:none;z-index:50}
+.mask.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:560px;margin:0 auto;background:#fff;border-radius:26px 26px 0 0;padding:22px 22px calc(24px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .28s ease;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet.on{transform:none}
+.sheet .close{position:absolute;top:14px;right:16px;border:none;background:var(--soft);width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer}
+.sheet .w-emo{font-size:46px}
+.sheet .w-word{font-size:34px;font-weight:900;margin-top:4px}
+.sheet .w-ipa{color:var(--muted);font-size:17px;margin-top:2px}
+.sheet .w-pos{display:inline-block;background:var(--soft);color:var(--brand);font-weight:800;font-size:13px;border-radius:999px;padding:3px 11px;margin-left:8px;vertical-align:middle}
+.sheet .w-cn{font-size:20px;font-weight:800;margin-top:12px}
+.sheet .w-ex{color:var(--muted);font-size:16px;line-height:1.65;margin-top:10px;background:#fffaf3;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sheet .btnrow{margin-top:18px}
+.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,16px);background:#3d2c1e;color:#fff;font-weight:800;font-size:15px;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer.note{text-align:center;color:var(--muted);font-size:13px;margin-top:26px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">🌞</div>
+    <div>
+      <h1>跟着圣类思学英语</h1>
+      <div class="sub">每天读一篇小故事，闯关集星星 ⭐</div>
+    </div>
+  </header>
+
+  <!-- 学习地图 -->
+  <section id="view-map" class="view on">
+    <div class="card today" id="today-card"></div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="st-streak">0</div><div class="lab">🔥 连续学习（天）</div></div>
+      <div class="stat"><div class="num" id="st-points">0</div><div class="lab">⭐ 星星积分</div></div>
+      <div class="stat"><div class="num" id="st-read">0</div><div class="lab">📖 已读篇数</div></div>
+    </div>
+    <div class="sec-title">🗺️ 选择一个世界</div>
+    <div class="levels" id="level-grid"></div>
+    <div class="sec-title" id="lesson-title">关卡</div>
+    <div id="lesson-list"></div>
+    <footer class="note">圣类思英语 · 每天 10 分钟，一句一句积累<br>点一点英文单词，就能查意思、听发音哦</footer>
+  </section>
+
+  <!-- 阅读页 -->
+  <section id="view-read" class="view">
+    <div class="backbar">
+      <button class="back" onclick="goMap()">← 地图</button>
+      <div><h2 id="read-cn"></h2><div class="en" id="read-en"></div></div>
+    </div>
+    <div class="toolbar">
+      <button class="chip on" id="chip-zh" onclick="toggleZh()">中文翻译</button>
+      <button class="chip" id="chip-play" onclick="playAll()">▶️ 整篇朗读</button>
+      <button class="chip rate" data-rate="0.8" onclick="setRate(0.8,this)">🐢 慢速</button>
+      <button class="chip rate on" data-rate="1" onclick="setRate(1,this)">正常</button>
+      <button class="chip rate" data-rate="1.2" onclick="setRate(1.2,this)">🐇 快速</button>
+    </div>
+    <div id="sent-list"></div>
+    <button class="btn btn-brand btn-block" onclick="startQuiz()">读完了，去练习 ✏️</button>
+  </section>
+
+  <!-- 练习页 -->
+  <section id="view-quiz" class="view">
+    <div class="backbar">
+      <button class="back" onclick="backToRead()">← 回故事</button>
+      <div><h2>小练习</h2><div class="en" id="quiz-sub"></div></div>
+    </div>
+    <div class="qprog"><i id="qbar" style="width:0%"></i></div>
+    <div class="card">
+      <div class="qtext" id="qtext"></div>
+      <div id="qopts"></div>
+      <div class="feedback" id="qfeed"></div>
+      <button class="btn btn-brand btn-block" id="qnext" style="display:none" onclick="nextQ()">下一题 →</button>
+    </div>
+  </section>
+
+  <!-- 结算页 -->
+  <section id="view-result" class="view">
+    <div class="card result">
+      <div style="font-size:52px">🎉</div>
+      <h2 style="margin:6px 0 0" id="res-title">太棒了！</h2>
+      <div class="bigstars" id="res-stars"></div>
+      <div class="score" id="res-score"></div>
+      <div class="meta" id="res-meta"></div>
+      <div class="btnrow">
+        <button class="btn btn-soft" onclick="backToRead()">再读一遍</button>
+        <button class="btn btn-brand" id="res-next" onclick="nextLesson()">下一关 →</button>
+      </div>
+      <button class="btn btn-soft btn-block" style="margin-top:11px" onclick="goMap()">回到学习地图</button>
+    </div>
+  </section>
+
+  <!-- 生词本 -->
+  <section id="view-words" class="view">
+    <div class="backbar"><div><h2>📒 我的生词本</h2><div class="en" id="words-count"></div></div></div>
+    <div class="toolbar">
+      <button class="chip on" id="chip-list" onclick="setWordMode('list')">生词列表</button>
+      <button class="chip" id="chip-flash" onclick="setWordMode('flash')">🃏 翻卡复习</button>
+    </div>
+    <div id="words-body"></div>
+  </section>
+
+  <!-- 成长记录 -->
+  <section id="view-growth" class="view">
+    <div class="backbar"><div><h2>🌱 成长记录</h2><div class="en">每一步都算数</div></div></div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="gr-streak">0</div><div class="lab">🔥 连续学习（天）</div></div>
+      <div class="stat"><div class="num" id="gr-points">0</div><div class="lab">⭐ 星星积分</div></div>
+      <div class="stat"><div class="num" id="gr-words">0</div><div class="lab">📒 生词数量</div></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:900;font-size:18px;margin-bottom:6px">L1 晨光小径 · 关卡星级</div>
+      <div id="growth-list"></div>
+    </div>
+    <button class="btn btn-soft btn-block" onclick="resetAll()">重置学习进度（家长操作）</button>
+  </section>
+</div>
+
+<nav class="bottom"><div class="inner">
+  <button id="nav-map" class="on" onclick="goMap()"><span class="emo">🗺️</span>学习地图</button>
+  <button id="nav-words" onclick="goWords()"><span class="emo">📒</span>生词本</button>
+  <button id="nav-growth" onclick="goGrowth()"><span class="emo">🌱</span>成长记录</button>
+</div></nav>
+
+<div class="mask" id="mask" onclick="closeWord()"></div>
+<div class="sheet" id="sheet">
+  <button class="close" onclick="closeWord()">✕</button>
+  <div class="w-emo" id="sh-emo"></div>
+  <div class="w-word"><span id="sh-word"></span><span class="w-pos" id="sh-pos"></span></div>
+  <div class="w-ipa" id="sh-ipa"></div>
+  <div class="w-cn" id="sh-cn"></div>
+  <div class="w-ex" id="sh-ex"></div>
+  <div class="btnrow">
+    <button class="btn btn-soft" onclick="speakWord()">🔊 听发音</button>
+    <button class="btn btn-brand" id="sh-add" onclick="addWord()">＋ 加入生词本</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ 数据：级别与关卡（全部原创内容，L2–L7 预留扩展） ============ */
+var LEVELS = [
+ {id:"L1", cn:"晨光小径", en:"Morning Path", emo:"🌅", desc:"从起床到放学，一天的小故事", lessons:[
+  {id:"l1-1", cn:"起床啦", en:"Wake Up", emo:"⏰",
+   story:[["The sun is up.","太阳升起来啦。"],["Mia opens her eyes.","Mia 睁开眼睛。"],["She sits on her bed.","她坐在床上。"],["“Good morning, Mum!” she says.","她说：“早上好，妈妈！”"],["It is a new day.","这是新的一天。"]],
+   quiz:[
+    {q:"故事里，什么升起来了？",o:[["太阳","☀️"],["月亮","🌙"],["星星","⭐"],["下雨","🌧️"]],a:0,why:"The sun is up. 太阳升起来啦。"},
+    {q:"“Good morning” 是什么意思？",o:[["晚安","🌙"],["早上好","🌅"],["谢谢","🙏"],["再见","👋"]],a:1,why:"早上见面就说 Good morning!"},
+    {q:"Mia 坐在什么上面？",o:[["椅子","🪑"],["桌子","🛎️"],["床","🛏️"],["沙发","🛋️"]],a:2,why:"She sits on her bed. 她坐在床上。"}]},
+  {id:"l1-2", cn:"刷刷牙", en:"Brush Your Teeth", emo:"🪥",
+   story:[["Mia goes to the bathroom.","Mia 走进浴室。"],["She takes her blue toothbrush.","她拿起蓝色的牙刷。"],["She brushes up and down.","她上上下下刷牙。"],["Her teeth are white and clean.","她的牙齿又白又干净。"],["She smiles in the mirror.","她对着镜子微笑。"]],
+   quiz:[
+    {q:"Mia 的牙刷是什么颜色？",o:[["红色","🔴"],["蓝色","🔵"],["绿色","🟢"],["黄色","🟡"]],a:1,why:"blue 是蓝色。"},
+    {q:"“teeth” 是什么意思？",o:[["头发","💇"],["眼睛","👀"],["牙齿","🦷"],["手","✋"]],a:2,why:"teeth 就是牙齿。"},
+    {q:"刷完牙，Mia 对着什么微笑？",o:[["窗户","🪟"],["镜子","🪞"],["门","🚪"],["墙","🧱"]],a:1,why:"mirror 是镜子。"}]},
+  {id:"l1-3", cn:"穿衣服", en:"Get Dressed", emo:"👗",
+   story:[["Mia opens her wardrobe.","Mia 打开衣柜。"],["She picks a pink dress.","她选了一条粉色的连衣裙。"],["She puts on her socks.","她穿上袜子。"],["Her shoes are red.","她的鞋子是红色的。"],["Now she looks great.","现在她看起来棒极了。"]],
+   quiz:[
+    {q:"Mia 选了什么颜色的裙子？",o:[["粉色","🌸"],["黑色","⚫"],["白色","⚪"],["紫色","🟣"]],a:0,why:"pink 是粉色。"},
+    {q:"“shoes” 是什么意思？",o:[["帽子","🧢"],["鞋子","👟"],["袜子","🧦"],["裙子","👗"]],a:1,why:"shoes 是鞋子，socks 是袜子。"},
+    {q:"Mia 打开了什么？",o:[["书包","🎒"],["冰箱","🧊"],["衣柜","🗄️"],["盒子","📦"]],a:2,why:"wardrobe 是衣柜。"}]},
+  {id:"l1-4", cn:"吃早餐", en:"Breakfast Time", emo:"🍳",
+   story:[["Mum makes warm milk.","妈妈热了牛奶。"],["Mia eats bread and an egg.","Mia 吃面包和鸡蛋。"],["The apple is sweet.","苹果甜甜的。"],["She drinks the milk slowly.","她慢慢地喝牛奶。"],["Her tummy is full and happy.","她的小肚子饱饱的，很开心。"]],
+   quiz:[
+    {q:"妈妈给 Mia 准备了什么喝的？",o:[["果汁","🧃"],["牛奶","🥛"],["茶","🍵"],["可乐","🥤"]],a:1,why:"milk 是牛奶。"},
+    {q:"“apple” 是什么意思？",o:[["香蕉","🍌"],["橙子","🍊"],["苹果","🍎"],["葡萄","🍇"]],a:2,why:"apple 是苹果。"},
+    {q:"Mia 喝牛奶喝得怎么样？",o:[["很快","🐇"],["慢慢地","🐢"],["不喝","🙅"],["洒了","💦"]],a:1,why:"slowly 是慢慢地。"}]},
+  {id:"l1-5", cn:"去上学", en:"Go to School", emo:"🎒",
+   story:[["Mia takes her school bag.","Mia 背起书包。"],["She walks to school with Dad.","她和爸爸一起走去学校。"],["The school gate is open.","校门开着。"],["She sees her friends.","她看见了朋友们。"],["“Hello, everyone!” she says.","她说：“大家好！”"]],
+   quiz:[
+    {q:"Mia 和谁一起去学校？",o:[["妈妈","👩"],["爸爸","👨"],["老师","🧑‍🏫"],["小猫","🐱"]],a:1,why:"Dad 是爸爸。"},
+    {q:"“school bag” 是什么意思？",o:[["书包","🎒"],["铅笔盒","✏️"],["水杯","🥤"],["雨伞","☂️"]],a:0,why:"school bag 就是书包。"},
+    {q:"Mia 在校门口看见了谁？",o:[["小狗","🐶"],["朋友们","🧒"],["医生","🧑‍⚕️"],["司机","🚌"]],a:1,why:"friends 是朋友们。"}]},
+  {id:"l1-6", cn:"过马路", en:"Cross the Road", emo:"🚦",
+   story:[["Mia stops at the road.","Mia 在路边停下。"],["She looks left and right.","她向左看，又向右看。"],["The light is green now.","现在是绿灯了。"],["She walks on the white lines.","她走在白色的斑马线上。"],["She is safe and happy.","她安全又开心。"]],
+   quiz:[
+    {q:"过马路前，Mia 先做什么？",o:[["跑过去","🏃"],["停下看看","👀"],["闭眼睛","🙈"],["唱歌","🎤"]],a:1,why:"先停下，向左看、向右看。"},
+    {q:"什么颜色的灯可以走？",o:[["红灯","🔴"],["黄灯","🟡"],["绿灯","🟢"],["蓝灯","🔵"]],a:2,why:"green 是绿色，绿灯行。"},
+    {q:"“left” 是什么意思？",o:[["左边","⬅️"],["右边","➡️"],["上面","⬆️"],["下面","⬇️"]],a:0,why:"left 左边，right 右边。"}]},
+  {id:"l1-7", cn:"在教室", en:"In the Classroom", emo:"🏫",
+   story:[["The classroom is bright.","教室明亮又整洁。"],["Mia sits at her desk.","Mia 坐在课桌前。"],["Her teacher is kind.","她的老师很亲切。"],["She opens her English book.","她打开英语书。"],["She listens carefully.","她认真地听。"]],
+   quiz:[
+    {q:"Mia 坐在什么前面？",o:[["课桌","🪑"],["电视","📺"],["钢琴","🎹"],["窗户","🪟"]],a:0,why:"desk 是课桌。"},
+    {q:"“teacher” 是什么意思？",o:[["医生","🧑‍⚕️"],["老师","🧑‍🏫"],["厨师","🧑‍🍳"],["警察","👮"]],a:1,why:"teacher 是老师。"},
+    {q:"Mia 打开了什么书？",o:[["故事书","📖"],["英语书","🔤"],["图画书","🎨"],["作业本","📓"]],a:1,why:"English book 是英语书。"}]},
+  {id:"l1-8", cn:"排排队", en:"Line Up", emo:"🧒",
+   story:[["The bell rings.","铃声响了。"],["Children stand in a line.","孩子们排成一队。"],["Mia waits for her turn.","Mia 等着轮到自己。"],["No pushing, no running.","不推挤，不奔跑。"],["They walk into the hall.","他们走进大厅。"]],
+   quiz:[
+    {q:"什么响了，孩子们开始排队？",o:[["电话","📞"],["铃声","🔔"],["音乐","🎵"],["闹钟","⏰"]],a:1,why:"bell 是铃。"},
+    {q:"排队时不可以做什么？",o:[["等待","🧍"],["推挤和奔跑","🏃"],["微笑","😊"],["站好","🧒"]],a:1,why:"No pushing, no running."},
+    {q:"“wait” 是什么意思？",o:[["跑","🏃"],["跳","🤸"],["等","⏳"],["睡","😴"]],a:2,why:"wait 是等待。"}]},
+  {id:"l1-9", cn:"吃午饭", en:"Lunch at School", emo:"🍱",
+   story:[["It is lunch time.","午饭时间到啦。"],["Mia washes her hands first.","Mia 先洗手。"],["She eats rice and fish.","她吃米饭和鱼。"],["The soup is hot.","汤热乎乎的。"],["She eats every bite.","她吃得干干净净。"]],
+   quiz:[
+    {q:"吃饭前 Mia 先做什么？",o:[["洗手","🧼"],["跑步","🏃"],["睡觉","😴"],["唱歌","🎤"]],a:0,why:"wash her hands 先洗手。"},
+    {q:"Mia 午饭吃了什么？",o:[["面条","🍜"],["米饭和鱼","🍚"],["披萨","🍕"],["汉堡","🍔"]],a:1,why:"rice and fish 米饭和鱼。"},
+    {q:"“soup” 是什么意思？",o:[["汤","🍲"],["饭","🍚"],["菜","🥦"],["水果","🍓"]],a:0,why:"soup 是汤。"}]},
+  {id:"l1-10", cn:"放学回家", en:"Go Home", emo:"🏠",
+   story:[["School is over.","放学啦。"],["Mia puts books in her bag.","Mia 把书放进书包。"],["She says goodbye to her teacher.","她向老师说再见。"],["Dad waits at the gate.","爸爸在校门口等她。"],["They walk home together.","他们一起走回家。"]],
+   quiz:[
+    {q:"放学后，Mia 把什么放进书包？",o:[["玩具","🧸"],["书","📚"],["鞋子","👟"],["苹果","🍎"]],a:1,why:"puts books in her bag 把书放进书包。"},
+    {q:"“goodbye” 是什么意思？",o:[["你好","👋"],["谢谢","🙏"],["再见","🙋"],["请","🤲"]],a:2,why:"goodbye 是再见。"},
+    {q:"谁在校门口等 Mia？",o:[["妈妈","👩"],["爸爸","👨"],["朋友","🧒"],["老师","🧑‍🏫"]],a:1,why:"Dad waits at the gate."}]}
+ ]},
+ {id:"L2", cn:"彩虹花园", en:"Rainbow Garden", emo:"🌈", desc:"颜色、动物和花园里的小伙伴", lessons:[]},
+ {id:"L3", cn:"森林小屋", en:"Forest Cabin", emo:"🌲", desc:"四季、天气和森林探险", lessons:[]},
+ {id:"L4", cn:"星空小镇", en:"Starry Town", emo:"⭐", desc:"小镇生活和职业初体验", lessons:[]},
+ {id:"L5", cn:"海洋乐园", en:"Ocean Park", emo:"🌊", desc:"大海、船和海边故事", lessons:[]},
+ {id:"L6", cn:"云端城堡", en:"Cloud Castle", emo:"☁️", desc:"想象力故事和长一点的句子", lessons:[]},
+ {id:"L7", cn:"梦想山峰", en:"Dream Peak", emo:"🏔️", desc:"向着梦想出发的长故事", lessons:[]}
+];
+/* ============ 原创小词典：音标 / 词性 / 中文 / 例句 / 图标 ============ */
+var DICT = {
+mia:["/ˈmiːə/","名词","Mia（小女孩的名字）","Mia is a happy girl.","👧"],
+sun:["/sʌn/","名词","太阳","The sun is warm.","☀️"],
+up:["/ʌp/","副词","向上；起来","Stand up, please.","⬆️"],
+open:["/ˈəʊpən/","动词/形容词","打开；开着的","Open the door, please.","🚪"],
+eye:["/aɪ/","名词","眼睛","She has big eyes.","👀"],
+sit:["/sɪt/","动词","坐","Sit on the chair.","🪑"],
+bed:["/bed/","名词","床","The bed is soft.","🛏️"],
+good:["/ɡʊd/","形容词","好的","You are a good boy.","👍"],
+morning:["/ˈmɔːnɪŋ/","名词","早晨；上午","Good morning, teacher!","🌅"],
+mum:["/mʌm/","名词","妈妈","Mum is kind.","👩"],
+say:["/seɪ/","动词","说","Say hello to me.","💬"],
+new:["/njuː/","形容词","新的","I have a new bag.","✨"],
+day:["/deɪ/","名词","一天；白天","Have a nice day!","📅"],
+go:["/ɡəʊ/","动词","去；走","Let us go home.","🚶"],
+bathroom:["/ˈbɑːθruːm/","名词","浴室；卫生间","The bathroom is clean.","🛁"],
+take:["/teɪk/","动词","拿；带","Take your book.","✋"],
+blue:["/bluː/","形容词","蓝色的","The sky is blue.","🔵"],
+toothbrush:["/ˈtuːθbrʌʃ/","名词","牙刷","This is my toothbrush.","🪥"],
+brush:["/brʌʃ/","动词","刷","Brush your teeth every day.","🪥"],
+down:["/daʊn/","副词","向下","Sit down, please.","⬇️"],
+tooth:["/tuːθ/","名词","牙齿（teeth 是复数）","My teeth are white.","🦷"],
+white:["/waɪt/","形容词","白色的","The snow is white.","⚪"],
+clean:["/kliːn/","形容词","干净的","Your hands are clean.","🧼"],
+smile:["/smaɪl/","动词","微笑","Smile for the photo.","😊"],
+mirror:["/ˈmɪrə/","名词","镜子","Look in the mirror.","🪞"],
+wardrobe:["/ˈwɔːdrəʊb/","名词","衣柜","My dress is in the wardrobe.","🗄️"],
+pick:["/pɪk/","动词","挑选","Pick a red apple.","👉"],
+pink:["/pɪŋk/","形容词","粉色的","She likes pink flowers.","🌸"],
+dress:["/dres/","名词","连衣裙","The dress is pretty.","👗"],
+put:["/pʊt/","动词","放；穿上","Put on your coat.","🧥"],
+sock:["/sɒk/","名词","袜子","These socks are new.","🧦"],
+shoe:["/ʃuː/","名词","鞋子","My shoes are red.","👟"],
+red:["/red/","形容词","红色的","The apple is red.","🔴"],
+now:["/naʊ/","副词","现在","Let us start now.","⏰"],
+look:["/lʊk/","动词","看；看起来","Look at the bird.","👀"],
+great:["/ɡreɪt/","形容词","棒极了的","You did a great job!","🌟"],
+make:["/meɪk/","动词","做；制作","Mum makes a cake.","🎂"],
+warm:["/wɔːm/","形容词","温暖的","The milk is warm.","🥛"],
+milk:["/mɪlk/","名词","牛奶","I drink milk every day.","🥛"],
+eat:["/iːt/","动词","吃","Eat your lunch.","🍽️"],
+bread:["/bred/","名词","面包","The bread is soft.","🍞"],
+egg:["/eɡ/","名词","鸡蛋","I eat an egg for breakfast.","🥚"],
+apple:["/ˈæpəl/","名词","苹果","An apple a day is good.","🍎"],
+sweet:["/swiːt/","形容词","甜的","The banana is sweet.","🍌"],
+drink:["/drɪŋk/","动词","喝","Drink some water.","🥤"],
+slowly:["/ˈsləʊli/","副词","慢慢地","Walk slowly, please.","🐢"],
+tummy:["/ˈtʌmi/","名词","小肚子","My tummy is full.","🤰"],
+full:["/fʊl/","形容词","饱的；满的","The cup is full.","🫗"],
+happy:["/ˈhæpi/","形容词","开心的","I am happy today.","😄"],
+school:["/skuːl/","名词","学校","I love my school.","🏫"],
+bag:["/bæɡ/","名词","包；书包","The bag is heavy.","🎒"],
+walk:["/wɔːk/","动词","走路","We walk to the park.","🚶"],
+dad:["/dæd/","名词","爸爸","Dad is tall.","👨"],
+gate:["/ɡeɪt/","名词","大门；校门","Wait at the gate.","🚪"],
+see:["/siː/","动词","看见","I see a cat.","👀"],
+friend:["/frend/","名词","朋友","She is my friend.","🧒"],
+hello:["/həˈləʊ/","感叹词","你好","Hello, everyone!","👋"],
+everyone:["/ˈevriwʌn/","代词","大家；每个人","Hello, everyone!","👥"],
+stop:["/stɒp/","动词","停下","Stop at the red light.","✋"],
+road:["/rəʊd/","名词","马路","Look before you cross the road.","🛣️"],
+left:["/left/","名词/形容词","左边；左边的","Turn left here.","⬅️"],
+right:["/raɪt/","名词/形容词","右边；右边的","Turn right here.","➡️"],
+light:["/laɪt/","名词","灯；光","The light is green.","🚦"],
+green:["/ɡriːn/","形容词","绿色的","The grass is green.","🟢"],
+line:["/laɪn/","名词","线；队伍","Stand in a line.","〰️"],
+safe:["/seɪf/","形容词","安全的","We are safe at home.","🛡️"],
+classroom:["/ˈklɑːsruːm/","名词","教室","Our classroom is bright.","🏫"],
+bright:["/braɪt/","形容词","明亮的","The room is bright.","💡"],
+desk:["/desk/","名词","课桌；书桌","The book is on the desk.","🪑"],
+teacher:["/ˈtiːtʃə/","名词","老师","My teacher is kind.","🧑‍🏫"],
+kind:["/kaɪnd/","形容词","亲切的；友善的","Be kind to animals.","💛"],
+english:["/ˈɪŋɡlɪʃ/","名词","英语","I like English.","🔤"],
+book:["/bʊk/","名词","书","This book is fun.","📚"],
+listen:["/ˈlɪsən/","动词","听","Listen to the story.","👂"],
+carefully:["/ˈkeəfəli/","副词","认真地；小心地","Listen carefully.","🎧"],
+bell:["/bel/","名词","铃","The bell rings at nine.","🔔"],
+ring:["/rɪŋ/","动词","响铃","The phone rings.","📞"],
+child:["/tʃaɪld/","名词","孩子（children 是复数）","The children are happy.","🧒"],
+stand:["/stænd/","动词","站","Stand up, please.","🧍"],
+wait:["/weɪt/","动词","等待","Wait for me.","⏳"],
+turn:["/tɜːn/","名词","轮到的机会","It is your turn.","🔄"],
+push:["/pʊʃ/","动词","推","Do not push others.","🫸"],
+run:["/rʌn/","动词","跑","Do not run in the hall.","🏃"],
+hall:["/hɔːl/","名词","大厅","We sing in the hall.","🏛️"],
+lunch:["/lʌntʃ/","名词","午饭","Lunch is ready.","🍱"],
+time:["/taɪm/","名词","时间","It is time for bed.","🕐"],
+wash:["/wɒʃ/","动词","洗","Wash your hands.","🧼"],
+hand:["/hænd/","名词","手","Raise your hand.","✋"],
+first:["/fɜːst/","形容词/副词","第一；先","Wash hands first.","🥇"],
+rice:["/raɪs/","名词","米饭","I eat rice and fish.","🍚"],
+fish:["/fɪʃ/","名词","鱼","The fish can swim.","🐟"],
+soup:["/suːp/","名词","汤","The soup is hot.","🍲"],
+hot:["/hɒt/","形容词","热的；烫的","Be careful, it is hot.","🔥"],
+every:["/ˈevri/","形容词","每一","I read every day.","📖"],
+bite:["/baɪt/","名词","一口","Take a small bite.","😋"],
+over:["/ˈəʊvə/","副词","结束","School is over.","🔚"],
+goodbye:["/ˌɡʊdˈbaɪ/","感叹词","再见","Goodbye, see you tomorrow.","👋"],
+together:["/təˈɡeðə/","副词","一起","We play together.","🤝"],
+home:["/həʊm/","名词/副词","家；回家","Let us go home.","🏠"],
+the:["/ðə/","冠词","这；那（特指）","The sun is up.","👉"],
+a:["/ə/","冠词","一个（泛指）","I see a bird.","🐦"],
+an:["/ən/","冠词","一个（元音前）","An apple, please.","🍎"],
+she:["/ʃiː/","代词","她","She is my sister.","👧"],
+her:["/hɜː/","代词","她的","Her bag is pink.","🎒"],
+they:["/ðeɪ/","代词","他们","They are friends.","👥"],
+it:["/ɪt/","代词","它；这","It is a cat.","🐱"],
+is:["/ɪz/","动词","是","She is happy.","✅"],
+are:["/ɑː/","动词","是（复数）","They are happy.","✅"],
+to:["/tuː/","介词","到；向","Go to school.","➡️"],
+on:["/ɒn/","介词","在……上面","The book is on the desk.","📚"],
+in:["/ɪn/","介词","在……里面","The cat is in the box.","📦"],
+at:["/æt/","介词","在（地点）","Wait at the gate.","📍"],
+with:["/wɪð/","介词","和……一起","Play with me.","🤝"],
+for:["/fɔː/","介词","为了；给","This is for you.","🎁"],
+into:["/ˈɪntuː/","介词","进入","Walk into the room.","🚪"],
+and:["/ænd/","连词","和；并且","You and me.","➕"],
+no:["/nəʊ/","副词","不；没有","No running here.","🚫"],
+water:["/ˈwɔːtə/","名词","水","Drink some water.","💧"],
+banana:["/bəˈnɑːnə/","名词","香蕉","The banana is yellow.","🍌"],
+orange:["/ˈɒrɪndʒ/","名词/形容词","橙子；橙色的","I like oranges.","🍊"],
+cat:["/kæt/","名词","猫","The cat is small.","🐱"],
+dog:["/dɒɡ/","名词","狗","The dog can run.","🐶"],
+bird:["/bɜːd/","名词","鸟","The bird can fly.","🐦"],
+flower:["/ˈflaʊə/","名词","花","The flower is red.","🌸"],
+tree:["/triː/","名词","树","The tree is tall.","🌳"],
+rain:["/reɪn/","名词/动词","雨；下雨","It may rain today.","🌧️"],
+snow:["/snəʊ/","名词/动词","雪；下雪","Snow is white.","❄️"],
+sing:["/sɪŋ/","动词","唱歌","Let us sing together.","🎤"],
+dance:["/dɑːns/","动词","跳舞","She can dance well.","💃"],
+read:["/riːd/","动词","读","Read the story aloud.","📖"],
+write:["/raɪt/","动词","写","Write your name.","✏️"],
+play:["/pleɪ/","动词","玩","Play with your friends.","⚽"],
+jump:["/dʒʌmp/","动词","跳","Jump up high.","🤸"],
+sleep:["/sliːp/","动词","睡觉","Sleep early tonight.","😴"],
+love:["/lʌv/","动词","爱；喜欢","I love my family.","❤️"],
+thank:["/θæŋk/","动词","感谢","Thank you very much.","🙏"],
+please:["/pliːz/","副词","请","Sit down, please.","🤲"],
+family:["/ˈfæmɪli/","名词","家人；家庭","I love my family.","👨‍👩‍👧"],
+park:["/pɑːk/","名词","公园","We play in the park.","🌳"],
+swim:["/swɪm/","动词","游泳","Fish can swim.","🏊"],
+fly:["/flaɪ/","动词","飞","Birds can fly.","🕊️"],
+big:["/bɪɡ/","形容词","大的","The elephant is big.","🐘"],
+small:["/smɔːl/","形容词","小的","The mouse is small.","🐭"],
+tall:["/tɔːl/","形容词","高的","Dad is tall.","🦒"],
+yellow:["/ˈjeləʊ/","形容词","黄色的","The banana is yellow.","🟡"]
+};
+/* ============ 状态与存储 ============ */
+var LS_P = "slslearn_progress", LS_W = "slslearn_words";
+function loadJSON(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function saveJSON(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+var progress = loadJSON(LS_P, {done:{}, points:0, dates:[]});
+var wordbook = loadJSON(LS_W, []);
+var curLevel = "L1", curLesson = null, showZh = true, rate = 1;
+var quiz = null, startAt = 0, wordMode = "list", flashIdx = 0, flashFlipped = false, sheetWord = "";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function todayStr(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function markStudyDay(){ var t = todayStr(); if(progress.dates.indexOf(t) < 0){ progress.dates.push(t); saveJSON(LS_P, progress); } }
+function streak(){
+  var set = {}; progress.dates.forEach(function(d){ set[d]=1; });
+  var d = new Date(); if(!set[todayStr(d)]) d.setDate(d.getDate()-1);
+  var n = 0; while(set[todayStr(d)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function readCount(){ return Object.keys(progress.done).length; }
+function levelById(id){ for(var i=0;i<LEVELS.length;i++) if(LEVELS[i].id===id) return LEVELS[i]; return LEVELS[0]; }
+function lessonById(id){ for(var i=0;i<LEVELS.length;i++){ var ls=LEVELS[i].lessons; for(var j=0;j<ls.length;j++) if(ls[j].id===id) return ls[j]; } return null; }
+function isUnlocked(level, idx){
+  if(idx===0) return true;
+  return !!progress.done[level.lessons[idx-1].id];
+}
+function recommendLesson(){
+  var lv = LEVELS[0];
+  for(var i=0;i<lv.lessons.length;i++) if(!progress.done[lv.lessons[i].id]) return lv.lessons[i];
+  for(var j=0;j<lv.lessons.length;j++) if(progress.done[lv.lessons[j].id].stars<3) return lv.lessons[j];
+  return lv.lessons[lv.lessons.length-1];
+}
+function starsHTML(n){ var s=""; for(var i=0;i<3;i++) s += i<n ? "★" : "☆"; return s; }
+var toastTimer = null;
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove("on"); },1800); }
+
+/* ============ 视图切换 ============ */
+function show(view, nav){
+  stopSpeak();
+  ["map","read","quiz","result","words","growth"].forEach(function(v){ $("view-"+v).classList.toggle("on", v===view); });
+  ["map","words","growth"].forEach(function(n){ $("nav-"+n).classList.toggle("on", n===nav); });
+  window.scrollTo(0,0);
+}
+function goMap(){ renderMap(); show("map","map"); }
+function goWords(){ renderWords(); show("words","words"); }
+function goGrowth(){ renderGrowth(); show("growth","growth"); }
+
+/* ============ 地图页 ============ */
+function renderMap(){
+  var nx = recommendLesson(), allDone = readCount() >= LEVELS[0].lessons.length;
+  $("today-card").innerHTML =
+    '<span class="tag">🌞 今日推荐</span>' +
+    '<h2>' + nx.emo + ' ' + esc(nx.cn) + '</h2>' +
+    '<p>' + esc(nx.en) + (allDone ? ' · 全部读完啦，复习一遍冲三星吧！' : ' · 读故事、做练习，集星星解锁下一关') + '</p>' +
+    '<button class="btn btn-white" onclick="openLesson(\'' + nx.id + '\')">' + (progress.done[nx.id] ? '再读一遍 ▶' : '开始阅读 ▶') + '</button>';
+  $("st-streak").textContent = streak();
+  $("st-points").textContent = progress.points;
+  $("st-read").textContent = readCount();
+  var g = "";
+  LEVELS.forEach(function(lv){
+    var locked = lv.lessons.length === 0;
+    var doneN = lv.lessons.filter(function(l){ return progress.done[l.id]; }).length;
+    g += '<button class="level' + (lv.id===curLevel?" sel":"") + (locked?" locked":"") + '" onclick="pickLevel(\'' + lv.id + '\')">' +
+      (locked ? '<span class="badge-soon">即将开启</span>' : '') +
+      '<div class="emo">' + lv.emo + '</div><div class="lv">' + lv.id + '</div>' +
+      '<div class="cn">' + esc(lv.cn) + '</div><div class="en">' + esc(lv.en) + '</div>' +
+      '<div class="meta">' + (locked ? esc(lv.desc) : ('已完成 ' + doneN + ' / ' + lv.lessons.length + ' 关')) + '</div></button>';
+  });
+  $("level-grid").innerHTML = g;
+  renderLessons();
+}
+function pickLevel(id){ curLevel = id; renderMap(); var el=$("lesson-title"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }
+function renderLessons(){
+  var lv = levelById(curLevel);
+  $("lesson-title").textContent = lv.emo + " " + lv.id + " " + lv.cn + " · " + lv.en;
+  if(lv.lessons.length === 0){
+    $("lesson-list").innerHTML = '<div class="card empty"><span class="emo">🔒</span>' + esc(lv.cn) + '正在准备中，即将开启<br>' + esc(lv.desc) + '<br>先把 L1 晨光小径读完吧！</div>';
+    return;
+  }
+  var h = "";
+  lv.lessons.forEach(function(l, i){
+    var done = progress.done[l.id], unlocked = isUnlocked(lv, i);
+    h += '<button class="lesson' + (done?" done":"") + (unlocked?"":" locked") + '"' +
+      (unlocked ? ' onclick="openLesson(\'' + l.id + '\')"' : ' onclick="toast(\'先完成上一关，就能解锁啦 🔒\')"') + '>' +
+      '<span class="no">' + (unlocked ? (i+1) : '🔒') + '</span>' +
+      '<span class="tt"><span class="cn">' + l.emo + ' ' + esc(l.cn) + '</span><br><span class="en">' + esc(l.en) + '</span></span>' +
+      '<span class="st">' + (done ? '<span class="stars">' + starsHTML(done.stars) + '</span><br><span class="hint">已完成</span>'
+        : unlocked ? '<span class="hint">开始 ▶</span>' : '<span class="hint">未解锁</span>') + '</span></button>';
+  });
+  $("lesson-list").innerHTML = h;
+}
+/* ============ 朗读（浏览器 TTS，英式优先） ============ */
+var voiceGB = null;
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return;
+  var vs = speechSynthesis.getVoices();
+  voiceGB = vs.filter(function(v){ return /^en-GB/i.test(v.lang); })[0] ||
+            vs.filter(function(v){ return /^en/i.test(v.lang); })[0] || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text, r, onend){
+  if(!("speechSynthesis" in window)){ toast("这个浏览器不支持朗读 🙏"); if(onend) onend(); return; }
+  var u = new SpeechSynthesisUtterance(text.replace(/[“”]/g,""));
+  u.lang = "en-GB"; if(voiceGB) u.voice = voiceGB; u.rate = r || rate;
+  if(onend) u.onend = onend;
+  speechSynthesis.speak(u);
+}
+function stopSpeak(){ if("speechSynthesis" in window) speechSynthesis.cancel(); var b=$("chip-play"); if(b) b.textContent="▶️ 整篇朗读"; document.querySelectorAll(".sent.playing").forEach(function(e){ e.classList.remove("playing"); }); }
+function setRate(r, el){ rate = r; document.querySelectorAll(".chip.rate").forEach(function(c){ c.classList.toggle("on", c===el); }); }
+
+/* ============ 阅读页 ============ */
+var LEMMA = {opens:"open",eyes:"eye",sits:"sit",says:"say",goes:"go",takes:"take",brushes:"brush",teeth:"tooth",smiles:"smile",picks:"pick",puts:"put",socks:"sock",shoes:"shoe",looks:"look",makes:"make",eats:"eat",drinks:"drink",walks:"walk",sees:"see",friends:"friend",stops:"stop",lines:"line",listens:"listen",rings:"ring",children:"child",waits:"wait",pushing:"push",running:"run",washes:"wash",hands:"hand",books:"book",oranges:"orange"};
+function normWord(w){ return w.toLowerCase().replace(/[^a-z']/g,""); }
+function lookup(w){ var n = normWord(w); if(DICT[n]) return n; if(LEMMA[n] && DICT[LEMMA[n]]) return LEMMA[n]; return null; }
+function openLesson(id){
+  curLesson = lessonById(id); if(!curLesson) return;
+  startAt = Date.now(); markStudyDay();
+  $("read-cn").textContent = curLesson.emo + " " + curLesson.cn;
+  $("read-en").textContent = curLesson.en + " · 点一点单词查意思";
+  renderStory(); show("read","map");
+}
+function renderStory(){
+  var h = "";
+  curLesson.story.forEach(function(s, i){
+    var words = s[0].split(/\s+/).map(function(w){
+      return '<span class="w" onclick="tapWord(\'' + esc(w).replace(/'/g,"\\'") + '\')">' + esc(w) + '</span>';
+    }).join(" ");
+    h += '<div class="sent" id="sent-' + i + '"><div class="en-line">' + words + '</div>' +
+      (showZh ? '<div class="zh">' + esc(s[1]) + '</div>' : '') +
+      '<div class="row"><button class="spk" onclick="playSent(' + i + ')">🔊 读这一句</button></div></div>';
+  });
+  $("sent-list").innerHTML = h;
+  $("chip-zh").classList.toggle("on", showZh);
+}
+function toggleZh(){ showZh = !showZh; renderStory(); }
+function playSent(i){
+  stopSpeak();
+  var el = $("sent-"+i); if(el) el.classList.add("playing");
+  speak(curLesson.story[i][0], rate, function(){ if(el) el.classList.remove("playing"); });
+}
+var playingAll = false;
+function playAll(){
+  if(playingAll){ playingAll = false; stopSpeak(); return; }
+  playingAll = true; $("chip-play").textContent = "⏹️ 停止朗读";
+  var i = 0;
+  (function next(){
+    if(!playingAll) return;
+    if(i >= curLesson.story.length){ playingAll=false; stopSpeak(); toast("读完啦 🎉"); return; }
+    document.querySelectorAll(".sent.playing").forEach(function(e){ e.classList.remove("playing"); });
+    var el = $("sent-"+i); if(el){ el.classList.add("playing"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
+    speak(curLesson.story[i][0], rate, function(){ i++; next(); });
+  })();
+}
+function backToRead(){ if(curLesson){ renderStory(); show("read","map"); } else goMap(); }
+
+/* ============ 单词卡 ============ */
+function tapWord(raw){
+  var key = lookup(raw);
+  if(!key){ toast("这个词我们以后再学 🌱"); return; }
+  sheetWord = key;
+  var d = DICT[key];
+  $("sh-emo").textContent = d[4];
+  $("sh-word").textContent = key;
+  $("sh-pos").textContent = d[1];
+  $("sh-ipa").textContent = d[0];
+  $("sh-cn").textContent = d[2];
+  $("sh-ex").innerHTML = "例句：" + esc(d[3]);
+  $("sh-add").textContent = wordbook.indexOf(key) >= 0 ? "✓ 已在生词本" : "＋ 加入生词本";
+  $("mask").classList.add("on"); $("sheet").classList.add("on");
+}
+function closeWord(){ $("mask").classList.remove("on"); $("sheet").classList.remove("on"); }
+function speakWord(){ if(sheetWord) speak(sheetWord, 0.85); }
+function addWord(){
+  if(!sheetWord) return;
+  if(wordbook.indexOf(sheetWord) >= 0){ toast("已经在生词本里啦 📒"); return; }
+  wordbook.unshift(sheetWord); saveJSON(LS_W, wordbook);
+  $("sh-add").textContent = "✓ 已在生词本";
+  toast("已加入生词本 📒");
+}
+/* ============ 练习与结算 ============ */
+function startQuiz(){
+  stopSpeak(); markStudyDay();
+  quiz = {idx:0, correct:0, answered:false};
+  $("quiz-sub").textContent = curLesson.cn + " · " + curLesson.en;
+  show("quiz","map"); renderQ();
+}
+function renderQ(){
+  var q = curLesson.quiz[quiz.idx];
+  quiz.answered = false;
+  $("qbar").style.width = (quiz.idx / curLesson.quiz.length * 100) + "%";
+  $("qtext").textContent = "第 " + (quiz.idx+1) + " / " + curLesson.quiz.length + " 题：" + q.q;
+  $("qfeed").textContent = ""; $("qfeed").className = "feedback";
+  $("qnext").style.display = "none";
+  $("qopts").innerHTML = q.o.map(function(o, i){
+    return '<button class="opt" onclick="answer(' + i + ',this)"><span class="emo">' + o[1] + '</span>' + esc(o[0]) + '</button>';
+  }).join("");
+}
+function answer(i, el){
+  if(quiz.answered) return; quiz.answered = true;
+  var q = curLesson.quiz[quiz.idx], opts = $("qopts").children;
+  for(var k=0;k<opts.length;k++){ opts[k].disabled = true; if(k===q.a) opts[k].classList.add("right"); }
+  var feed = $("qfeed");
+  if(i === q.a){ quiz.correct++; feed.textContent = "✅ 答对啦！" + q.why; feed.className = "feedback ok"; speak("Great job!", 1); }
+  else{ el.classList.add("wrong"); feed.textContent = "💡 没关系，记住它：" + q.why; feed.className = "feedback no"; }
+  $("qnext").textContent = quiz.idx === curLesson.quiz.length-1 ? "看成绩 🏆" : "下一题 →";
+  $("qnext").style.display = "block";
+}
+function nextQ(){
+  if(quiz.idx < curLesson.quiz.length-1){ quiz.idx++; renderQ(); }
+  else finishQuiz();
+}
+function finishQuiz(){
+  var total = curLesson.quiz.length, c = quiz.correct;
+  var score = c * 10 + 10;                       /* 答对每题 10 分 + 完成奖励 10 分 */
+  var stars = c === total ? 3 : c === total-1 ? 2 : 1;
+  var prev = progress.done[curLesson.id];
+  var earned = prev ? Math.max(0, score - prev.best) : score;   /* 重玩只补差额，不刷分 */
+  progress.points += earned;
+  progress.done[curLesson.id] = {stars: Math.max(stars, prev ? prev.stars : 0), best: Math.max(score, prev ? prev.best : 0)};
+  markStudyDay(); saveJSON(LS_P, progress);
+  var secs = Math.max(1, Math.round((Date.now()-startAt)/1000));
+  var timeStr = secs >= 60 ? Math.floor(secs/60) + " 分 " + (secs%60) + " 秒" : secs + " 秒";
+  $("res-title").textContent = c === total ? "全部答对，太厉害啦！" : c > 0 ? "太棒了，继续加油！" : "读完就是胜利，再试一次！";
+  var sh = ""; for(var i=0;i<3;i++) sh += i<stars ? "★" : '<span class="dim">★</span>';
+  $("res-stars").innerHTML = sh;
+  $("res-score").textContent = "得分 " + score + " 分 · 答对 " + c + " / " + total + " 题";
+  $("res-meta").innerHTML = "获得星星积分 <b>+" + earned + "</b> ⭐（总积分 " + progress.points + "）<br>本关用时 " + timeStr + " · 已连续学习 " + streak() + " 天";
+  var lv = LEVELS[0], idx = lv.lessons.indexOf(curLesson);
+  $("res-next").style.display = idx < lv.lessons.length-1 ? "" : "none";
+  show("result","map");
+  speak(c === total ? "Excellent!" : "Well done!", 1);
+}
+function nextLesson(){
+  var lv = LEVELS[0], idx = lv.lessons.indexOf(curLesson);
+  if(idx >= 0 && idx < lv.lessons.length-1) openLesson(lv.lessons[idx+1].id);
+  else goMap();
+}
+
+/* ============ 生词本 ============ */
+function setWordMode(m){ wordMode = m; flashIdx = 0; flashFlipped = false; renderWords(); }
+function renderWords(){
+  $("chip-list").classList.toggle("on", wordMode==="list");
+  $("chip-flash").classList.toggle("on", wordMode==="flash");
+  $("words-count").textContent = wordbook.length ? ("共 " + wordbook.length + " 个生词，点 🔊 听发音") : "读故事时点单词，就能加进来";
+  if(wordbook.length === 0){
+    $("words-body").innerHTML = '<div class="card empty"><span class="emo">🌱</span>生词本还是空的<br>去读一篇故事，点一点不认识的单词吧</div>' +
+      '<button class="btn btn-brand btn-block" onclick="goMap()">去学习地图</button>';
+    return;
+  }
+  if(wordMode === "list"){
+    $("words-body").innerHTML = wordbook.map(function(w){
+      var d = DICT[w]; if(!d) return "";
+      return '<div class="worditem"><span class="emo">' + d[4] + '</span>' +
+        '<span class="main"><span class="w-en">' + esc(w) + '</span> <span class="w-cn">' + esc(d[0]) + '</span><br><span class="w-cn">' + esc(d[2]) + '</span></span>' +
+        '<button class="iconbtn" onclick="speak(\'' + w + '\',0.85)" aria-label="发音">🔊</button>' +
+        '<button class="iconbtn" onclick="delWord(\'' + w + '\')" aria-label="删除">🗑️</button></div>';
+    }).join("");
+  }else{
+    if(flashIdx >= wordbook.length) flashIdx = 0;
+    var w = wordbook[flashIdx], d = DICT[w];
+    $("words-body").innerHTML =
+      '<div class="flash" onclick="flipCard()">' +
+      (flashFlipped
+        ? '<div class="emo">' + d[4] + '</div><div class="fw">' + esc(w) + '</div><div class="fc">' + esc(d[0]) + ' · ' + esc(d[2]) + '</div><div class="fe">' + esc(d[3]) + '</div>'
+        : '<div class="emo">' + d[4] + '</div><div class="fw">' + esc(w) + '</div><div class="fc">点卡片看意思 👆</div>') +
+      '</div>' +
+      '<div class="btnrow" style="margin-top:14px">' +
+      '<button class="btn btn-soft" onclick="speak(\'' + w + '\',0.85)">🔊 听发音</button>' +
+      '<button class="btn btn-brand" onclick="nextCard()">下一个 →</button></div>' +
+      '<p style="text-align:center;color:var(--muted)">' + (flashIdx+1) + ' / ' + wordbook.length + '</p>';
+  }
+}
+function flipCard(){ flashFlipped = !flashFlipped; renderWords(); }
+function nextCard(){ flashIdx = (flashIdx+1) % wordbook.length; flashFlipped = false; renderWords(); }
+function delWord(w){
+  wordbook = wordbook.filter(function(x){ return x !== w; });
+  saveJSON(LS_W, wordbook); renderWords(); toast("已删除 " + w);
+}
+
+/* ============ 成长记录 ============ */
+function renderGrowth(){
+  $("gr-streak").textContent = streak();
+  $("gr-points").textContent = progress.points;
+  $("gr-words").textContent = wordbook.length;
+  $("growth-list").innerHTML = LEVELS[0].lessons.map(function(l, i){
+    var d = progress.done[l.id];
+    return '<div class="grow-row"><span>' + l.emo + '</span><span class="tt"><b>第 ' + (i+1) + ' 关 ' + esc(l.cn) + '</b><br><span style="color:var(--muted);font-size:13px">' + esc(l.en) + (d ? ' · 最高 ' + d.best + ' 分' : ' · 还没读') + '</span></span>' +
+      '<span class="stars">' + starsHTML(d ? d.stars : 0) + '</span></div>';
+  }).join("");
+}
+function resetAll(){
+  if(!confirm("确定要清空学习进度、生词本和积分吗？此操作不能恢复。")) return;
+  progress = {done:{}, points:0, dates:[]}; wordbook = [];
+  saveJSON(LS_P, progress); saveJSON(LS_W, wordbook);
+  renderGrowth(); toast("已重置，重新出发 🌱");
+}
+
+/* ============ 启动 ============ */
+renderMap();
+</script>
+</body>
+</html>
