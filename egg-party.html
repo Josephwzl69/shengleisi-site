@@ -29,7 +29,8 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #d97c12}
 .ghost{background:#fff;color:#c25e10;border:2px solid #ffb84d;box-shadow:none}
 .wordpop{position:absolute;left:50%;top:14px;transform:translateX(-50%) scale(.8);background:#fff;border:3px solid #ffd28a;border-radius:16px;padding:8px 22px;text-align:center;opacity:0;transition:.18s;z-index:4;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.15)}
-.wordpop.show{opacity:1;transform:translateX(-50%) scale(1)}
+.wordpop.show{opacity:1;transform:translateX(-50%) scale(1);pointer-events:auto;cursor:pointer}
+.wordpop .replay{font-size:12px;color:#c25e10;font-weight:700}
 .wordpop .en{font-size:30px;font-weight:900;color:#e86a17;line-height:1.1}
 .wordpop .zh{font-size:15px;color:#567}
 .touch{display:flex;justify-content:space-between;margin-top:12px;user-select:none}
@@ -66,6 +67,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <button class="lvbtn" id="btnBuiltin">内置单词</button>
 <button class="lvbtn" id="btnMyWords">📚 我的词表</button>
 <span class="pill" id="wordMode">正在用：内置单词</span>
+<button class="lvbtn" id="btnSound">🔊 声音开</button>
 </div>
 <div class="wordpanel" id="wordPanel">
 <h2>📚 我的词表</h2>
@@ -83,7 +85,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 </div>
 <div class="stage">
 <canvas id="cv" width="960" height="540"></canvas>
-<div class="wordpop" id="wordpop"><div class="en" id="wpEn">star</div><div class="zh" id="wpZh">星星</div></div>
+<div class="wordpop" id="wordpop"><div class="en" id="wpEn">star</div><div class="zh" id="wpZh">星星</div><div class="replay">🔊 点我再听一次</div></div>
 <div class="overlay" id="overlay"><div class="card">
 <h2 id="ovTitle">过关啦！</h2>
 <div class="stars" id="ovStars">★★★</div>
@@ -156,10 +158,38 @@ var lv=0,score=0,life=3,collected=0,totalStars=0,cam=0,playing=false,finished=fa
 var egg={x:80,y:GROUND-56,w:44,h:56,vx:0,vy:0,onGround:false,jumps:0,face:1,squash:0,invuln:0};
 var stars=[],balls=[],movers=[],keys={},wordTimer=0;
 function $(id){return document.getElementById(id);}
-function speak(word){try{var u=new SpeechSynthesisUtterance(word);u.lang='en-GB';u.rate=.85;
- var vs=speechSynthesis.getVoices();for(var i=0;i<vs.length;i++){if(vs[i].lang&&vs[i].lang.indexOf('en-GB')===0){u.voice=vs[i];break;}}
- speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function showWord(en,zh){$('wpEn').textContent=en;$('wpZh').textContent=zh;$('wordpop').className='wordpop show';wordTimer=110;speak(en);}
+/* ===== 朗读（iOS 兼容：手势解锁、cancel 后延迟、voices 异步缓存） ===== */
+var soundOn=true;
+try{soundOn=localStorage.getItem('slsegg_sound')!=='0';}catch(e){}
+var enVoice=null,speechUnlocked=false,currentWord='',speakSeq=0;
+function pickVoice(){try{var vs=speechSynthesis.getVoices()||[],gb=null,en=null;
+ for(var i=0;i<vs.length;i++){var lg=(vs[i].lang||'').replace('_','-');
+  if(!gb&&/^en-GB/i.test(lg))gb=vs[i];
+  if(!en&&/^en($|-)/i.test(lg))en=vs[i];}
+ enVoice=gb||en||null;}catch(e){}}
+try{pickVoice();
+ if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',pickVoice);
+ else speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}
+function unlockSpeech(){if(speechUnlocked)return;speechUnlocked=true;
+ try{var u=new SpeechSynthesisUtterance('a');u.lang='en-GB';u.volume=0;u.rate=1;
+  if(enVoice)u.voice=enVoice;
+  if(speechSynthesis.resume)speechSynthesis.resume();
+  speechSynthesis.speak(u);}catch(e){}}
+function speak(word){if(!soundOn||!word)return;
+ var seq=++speakSeq;
+ var go=function(){if(seq!==speakSeq||!soundOn)return;
+  try{if(!enVoice)pickVoice();
+   var u=new SpeechSynthesisUtterance(word);u.lang='en-GB';u.rate=.85;u.volume=1;
+   if(enVoice)u.voice=enVoice;
+   if(speechSynthesis.resume)speechSynthesis.resume();
+   speechSynthesis.speak(u);}catch(e){}};
+ try{if(speechSynthesis.speaking||speechSynthesis.pending){
+   /* iOS 上 cancel 后立刻 speak 会把新句一起杀掉，必须隔一小会儿 */
+   speechSynthesis.cancel();setTimeout(go,80);}
+  else go();}catch(e){go();}}
+function showWord(en,zh){currentWord=en;$('wpEn').textContent=en;$('wpZh').textContent=zh;$('wordpop').className='wordpop show';wordTimer=110;speak(en);}
+function updateSoundUI(){$('btnSound').textContent=soundOn?'🔊 声音开':'🔇 声音关';
+ $('btnSound').className='lvbtn'+(soundOn?' on':'');}
 function buildLvBar(){var bar=$('lvBar');bar.innerHTML='';
  LEVELS.forEach(function(L,i){var b=document.createElement('button');b.className='lvbtn'+(i===lv?' on':'');
   b.textContent='第 '+(i+1)+' 关 '+L.name+(save.best[i]?(' '+'★'.repeat(save.best[i])):'');
@@ -295,7 +325,17 @@ function draw(){var L=LEVELS[lv];
  ctx.restore();}
 function loop(){step();draw();requestAnimationFrame(loop);}
 /* ===== 输入 ===== */
-document.addEventListener('keydown',function(e){if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
+/* 首次触摸/点击/按键就在手势里解锁 iOS 语音，之后游戏循环里朗读才有声 */
+document.addEventListener('pointerdown',unlockSpeech);
+document.addEventListener('touchstart',unlockSpeech,{passive:true});
+$('wordpop').addEventListener('click',function(){unlockSpeech();wordTimer=110;speak(currentWord);});
+$('btnSound').onclick=function(){soundOn=!soundOn;
+ try{localStorage.setItem('slsegg_sound',soundOn?'1':'0');}catch(e){}
+ updateSoundUI();
+ if(soundOn){unlockSpeech();speak(currentWord||'hello');}
+ else{try{speechSynthesis.cancel();}catch(e){}}};
+document.addEventListener('keydown',function(e){unlockSpeech();
+ if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
  if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
  if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
  if(e.key==='ArrowUp'||e.key==='w'||e.key===' '){if(!e.repeat)jump();e.preventDefault();}});
@@ -330,6 +370,7 @@ $('btnSaveWords').onclick=function(){var r=parseWords($('taWords').value);
   +(r.dup?(' 跳过重复 '+r.dup+' 个。'):'')
   +(r.bad?(' 有 '+r.bad+' 行没认出来，已跳过。'):'');};
 updateWordUI();
+updateSoundUI();
 startLevel(0);
 loop();
 </script>
