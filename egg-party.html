@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>圣类思蛋仔大闯关 · 边玩边学英语</title>
-<meta name="description" content="圣类思原创蛋形角色闯关小游戏：移动跳跃收集星星，每颗星星学一个英文单词，3关递增难度，手机电脑都能玩。">
+<meta name="description" content="圣类思原创蛋形角色闯关小游戏：移动跳跃收集星星，每颗星星学一个英文单词，8关递增难度，手机电脑都能玩。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(180deg,#bfe8ff,#e8f9ff 55%,#fff6d8);color:#234;min-height:100vh}
@@ -73,7 +73,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <h2>📚 我的词表</h2>
 <p class="tip">把要背的单词整段粘进来，一行一个，三种写法都认：<br>
 ① <b>apple 苹果</b>　② <b>apple=苹果</b>（逗号也可以：apple,苹果）　③ 只写英文 <b>apple</b>，系统自动补中文，补不到就只显示英文。<br>
-至少 3 个词就能用；三关的星星会轮流用你的词。词表只存在这台手机/电脑里。</p>
+至少 3 个词就能用；八关的星星会轮流用你的词。词表只存在这台手机/电脑里。</p>
 <textarea id="taWords" placeholder="apple 苹果&#10;banana=香蕉&#10;cat,猫&#10;elephant"></textarea>
 <div class="row">
 <button class="bigbtn" id="btnSaveWords">💾 保存并使用</button>
@@ -107,18 +107,38 @@ var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 var W=960,H=540,GROUND=470;
 /* ===== 关卡数据：平台[x,y,w] 星星[x,y,英文,中文] 尖刺x 滚球[范围] 移动平台 ===== */
 var LEVELS=[
-{name:'草地出发',sky:['#aee3ff','#e6f9ff'],hill:'#9fe08a',len:2400,
+{name:'草地出发',deco:'grass',sky:['#aee3ff','#e6f9ff'],hill:'#9fe08a',len:2400,
  plats:[[0,GROUND,700],[760,GROUND,520],[1340,GROUND,1060],[420,360,170],[980,350,170],[1620,360,180],[1980,300,170]],
  stars:[[300,400,'egg','鸡蛋'],[500,300,'star','星星'],[820,400,'run','跑'],[1060,290,'jump','跳'],[1450,400,'happy','开心的'],[1700,300,'sun','太阳'],[2060,240,'flag','旗子']],
  spikes:[1180],balls:[],movers:[],goal:2280},
-{name:'云朵跳跳',sky:['#ffd9ec','#fff3e0'],hill:'#ffc7dd',len:3000,
+{name:'云朵跳跳',deco:'cloud',sky:['#ffd9ec','#fff3e0'],hill:'#ffc7dd',len:3000,
  plats:[[0,GROUND,560],[640,GROUND,520],[1500,GROUND,520],[2100,GROUND,900],[300,350,150],[820,340,150],[1180,300,150],[1760,340,160],[2380,330,160],[2680,260,150]],
  stars:[[370,290,'cloud','云朵'],[700,400,'pink','粉色'],[890,280,'fly','飞'],[1250,240,'sky','天空'],[1600,400,'milk','牛奶'],[1830,280,'cake','蛋糕'],[2450,270,'ball','球'],[2750,200,'rainbow','彩虹']],
  spikes:[980,1960],balls:[[2150,2550,2.2]],movers:[[1120,420,130,'x',130,1.4]],goal:2880},
-{name:'星空大冒险',sky:['#7d8fe8','#c9d4ff'],hill:'#8fa3e8',len:3600,
+{name:'星空大冒险',deco:'star',sky:['#7d8fe8','#c9d4ff'],hill:'#8fa3e8',len:3600,
  plats:[[0,GROUND,520],[600,GROUND,460],[1400,GROUND,540],[2300,GROUND,480],[3060,GROUND,540],[260,340,140],[760,320,140],[1120,280,140],[1620,330,150],[2000,290,150],[2520,330,150],[2840,270,140],[3220,320,150]],
  stars:[[320,280,'moon','月亮'],[670,400,'night','夜晚'],[820,260,'light','光'],[1180,220,'dream','梦想'],[1500,400,'brave','勇敢的'],[1690,270,'friend','朋友'],[2060,230,'smile','微笑'],[2400,400,'music','音乐'],[2590,270,'dance','跳舞'],[2900,210,'magic','魔法'],[3290,260,'winner','胜利者']],
- spikes:[900,1780,2660],balls:[[1450,1800,2.8],[3080,3380,3.2]],movers:[[1040,420,120,'y',90,1.6],[2180,420,120,'x',150,1.8]],goal:3480}
+ spikes:[900,1780,2660],balls:[[1450,1800,2.8],[3080,3380,3.2]],movers:[[1040,395,120,'y',65,1.6],[2180,420,120,'x',150,1.8]],goal:3480},
+{name:'彩虹桥',deco:'rainbow',sky:['#c9f2ff','#fff7d6'],hill:'#a8e6a1',len:3200,
+ plats:[[0,GROUND,560],[640,GROUND,520],[1240,GROUND,520],[1840,GROUND,520],[2440,GROUND,760],[300,350,150],[900,340,150],[1500,330,150],[2100,340,150],[2620,320,160],[2920,250,150]],
+ stars:[[370,290,'red','红色'],[700,400,'orange','橙色'],[970,280,'yellow','黄色'],[1300,400,'green','绿色'],[1570,270,'blue','蓝色'],[1900,400,'purple','紫色'],[2170,280,'color','颜色'],[2980,190,'bridge','桥']],
+ spikes:[1050,2250],balls:[[2480,2820,2.4]],movers:[[1180,395,120,'y',65,1.5]],goal:3080},
+{name:'糖果小镇',deco:'candy',sky:['#ffe3f1','#fff6e0'],hill:'#ffc9de',len:3400,
+ plats:[[0,GROUND,540],[620,GROUND,500],[1200,GROUND,500],[1780,GROUND,500],[2360,GROUND,1040],[280,350,150],[860,330,150],[1440,340,150],[2020,320,150],[2560,330,160],[2920,260,150]],
+ stars:[[350,290,'candy','糖果'],[680,400,'sweet','甜的'],[930,270,'cookie','饼干'],[1260,400,'juice','果汁'],[1510,280,'apple','苹果'],[1840,400,'grape','葡萄'],[2090,260,'town','小镇'],[2990,200,'shop','商店']],
+ spikes:[980,1620,2200],balls:[[2400,2760,2.6]],movers:[[1120,420,120,'x',90,1.5]],goal:3280},
+{name:'海底世界',deco:'sea',sky:['#7fd4f7','#d8f6ff'],hill:'#5fb8dd',len:3600,
+ plats:[[0,GROUND,520],[600,GROUND,480],[1160,GROUND,480],[1720,GROUND,480],[2280,GROUND,480],[2840,GROUND,760],[260,340,140],[820,320,140],[1380,330,140],[1940,310,140],[2500,330,150],[3060,320,150],[3300,250,140]],
+ stars:[[320,280,'sea','大海'],[660,400,'fish','鱼'],[880,260,'shell','贝壳'],[1220,400,'turtle','海龟'],[1440,270,'whale','鲸鱼'],[1780,400,'swim','游泳'],[2000,250,'boat','小船'],[2560,270,'wave','海浪'],[3360,190,'pearl','珍珠']],
+ spikes:[920,1560,2120,2680],balls:[[2880,3220,2.8]],movers:[[1080,395,120,'y',65,1.6],[2200,420,120,'x',100,1.7]],goal:3480},
+{name:'雪山滑行',deco:'snow',sky:['#dceeff','#ffffff'],hill:'#cfe4f7',len:3800,
+ plats:[[0,GROUND,520],[600,GROUND,480],[1160,GROUND,480],[1720,GROUND,480],[2280,GROUND,480],[2840,GROUND,480],[3400,GROUND,400],[260,340,140],[820,320,140],[1380,300,140],[1940,320,140],[2500,300,140],[3060,320,140],[3480,300,140]],
+ stars:[[320,280,'snow','雪'],[660,400,'ice','冰'],[880,260,'cold','寒冷的'],[1220,400,'winter','冬天'],[1440,240,'mountain','山'],[2000,260,'ski','滑雪'],[2340,400,'scarf','围巾'],[3120,260,'snowman','雪人'],[3540,240,'white','白色']],
+ spikes:[960,1600,2160,2720],balls:[[1180,1500,2.8],[2860,3180,3.0]],movers:[[1640,395,120,'y',65,1.7],[2760,420,120,'x',110,1.8]],goal:3680},
+{name:'冠军城堡',deco:'castle',sky:['#ffe9b8','#fff3d6'],hill:'#f2c879',len:4200,
+ plats:[[0,GROUND,520],[600,GROUND,480],[1160,GROUND,480],[1720,GROUND,480],[2280,GROUND,480],[2840,GROUND,480],[3400,GROUND,800],[260,340,140],[820,310,140],[1380,330,140],[1940,300,140],[2500,330,140],[3060,300,140],[3520,330,150],[3820,260,150]],
+ stars:[[320,280,'king','国王'],[660,400,'queen','王后'],[880,250,'castle','城堡'],[1220,400,'crown','王冠'],[1440,270,'gold','金色的'],[1780,400,'hero','英雄'],[2000,240,'strong','强壮的'],[2340,400,'climb','爬'],[2560,270,'treasure','宝藏'],[3120,240,'champion','冠军'],[3890,200,'trophy','奖杯']],
+ spikes:[960,1560,2120,2680,3240],balls:[[1180,1500,3.0],[3420,3780,3.2]],movers:[[1080,395,120,'y',65,1.7],[2200,420,120,'x',120,1.9],[3320,395,120,'y',65,1.8]],goal:4080}
 ];
 var WORDS_ALL=[];LEVELS.forEach(function(L){L.stars.forEach(function(s){WORDS_ALL.push(s[2]+' '+s[3]);});});
 /* ===== 我的词表：粘贴自己的单词，星星轮换取词 ===== */
@@ -153,6 +173,7 @@ function updateWordUI(){var on=usingMy();
 /* ===== 状态 ===== */
 var save={unlock:1,best:{}};
 try{var s=JSON.parse(localStorage.getItem('slsegg_progress')||'null');if(s&&s.unlock)save=s;}catch(e){}
+if(save.unlock>LEVELS.length)save.unlock=LEVELS.length;if(!save.best)save.best={};
 function persist(){try{localStorage.setItem('slsegg_progress',JSON.stringify(save));}catch(e){}}
 var lv=0,score=0,life=3,collected=0,totalStars=0,cam=0,playing=false,finished=false,frame=0;
 var egg={x:80,y:GROUND-56,w:44,h:56,vx:0,vy:0,onGround:false,jumps:0,face:1,squash:0,invuln:0};
@@ -281,6 +302,47 @@ function drawEgg(x,y){var sq=egg.squash*0.012,w=egg.w*(1+sq),h=egg.h*(1-sq),cx=x
  var run=egg.onGround&&Math.abs(egg.vx)>.5?Math.sin(frame*.45)*7:0;
  ctx.fillStyle='#ff9f2e';[-1,1].forEach(function(s){ctx.beginPath();ctx.ellipse(s*w*.2+(s>0?run:-run),1,9,5,0,0,7);ctx.fill();});
  ctx.restore();}
+function drawDeco(L){var d=L.deco,i,x,y;
+ if(d==='rainbow'){var cols=['#ff5964','#ff9f2e','#ffd93c','#7ec850','#4da3ff','#b388ff'];
+  ctx.lineWidth=13;for(i=0;i<cols.length;i++){ctx.strokeStyle=cols[i];ctx.globalAlpha=.75;
+   ctx.beginPath();ctx.arc(190,300,190-i*14,Math.PI,2*Math.PI);ctx.stroke();}ctx.globalAlpha=1;}
+ else if(d==='candy'){for(i=0;i<7;i++){x=((i*260+90-cam*.5)%1150+1150)%1150-80;y=GROUND-56;
+   ctx.fillStyle='#fff';ctx.fillRect(x-3,y,6,56);
+   ctx.fillStyle=['#ff7eb6','#ffb84d','#7ec8f7','#b388ff'][i%4];
+   ctx.beginPath();ctx.arc(x,y-16,24,0,7);ctx.fill();
+   ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.arc(x,y-16,13,frame*.02+i,frame*.02+i+4.2);ctx.stroke();}}
+ else if(d==='sea'){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2.5;
+  for(i=0;i<26;i++){x=(i*173+((frame*(.4+(i%5)*.13))%(H+60)))%W;
+   y=H-((i*97+frame*(.5+(i%4)*.22))%(H+40));
+   ctx.beginPath();ctx.arc(x,y,4+(i%4)*2.4,0,7);ctx.stroke();}
+  ctx.fillStyle='rgba(255,150,90,.9)';
+  for(i=0;i<4;i++){x=((i*430+200-cam*.4-frame*.7)%1250+1250)%1250-120;y=130+i*74+Math.sin(frame*.05+i)*9;
+   ctx.beginPath();ctx.ellipse(x,y,24,11,0,0,7);ctx.fill();
+   ctx.beginPath();ctx.moveTo(x+22,y);ctx.lineTo(x+40,y-11);ctx.lineTo(x+40,y+11);ctx.fill();
+   ctx.fillStyle='#234';ctx.beginPath();ctx.arc(x-13,y-2,2.6,0,7);ctx.fill();ctx.fillStyle='rgba(255,150,90,.9)';}}
+ else if(d==='snow'){ctx.fillStyle='rgba(255,255,255,.95)';
+  for(i=0;i<70;i++){x=(i*137+frame*(.6+(i%3)*.35))%W;y=(i*89+frame*(1.1+(i%4)*.4))%(H);
+   ctx.beginPath();ctx.arc(x,y,2+(i%3)*1.3,0,7);ctx.fill();}
+  ctx.fillStyle='#eaf5ff';for(i=0;i<5;i++){x=((i*330+60-cam*.45)%1200+1200)%1200-110;
+   ctx.beginPath();ctx.moveTo(x,GROUND);ctx.lineTo(x+90,GROUND-170-(i%3)*36);ctx.lineTo(x+180,GROUND);ctx.fill();}}
+ else if(d==='castle'){x=760-(cam*.18%60);ctx.fillStyle='#e8b06a';
+  ctx.fillRect(x,GROUND-210,150,210);ctx.fillRect(x-46,GROUND-160,44,160);ctx.fillRect(x+152,GROUND-160,44,160);
+  ctx.fillStyle='#ff5964';
+  [[x-46,GROUND-160,44],[x,GROUND-210,150],[x+152,GROUND-160,44]].forEach(function(t){
+   ctx.beginPath();ctx.moveTo(t[0]-4,t[1]);ctx.lineTo(t[0]+t[2]/2,t[1]-52);ctx.lineTo(t[0]+t[2]+4,t[1]);ctx.fill();});
+  ctx.fillStyle='#8a5a33';rr(x+52,GROUND-96,46,96,20);ctx.fill();
+  ctx.fillStyle='#fff3c4';[[x+30,GROUND-170],[x+104,GROUND-170],[x-32,GROUND-120],[x+166,GROUND-120]].forEach(function(wd){
+   ctx.fillRect(wd[0],wd[1],16,26);});
+  drawStar(x+75,GROUND-238,15,Math.sin(frame*.05)*.3);}
+ else if(d==='star'){for(i=0;i<60;i++){x=(i*167)%W;y=(i*113)%300+18;
+   ctx.globalAlpha=.45+.55*Math.abs(Math.sin(frame*.05+i));
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,1.8+(i%3),0,7);ctx.fill();}ctx.globalAlpha=1;}
+ else if(d==='grass'){for(i=0;i<9;i++){x=((i*230+70-cam*.5)%1150+1150)%1150-70;
+   ctx.fillStyle='#5da83c';ctx.fillRect(x-3,GROUND-34,6,34);
+   ctx.fillStyle=['#ff7eb6','#ffd93c','#ff9f2e'][i%3];
+   for(var p=0;p<5;p++){var a=p*Math.PI*2/5;ctx.beginPath();
+    ctx.arc(x+Math.cos(a)*9,GROUND-44+Math.sin(a)*9,7,0,7);ctx.fill();}
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,GROUND-44,5,0,7);ctx.fill();}}}
 function draw(){var L=LEVELS[lv];
  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,L.sky[0]);g.addColorStop(1,L.sky[1]);
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
@@ -293,6 +355,7 @@ function draw(){var L=LEVELS[lv];
  ctx.fillStyle=L.hill;ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(0,GROUND);
  for(var hx=0;hx<=W;hx+=40){ctx.lineTo(hx,GROUND-90-Math.sin((hx+cam*.45)*.008)*55);}
  ctx.lineTo(W,GROUND);ctx.fill();ctx.globalAlpha=1;
+ drawDeco(L);
  ctx.save();ctx.translate(-cam,0);
  /* 平台 */
  platforms().forEach(function(p){var top=p.y>=GROUND-1;
@@ -365,7 +428,7 @@ $('btnClearWords').onclick=function(){myWords=[];useMy=false;
 $('btnSaveWords').onclick=function(){var r=parseWords($('taWords').value);
  if(r.words.length<3){$('wordMsg').textContent='只认出 '+r.words.length+' 个词，至少要 3 个才能启用哦。先继续用内置单词，补几个词再保存吧！';return;}
  myWords=r.words;useMy=true;persistWords();updateWordUI();startLevel(lv);
- $('wordMsg').textContent='✅ 已保存 '+r.words.length+' 个词，三关星星开始用你的词表啦！'
+ $('wordMsg').textContent='✅ 已保存 '+r.words.length+' 个词，八关星星开始用你的词表啦！'
   +(r.auto?(' 其中 '+r.auto+' 个自动补了中文。'):'')
   +(r.dup?(' 跳过重复 '+r.dup+' 个。'):'')
   +(r.bad?(' 有 '+r.bad+' 行没认出来，已跳过。'):'');};
