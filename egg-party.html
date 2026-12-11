@@ -39,6 +39,13 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .tbtn.jump{background:#ff9f2e;color:#fff;box-shadow:0 4px 0 #d97c12;width:84px;height:84px;font-size:17px}
 .hint{text-align:center;color:#678;font-size:13px;margin:10px 0 20px}
 .hint a{color:#c25e10;font-weight:700}
+.wordpanel{display:none;background:#fff;border:3px solid #ffd28a;border-radius:20px;padding:16px 18px;margin:10px 0;box-shadow:0 8px 24px rgba(60,120,180,.18)}
+.wordpanel.show{display:block}
+.wordpanel h2{margin:0 0 6px;color:#e86a17;font-size:21px}
+.wordpanel .tip{color:#567;font-size:14px;line-height:1.65;margin:0 0 10px}
+.wordpanel textarea{width:100%;min-height:128px;border:2px solid #ffd28a;border-radius:14px;padding:12px;font:16px/1.6 inherit;resize:vertical;background:#fffdf4;color:#234}
+.wordpanel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.wordpanel .msg{margin-top:10px;font-weight:700;color:#c25e10;min-height:22px}
 @media(hover:hover) and (pointer:fine){.touch{opacity:.85}}
 </style>
 </head>
@@ -55,6 +62,25 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <span class="pill">❤️ <span id="hudLife">3</span></span>
 </div>
 <div class="bar" id="lvBar"></div>
+<div class="bar">
+<button class="lvbtn" id="btnBuiltin">内置单词</button>
+<button class="lvbtn" id="btnMyWords">📚 我的词表</button>
+<span class="pill" id="wordMode">正在用：内置单词</span>
+</div>
+<div class="wordpanel" id="wordPanel">
+<h2>📚 我的词表</h2>
+<p class="tip">把要背的单词整段粘进来，一行一个，三种写法都认：<br>
+① <b>apple 苹果</b>　② <b>apple=苹果</b>（逗号也可以：apple,苹果）　③ 只写英文 <b>apple</b>，系统自动补中文，补不到就只显示英文。<br>
+至少 3 个词就能用；三关的星星会轮流用你的词。词表只存在这台手机/电脑里。</p>
+<textarea id="taWords" placeholder="apple 苹果&#10;banana=香蕉&#10;cat,猫&#10;elephant"></textarea>
+<div class="row">
+<button class="bigbtn" id="btnSaveWords">💾 保存并使用</button>
+<button class="bigbtn ghost" id="btnUseBuiltin">用内置单词</button>
+<button class="bigbtn ghost" id="btnClearWords">清空词表</button>
+<button class="bigbtn ghost" id="btnCloseWords">关闭</button>
+</div>
+<div class="msg" id="wordMsg"></div>
+</div>
 <div class="stage">
 <canvas id="cv" width="960" height="540"></canvas>
 <div class="wordpop" id="wordpop"><div class="en" id="wpEn">star</div><div class="zh" id="wpZh">星星</div></div>
@@ -93,6 +119,35 @@ var LEVELS=[
  spikes:[900,1780,2660],balls:[[1450,1800,2.8],[3080,3380,3.2]],movers:[[1040,420,120,'y',90,1.6],[2180,420,120,'x',150,1.8]],goal:3480}
 ];
 var WORDS_ALL=[];LEVELS.forEach(function(L){L.stars.forEach(function(s){WORDS_ALL.push(s[2]+' '+s[3]);});});
+/* ===== 我的词表：粘贴自己的单词，星星轮换取词 ===== */
+var ZH_DICT={apple:'苹果',banana:'香蕉',orange:'橙子',grape:'葡萄',strawberry:'草莓',watermelon:'西瓜',peach:'桃子',pear:'梨',lemon:'柠檬',mango:'芒果',pineapple:'菠萝',cherry:'樱桃',cat:'猫',dog:'狗',bird:'鸟',fish:'鱼',rabbit:'兔子',bear:'熊',panda:'熊猫',tiger:'老虎',lion:'狮子',elephant:'大象',monkey:'猴子',pig:'猪',cow:'奶牛',horse:'马',duck:'鸭子',frog:'青蛙',book:'书',pen:'钢笔',pencil:'铅笔',ruler:'尺子',bag:'书包',school:'学校',teacher:'老师',student:'学生',family:'家庭',mother:'妈妈',father:'爸爸',sister:'姐姐/妹妹',brother:'哥哥/弟弟',baby:'宝宝',boy:'男孩',girl:'女孩',red:'红色',blue:'蓝色',green:'绿色',yellow:'黄色',black:'黑色',white:'白色',big:'大的',small:'小的',long:'长的',short:'短的',hot:'热的',cold:'冷的',good:'好的',love:'爱',like:'喜欢',eat:'吃',drink:'喝',sleep:'睡觉',read:'读',write:'写',sing:'唱歌',dance:'跳舞',play:'玩',go:'去',come:'来',look:'看',see:'看见',water:'水',rice:'米饭',bread:'面包',egg:'鸡蛋',milk:'牛奶',cake:'蛋糕',sun:'太阳',moon:'月亮',star:'星星',rain:'雨',snow:'雪',wind:'风',tree:'树',flower:'花',grass:'草',home:'家',room:'房间',door:'门',window:'窗户',car:'汽车',bus:'公交车',train:'火车',plane:'飞机',ball:'球',kite:'风筝',toy:'玩具',hand:'手',eye:'眼睛',nose:'鼻子',mouth:'嘴巴',head:'头',foot:'脚',one:'一',two:'二',three:'三',four:'四',five:'五',six:'六',seven:'七',eight:'八',nine:'九',ten:'十',morning:'早上',night:'夜晚',day:'白天',today:'今天',tomorrow:'明天',hello:'你好',thank:'谢谢',please:'请',yes:'是的',no:'不',happy:'开心的',sad:'难过的',brave:'勇敢的',friend:'朋友',music:'音乐',magic:'魔法',dream:'梦想',smile:'微笑',run:'跑',jump:'跳',fly:'飞',swim:'游泳',walk:'走路',fast:'快的',slow:'慢的',new:'新的',old:'旧的',beautiful:'美丽的',funny:'有趣的',great:'太棒了',winner:'胜利者',flag:'旗子',cloud:'云朵',sky:'天空',rainbow:'彩虹',light:'光',pink:'粉色'};
+LEVELS.forEach(function(L){L.stars.forEach(function(st){ZH_DICT[st[2].toLowerCase()]=st[3];});});
+function parseWords(text){var words=[],seen={},auto=0,bad=0,dup=0;
+ (text||'').split(/\r?\n/).forEach(function(raw){var t=(raw||'').trim();if(!t)return;
+  t=t.replace(/^\d+\s*[.、．):：]\s*/,'');
+  var en='',zh='',m;
+  if((m=t.match(/^([A-Za-z][A-Za-z' \-]*?)\s*[=＝,，|｜]\s*(\S[\s\S]*)$/))){en=m[1];zh=m[2];}
+  else if((m=t.match(/^([A-Za-z][A-Za-z' \-]*?)\s*[:：]\s*([^\x00-\xff][\s\S]*)$/))){en=m[1];zh=m[2];}
+  else if((m=t.match(/^([A-Za-z][A-Za-z' \-]*?)\s+([^\x00-\xff][\s\S]*)$/))){en=m[1];zh=m[2];}
+  else en=t;
+  en=en.replace(/\s+/g,' ').trim();zh=(zh||'').replace(/\s+/g,' ').trim();
+  if(!/^[A-Za-z][A-Za-z' \-]*$/.test(en)||en.length>40){bad++;return;}
+  var key=en.toLowerCase();if(seen[key]){dup++;return;}seen[key]=1;
+  if(!zh){zh=ZH_DICT[key]||'';if(zh)auto++;}
+  words.push([en,zh]);});
+ return{words:words,auto:auto,bad:bad,dup:dup};}
+var myWords=[],useMy=false;
+try{var mw=JSON.parse(localStorage.getItem('slsegg_words')||'null');
+ if(mw&&mw.words&&mw.words.length>=3){myWords=mw.words;useMy=!!mw.use;}}catch(e){}
+function persistWords(){try{localStorage.setItem('slsegg_words',JSON.stringify({words:myWords,use:useMy}));}catch(e){}}
+function usingMy(){return useMy&&myWords.length>=3;}
+function wordForStar(lvIdx,starIdx,builtin){if(!usingMy())return builtin;
+ var off=0;for(var i=0;i<lvIdx;i++)off+=LEVELS[i].stars.length;
+ return myWords[(off+starIdx)%myWords.length];}
+function updateWordUI(){var on=usingMy();
+ $('wordMode').textContent=on?('正在用：我的词表（'+myWords.length+' 个词）'):'正在用：内置单词';
+ $('btnBuiltin').className='lvbtn'+(on?'':' on');
+ $('btnMyWords').className='lvbtn'+(on?' on':'');}
 /* ===== 状态 ===== */
 var save={unlock:1,best:{}};
 try{var s=JSON.parse(localStorage.getItem('slsegg_progress')||'null');if(s&&s.unlock)save=s;}catch(e){}
@@ -111,7 +166,7 @@ function buildLvBar(){var bar=$('lvBar');bar.innerHTML='';
   b.disabled=i>=save.unlock;b.onclick=function(){startLevel(i);};bar.appendChild(b);});}
 function startLevel(i){lv=i;var L=LEVELS[i];score=0;life=3;collected=0;totalStars=L.stars.length;cam=0;finished=false;playing=true;
  egg.x=80;egg.y=GROUND-56;egg.vx=0;egg.vy=0;egg.jumps=0;
- stars=L.stars.map(function(s){return{x:s[0],y:s[1],en:s[2],zh:s[3],got:false,bob:Math.random()*6};});
+ stars=L.stars.map(function(s,si){var w=wordForStar(i,si,[s[2],s[3]]);return{x:s[0],y:s[1],en:w[0],zh:w[1]||'',got:false,bob:Math.random()*6};});
  balls=L.balls.map(function(b){return{x:b[0],min:b[0],max:b[1],sp:b[2],r:26,rot:0};});
  movers=L.movers.map(function(m){return{x:m[0],y:m[1],w:m[2],axis:m[3],range:m[4],sp:m[5],t:Math.random()*6,ox:m[0],oy:m[1],dx:0,dy:0};});
  $('overlay').className='overlay';buildLvBar();hud();}
@@ -240,11 +295,11 @@ function draw(){var L=LEVELS[lv];
  ctx.restore();}
 function loop(){step();draw();requestAnimationFrame(loop);}
 /* ===== 输入 ===== */
-document.addEventListener('keydown',function(e){
+document.addEventListener('keydown',function(e){if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
  if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
  if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
  if(e.key==='ArrowUp'||e.key==='w'||e.key===' '){if(!e.repeat)jump();e.preventDefault();}});
-document.addEventListener('keyup',function(e){
+document.addEventListener('keyup',function(e){if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
  if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
  if(e.key==='ArrowRight'||e.key==='d')keys.right=false;});
 function bindBtn(id,down,up){var b=$(id);
@@ -255,7 +310,27 @@ bindBtn('btnR',function(){keys.right=true;},function(){keys.right=false;});
 bindBtn('btnJ',function(){jump();});
 $('ovNext').onclick=function(){if(lv<LEVELS.length-1)startLevel(lv+1);};
 $('ovRetry').onclick=function(){startLevel(lv);};
-startLevel(Math.min(save.unlock,LEVELS.length)-1>=0?0:0);
+$('btnMyWords').onclick=function(){var p=$('wordPanel');p.className='wordpanel show';
+ if(myWords.length)$('taWords').value=myWords.map(function(w){return w[1]?(w[0]+' '+w[1]):w[0];}).join('\n');
+ $('wordMsg').textContent=usingMy()?('正在用你的词表，共 '+myWords.length+' 个词。改完点「保存并使用」。'):'';
+ p.scrollIntoView({behavior:'smooth',block:'nearest'});};
+$('btnCloseWords').onclick=function(){$('wordPanel').className='wordpanel';};
+$('btnBuiltin').onclick=function(){useMy=false;persistWords();updateWordUI();startLevel(lv);};
+$('btnUseBuiltin').onclick=function(){useMy=false;persistWords();updateWordUI();startLevel(lv);
+ $('wordMsg').textContent='已切换回内置单词。你的词表还留着，下次点「保存并使用」就能再用。';};
+$('btnClearWords').onclick=function(){myWords=[];useMy=false;
+ try{localStorage.removeItem('slsegg_words');}catch(e){}
+ $('taWords').value='';updateWordUI();startLevel(lv);
+ $('wordMsg').textContent='词表已清空，恢复内置单词。';};
+$('btnSaveWords').onclick=function(){var r=parseWords($('taWords').value);
+ if(r.words.length<3){$('wordMsg').textContent='只认出 '+r.words.length+' 个词，至少要 3 个才能启用哦。先继续用内置单词，补几个词再保存吧！';return;}
+ myWords=r.words;useMy=true;persistWords();updateWordUI();startLevel(lv);
+ $('wordMsg').textContent='✅ 已保存 '+r.words.length+' 个词，三关星星开始用你的词表啦！'
+  +(r.auto?(' 其中 '+r.auto+' 个自动补了中文。'):'')
+  +(r.dup?(' 跳过重复 '+r.dup+' 个。'):'')
+  +(r.bad?(' 有 '+r.bad+' 行没认出来，已跳过。'):'');};
+updateWordUI();
+startLevel(0);
 loop();
 </script>
 </body>
