@@ -850,20 +850,20 @@ function fSoftShadow(x,y,rx,ry,a){fctx.fillStyle='rgba(20,40,30,'+(a||.16)+')';
 /* 远山+林缘（世界北缘与四周）：两层山影（视差靠相机相对偏移）+ 雾带，营造纵深 */
 function fDrawHorizon(){var L=FOREST_LEVELS[fLv],night=(L.fx==='stars'||L.fx==='firefly'||L.fx==='aurora');
  var par=fCam.x*.22;
- [[.16,86,night?.5:.34],[.3,58,night?.62:.46]].forEach(function(layer,li){
+ [[.16,72,night?.20:.14],[.3,48,night?.28:.20]].forEach(function(layer,li){
   fctx.fillStyle=fAlpha(L.tree,layer[2]);fctx.beginPath();fctx.moveTo(-60,150);
-  for(var x=-60;x<=FMAP.w+60;x+=80){
-   var peak=150-layer[1]-Math.abs(Math.sin((x+par*(li+1))*.004+li*2.2+fLv))*66-Math.sin(x*.011+li)*14;
-   fctx.lineTo(x+40,peak);fctx.lineTo(x+80,150-layer[1]*.45);}
+  for(var x=-60;x<=FMAP.w+60;x+=120){
+   var peak=150-layer[1]-Math.abs(Math.sin((x+par*(li+1))*.004+li*2.2+fLv))*44-Math.sin(x*.011+li)*9;
+   fctx.quadraticCurveTo(x+60,peak-16,x+120,150-layer[1]*.45);}
   fctx.lineTo(FMAP.w+60,150);fctx.closePath();fctx.fill();
-  if(L.deco==='snowpine'||L.deco==='icepine'||li===0){fctx.fillStyle='rgba(255,255,255,'+(li?0:.5)+')';
-   for(var sx=60;sx<FMAP.w;sx+=320){var sy=150-layer[1]-Math.abs(Math.sin((sx+par)*.004+fLv))*66;
-    fctx.beginPath();fctx.moveTo(sx,sy);fctx.lineTo(sx-17,sy+24);fctx.lineTo(sx+17,sy+24);fctx.fill();}}});
+  if(L.deco==='snowpine'||L.deco==='icepine'||li===0){fctx.fillStyle='rgba(255,255,255,'+(li?0:.30)+')';
+   for(var sx=60;sx<FMAP.w;sx+=320){var sy=150-layer[1]-Math.abs(Math.sin((sx+par)*.004+fLv))*44;
+    fctx.beginPath();fctx.moveTo(sx,sy);fctx.lineTo(sx-11,sy+15);fctx.lineTo(sx+11,sy+15);fctx.fill();}}});
  var fog=fctx.createLinearGradient(0,86,0,196);
- fog.addColorStop(0,'rgba(255,255,255,0)');fog.addColorStop(.55,'rgba(255,255,255,'+(night?.10:.22)+')');
+ fog.addColorStop(0,'rgba(255,255,255,0)');fog.addColorStop(.55,'rgba(255,255,255,'+(night?.06:.13)+')');
  fog.addColorStop(1,'rgba(255,255,255,0)');fctx.fillStyle=fog;fctx.fillRect(0,86,FMAP.w,110);
  /* 林缘剪影：地图四周密林，框出仙境边界（只画视口内） */
- fctx.fillStyle=fAlpha(L.tree,night?.75:.6);fctx.beginPath();
+ fctx.fillStyle=fAlpha(L.tree,night?.42:.34);fctx.beginPath();
  for(var ex=10;ex<FMAP.w;ex+=54){[26,FMAP.h-16].forEach(function(ey){
   if(!fVis(ex,ey,80))return;var er=30+((ex*7)%23);
   fctx.arc(ex,ey,er,0,7);fctx.arc(ex+24,ey+6,er*.72,0,7);});}
@@ -921,9 +921,9 @@ function fDrawGroundDetail(){var L=FOREST_LEVELS[fLv];if(!fScen)return;
  if(L.fx!=='stars'&&L.fx!=='aurora'){var lt=fReduced?0:fFrame*.12;
   for(var dp=0;dp<9;dp++){var dx=((dp*379+lt*(6+dp))%(FMAP.w+240))-120,dy=(dp*211)%FMAP.h;
    if(!fVis(dx,dy,130))continue;
-   var dg=fctx.createRadialGradient(dx,dy,4,dx,dy,86);
-   dg.addColorStop(0,'rgba(255,244,190,.20)');dg.addColorStop(1,'rgba(255,244,190,0)');
-   fctx.fillStyle=dg;fctx.beginPath();fctx.ellipse(dx,dy,96,52,-.4,0,7);fctx.fill();}}}
+   var dg=fctx.createRadialGradient(dx,dy,4,dx,dy,58);
+   dg.addColorStop(0,'rgba(255,244,190,.09)');dg.addColorStop(1,'rgba(255,244,190,0)');
+   fctx.fillStyle=dg;fctx.beginPath();fctx.ellipse(dx,dy,64,34,-.4,0,7);fctx.fill();}}}
 /* 水面：纵深渐变+岸边泡沫+倒影光带+涟漪（在 fDraw 水域段调用） */
 function fWaterPath(lay){fctx.beginPath();
  if(lay.t==='riverV')fctx.rect(lay.x,0,lay.w,FMAP.h);
@@ -967,33 +967,33 @@ function fDrawWater(lay){var L=FOREST_LEVELS[fLv];
 function fDrawAtmosphere(){var L=FOREST_LEVELS[fLv];
  var night=(L.fx==='stars'||L.fx==='firefly'||L.fx==='aurora'||L.fx==='shooting');
  if(!night){var sway=fReduced?0:Math.sin(fFrame*.008)*36;
-  for(var ry=0;ry<4;ry++){var rx0=W*.12+ry*W*.24+sway*(ry%2?1:-1);
-   var rg=fctx.createLinearGradient(rx0,0,rx0-170,H);
-   rg.addColorStop(0,'rgba(255,246,200,.20)');rg.addColorStop(1,'rgba(255,246,200,0)');
-   fctx.fillStyle=rg;fctx.beginPath();fctx.moveTo(rx0,-10);fctx.lineTo(rx0+74,-10);
-   fctx.lineTo(rx0-96,H);fctx.lineTo(rx0-210,H);fctx.closePath();fctx.fill();}
+  for(var ry=0;ry<3;ry++){var rx0=W*.18+ry*W*.3+sway*(ry%2?1:-1);
+   var rg=fctx.createLinearGradient(rx0,0,rx0-120,H);
+   rg.addColorStop(0,'rgba(255,246,200,.07)');rg.addColorStop(1,'rgba(255,246,200,0)');
+   fctx.fillStyle=rg;fctx.beginPath();fctx.moveTo(rx0,-10);fctx.lineTo(rx0+34,-10);
+   fctx.lineTo(rx0-86,H);fctx.lineTo(rx0-132,H);fctx.closePath();fctx.fill();}
   var sun=fctx.createRadialGradient(W*.86,44,6,W*.86,44,190);
-  sun.addColorStop(0,'rgba(255,250,215,.75)');sun.addColorStop(1,'rgba(255,250,215,0)');
+  sun.addColorStop(0,'rgba(255,250,215,.34)');sun.addColorStop(1,'rgba(255,250,215,0)');
   fctx.fillStyle=sun;fctx.fillRect(W*.86-190,-146,380,380);}
  else{var moon=fctx.createRadialGradient(W*.87,52,6,W*.87,52,150);
-  moon.addColorStop(0,'rgba(230,238,255,.5)');moon.addColorStop(1,'rgba(230,238,255,0)');
+  moon.addColorStop(0,'rgba(230,238,255,.26)');moon.addColorStop(1,'rgba(230,238,255,0)');
   fctx.fillStyle=moon;fctx.fillRect(W*.87-150,-98,300,300);}
  /* 顶部远雾 */
  var tf=fctx.createLinearGradient(0,0,0,150);
- tf.addColorStop(0,'rgba(255,255,255,'+(night?.06:.16)+')');tf.addColorStop(1,'rgba(255,255,255,0)');
+ tf.addColorStop(0,'rgba(255,255,255,'+(night?.04:.09)+')');tf.addColorStop(1,'rgba(255,255,255,0)');
  fctx.fillStyle=tf;fctx.fillRect(0,0,W,150);
  /* 前景叶影：四角大叶剪影，带轻微视差+摇曳（身临其境的框景） */
  var px=(fCam.x%120)*.14,py=(fCam.y%120)*.1,sw2=fReduced?0:Math.sin(fFrame*.02)*5;
- fctx.fillStyle=fAlpha(L.tree,night?.5:.38);
+ fctx.fillStyle=fAlpha(L.tree,night?.26:.20);
  fctx.beginPath();
- [[-30-px,-36-py,86],[W+26-px,-40-py,96],[-38-px,H+30-py,92],[W+34-px,H+26-py,84]].forEach(function(c,ci){
+ [[-44-px,-50-py,62],[W+40-px,-54-py,68],[-52-px,H+44-py,66],[W+48-px,H+40-py,60]].forEach(function(c,ci){
   for(var lf=0;lf<5;lf++){var la=lf*1.26+ci*1.7+sw2*.01;
    fctx.ellipse(c[0]+Math.cos(la)*c[2]*.55,c[1]+Math.sin(la)*c[2]*.5,
     c[2]*.62,c[2]*.3,la,0,7);}});
  fctx.fill();
  /* 暗角 */
  var vg=fctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.95);
- vg.addColorStop(0,'rgba(10,24,20,0)');vg.addColorStop(1,'rgba(10,24,20,'+(night?.42:.3)+')');
+ vg.addColorStop(0,'rgba(10,24,20,0)');vg.addColorStop(1,'rgba(10,24,20,'+(night?.24:.16)+')');
  fctx.fillStyle=vg;fctx.fillRect(0,0,W,H);}
 
 function fDrawTree(x,y,r,pine){var L=FOREST_LEVELS[fLv];
@@ -1055,7 +1055,7 @@ function fDrawTree(x,y,r,pine){var L=FOREST_LEVELS[fLv];
     fctx.beginPath();fctx.arc(x+a[0]*r,y+a[1]*r,4.2,0,7);fctx.fill();});}}}
 function fDrawSpot(s){var y=s.y+Math.sin(fFrame*.06+s.bob)*4;
  var halo=fctx.createRadialGradient(s.x,s.y,4,s.x,s.y,58);
- halo.addColorStop(0,'rgba(255,232,140,.75)');halo.addColorStop(1,'rgba(255,232,140,0)');
+ halo.addColorStop(0,'rgba(255,232,140,.42)');halo.addColorStop(1,'rgba(255,232,140,0)');
  fctx.fillStyle=halo;fctx.beginPath();fctx.arc(s.x,s.y,58,0,7);fctx.fill();
  fctx.strokeStyle='rgba(255,255,255,.85)';fctx.lineWidth=2.6;fctx.beginPath();
  fctx.ellipse(s.x,s.y+22,40+Math.sin(fFrame*.08+s.bob)*4,13,0,0,7);fctx.stroke();
@@ -1140,21 +1140,23 @@ function fDrawLandmark(){var L=FOREST_LEVELS[fLv],d=L.deco;
 /* 屏幕光效：花瓣/雨/云雾/雪/星/萤火/极光/火星/气泡/流星（数量受控，reduced-motion 减半且慢） */
 function fDrawFx(){var L=FOREST_LEVELS[fLv],fx=L.fx;
  var n=fReduced?18:38,sp=fReduced?.35:1,t=fFrame*sp;
- if(fx==='aurora'){ /* 北极光：三条流动光带 */
-  var bands=[['rgba(94,242,200,',70],['rgba(126,200,240,',118],['rgba(196,140,255,',166]];
+ if(fx==='aurora'){ /* 北极光 v12.1：柔光带只在顶部天空区（y<205），平滑曲线+低透明，不遮地面/单词 */
+  fctx.save();fctx.beginPath();fctx.rect(0,0,W,205);fctx.clip();
+  var bands=[['rgba(94,242,200,',34,.20],['rgba(110,200,235,',72,.15],['rgba(178,150,245,',110,.11]];
   bands.forEach(function(bd,bi){
-   fctx.beginPath();fctx.moveTo(0,bd[1]);
-   for(var x=0;x<=W;x+=48)
-    fctx.lineTo(x,bd[1]+Math.sin(x*.006+t*.02+bi*1.7)*30+Math.sin(x*.017-t*.013+bi)*12);
-   for(var x2=W;x2>=0;x2-=48)
-    fctx.lineTo(x2,bd[1]+86+Math.sin(x2*.006+t*.02+bi*1.7)*30);
+   function ay(x){return bd[1]+Math.sin(x*.0045+t*.012+bi*1.7)*13+Math.sin(x*.011-t*.008+bi)*5;}
+   fctx.beginPath();fctx.moveTo(-20,ay(-20));
+   for(var x=60;x<=W+20;x+=80)
+    fctx.quadraticCurveTo(x-40,ay(x-40),x,ay(x));
+   for(var x2=W+20;x2>=-20;x2-=80)
+    fctx.quadraticCurveTo(x2-40,ay(x2-40)+46,x2-80,ay(x2-80)+46);
    fctx.closePath();
-   var ag=fctx.createLinearGradient(0,bd[1]-40,0,bd[1]+130);
-   ag.addColorStop(0,bd[0]+'0)');ag.addColorStop(.45,bd[0]+'.42)');ag.addColorStop(1,bd[0]+'0)');
+   var ag=fctx.createLinearGradient(0,bd[1]-24,0,bd[1]+76);
+   ag.addColorStop(0,bd[0]+'0)');ag.addColorStop(.45,bd[0]+bd[2]+')');ag.addColorStop(1,bd[0]+'0)');
    fctx.fillStyle=ag;fctx.fill();});
-  fctx.fillStyle='rgba(255,255,255,.85)';fctx.beginPath();
-   for(var st=0;st<46;st++){fctx.arc((st*173)%W,(st*97)%240,1.8,0,7);}
-   fctx.fill();return;}
+  fctx.fillStyle='rgba(255,255,255,.65)';fctx.beginPath();
+   for(var st=0;st<34;st++){fctx.arc((st*173)%W,(st*97)%170,1.4,0,7);}
+   fctx.fill();fctx.restore();return;}
  if(fx==='shooting'){for(var st2=0;st2<40;st2++){
    fctx.globalAlpha=.3+.7*Math.abs(Math.sin(t*.04+st2*1.3));
    fctx.fillStyle='#fff';fctx.beginPath();fctx.arc((st2*211)%W,(st2*83)%260,1.7,0,7);fctx.fill();}
@@ -1167,11 +1169,11 @@ function fDrawFx(){var L=FOREST_LEVELS[fLv],fx=L.fx;
  if(fx==='rain'){fctx.strokeStyle='rgba(90,150,220,.55)';fctx.lineWidth=2.4;fctx.beginPath();
   for(var rn=0;rn<n+32;rn++){var rx=(rn*149+t*7)%W,ry=(rn*97+t*15)%H;
    fctx.moveTo(rx,ry);fctx.lineTo(rx-5,ry+17);}fctx.stroke();
-  fctx.fillStyle='rgba(70,110,160,.12)';fctx.fillRect(0,0,W,H);return;}
+  fctx.fillStyle='rgba(70,110,160,.06)';fctx.fillRect(0,0,W,H);return;}
  if(fx==='mist'){for(var mi=0;mi<7;mi++){
    var mx2=((mi*317+t*(.5+mi*.14))%(W+420))-210,my2=70+mi*64;
    var mgrad=fctx.createRadialGradient(mx2,my2,10,mx2,my2,190);
-   mgrad.addColorStop(0,'rgba(255,255,255,.5)');mgrad.addColorStop(1,'rgba(255,255,255,0)');
+   mgrad.addColorStop(0,'rgba(255,255,255,.26)');mgrad.addColorStop(1,'rgba(255,255,255,0)');
    fctx.fillStyle=mgrad;fctx.beginPath();fctx.ellipse(mx2,my2,200,44,0,0,7);fctx.fill();}return;}
  for(var i=0;i<n;i++){var seed=i*137.5;
   var fx2,fy2;
@@ -1196,7 +1198,7 @@ function fDrawFx(){var L=FOREST_LEVELS[fLv],fx=L.fx;
    fctx.beginPath();fctx.arc(fx2,fy2,10,0,7);fctx.fill();}
   fctx.fillStyle=fx==='sparkle'?'#ffffff':'#ffe98a';
   fctx.beginPath();fctx.arc(fx2,fy2,fx==='stars'?2:3,0,7);fctx.fill();fctx.globalAlpha=1;}}
- if(fx==='stars'||fx==='firefly'){fctx.fillStyle='rgba(30,34,80,.18)';fctx.fillRect(0,0,W,H);}}
+ if(fx==='stars'||fx==='firefly'){fctx.fillStyle='rgba(30,34,80,.09)';fctx.fillRect(0,0,W,H);}}
 function fDraw(){var L=FOREST_LEVELS[fLv],lay=L.layout;
  var g=fctx.createLinearGradient(0,0,0,H);g.addColorStop(0,L.bg[0]);g.addColorStop(1,L.bg[1]);
  fctx.fillStyle=g;fctx.fillRect(0,0,W,H);
@@ -1210,7 +1212,7 @@ function fDraw(){var L=FOREST_LEVELS[fLv],lay=L.layout;
  fDrawHorizon();
  for(var i=0;i<40;i++){var gx=(i*397)%FMAP.w,gy=(i*263)%FMAP.h;
   if(!fVis(gx,gy,110))continue;
-  fctx.fillStyle=i%2?'rgba(255,255,255,.13)':'rgba(30,80,45,.10)';
+  fctx.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(30,80,45,.06)';
   fctx.beginPath();fctx.ellipse(gx,gy,70,26,0,0,7);fctx.fill();}
  /* 仙路：出生点→桥/汀步→对岸 */
  fctx.lineCap='round';fctx.strokeStyle='rgba(110,82,48,.4)';fctx.lineWidth=66;
@@ -1341,7 +1343,7 @@ function showScreen(name){screen=name;
  keys.left=keys.right=keys.up=keys.down=keys.dash=false;
  kbDir.left=kbDir.right=false;touchDir=0;dirPointers={};touchJumpPointers={};kbJumpHeld=false;jumpBuffer=0;coyote=0;syncDirKeys();
  var bj0=$('btnJ');if(bj0)bj0.classList.remove('pressed');
- joyVec.active=false;joyVec.x=joyVec.y=joyVec.mag=0;
+ joyVec.active=false;joyVec.id=null;joyVec.x=joyVec.y=joyVec.mag=0;
  window.scrollTo(0,0);}
 function restartCurrent(){if(screen==='forest')startForest(fLv);else startLevel(lv);}
 /* ===== 输入 ===== */
@@ -1447,31 +1449,55 @@ bindBtn('btnDash',function(){keys.dash=true;},function(){keys.dash=false;});
 })();
 /* 虚拟摇杆：拖动方向+幅度控速，多点触控可与冲刺同时按（机制参考 nipplejs，代码原创） */
 (function(){var joy=$('joy'),knob=$('joyKnob');
+ /* v12.1 摇杆加固（Joe：拖着拖着就不起作用）：随时可重抓、窗口级跟踪防滑出界、
+    lostpointercapture 不再误杀（iOS 拖动中丢捕获很常见）、pointercancel 后
+    手指仍按住移动可自动恢复、touch 事件兜底、失焦清状态。 */
+ var lastTouchId=null;
  function setKnob(dx,dy){knob.style.transform='translate('+dx+'px,'+dy+'px)';}
- function update(e){var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  var dx=e.clientX-cx,dy=e.clientY-cy,max=r.width/2-8,d=Math.sqrt(dx*dx+dy*dy);
-  var mag=Math.min(1,d/max);
-  if(d>max){dx=dx/d*max;dy=dy/d*max;}
-  setKnob(dx,dy);
-  if(d>4){joyVec.x=dx/(d>max?max:d);joyVec.y=dy/(d>max?max:d);
-   var vl=Math.sqrt(joyVec.x*joyVec.x+joyVec.y*joyVec.y);
-   joyVec.x/=vl;joyVec.y/=vl;}
-  joyVec.mag=mag;}
- function start(e){e.preventDefault();unlockSpeech();
-  if(joyVec.active)return;joyVec.active=true;joyVec.id=e.pointerId;
-  try{joy.setPointerCapture(e.pointerId);}catch(err){}
-  joy.classList.add('active');update(e);}
- function move(e){if(!joyVec.active||e.pointerId!==joyVec.id)return;
-  e.preventDefault();update(e);}
- function end(e){if(!joyVec.active||e.pointerId!==joyVec.id)return;
-  e.preventDefault();joyVec.active=false;joyVec.id=null;joyVec.x=joyVec.y=joyVec.mag=0;
+ function update(pt){var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=pt.clientX-cx,dy=pt.clientY-cy,max=Math.max(24,r.width/2-8),d=Math.sqrt(dx*dx+dy*dy);
+  if(d<=5){joyVec.x=joyVec.y=joyVec.mag=0;setKnob(dx,dy);return;}
+  var mag=Math.min(1,d/max),clamped=Math.min(d,max);
+  setKnob(dx/d*clamped,dy/d*clamped);
+  joyVec.x=dx/d;joyVec.y=dy/d;joyVec.mag=mag;}
+ function grab(id,pt){joyVec.active=true;joyVec.id=id;
+  joy.classList.add('active');update(pt);}
+ function reset(){joyVec.active=false;joyVec.id=null;joyVec.x=joyVec.y=joyVec.mag=0;
   joy.classList.remove('active');setKnob(0,0);}
+ function nearJoy(pt,pad){var r=joy.getBoundingClientRect();
+  return pt.clientX>r.left-pad&&pt.clientX<r.right+pad&&pt.clientY>r.top-pad&&pt.clientY<r.bottom+pad;}
+ function start(e){e.preventDefault();unlockSpeech();
+  grab(e.pointerId,e); /* 不查 active：旧触摸卡死/丢 up 时新手指直接接管 */
+  try{joy.setPointerCapture(e.pointerId);}catch(err){}}
+ function move(e){
+  if(joyVec.active&&e.pointerId===joyVec.id){e.preventDefault();update(e);return;}
+  /* cancel 后手指没抬、还在摇杆附近拖：自动恢复，不用抬手重按 */
+  if(!joyVec.active&&e.buttons>0&&nearJoy(e,70)){grab(e.pointerId,e);e.preventDefault();}}
+ function end(e){if(joyVec.active&&e.pointerId===joyVec.id)reset();}
  joy.addEventListener('pointerdown',start);
- joy.addEventListener('pointermove',move);
- ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){joy.addEventListener(t,end);});
+ window.addEventListener('pointermove',move,{passive:false});
+ window.addEventListener('pointerup',end);
+ window.addEventListener('pointercancel',end);
+ /* lostpointercapture 只表示捕获释放，手指可能还在拖——窗口监听继续跟踪，绝不 reset */
+ window.addEventListener('blur',reset);
+ document.addEventListener('visibilitychange',function(){if(document.hidden)reset();});
  joy.addEventListener('contextmenu',function(e){e.preventDefault();});
- joy.addEventListener('touchstart',function(e){e.preventDefault();},{passive:false});
- joy.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});})();
+ /* touch 兜底：pointer 正常时 active 已占用则不抢；pointer 被系统 cancel 后
+    touchmove 往往还在，用同一根手指的 identifier 恢复 */
+ function findTouch(e,id){for(var i=0;i<e.changedTouches.length;i++)
+   if(e.changedTouches[i].identifier===id)return e.changedTouches[i];return null;}
+ joy.addEventListener('touchstart',function(e){e.preventDefault();unlockSpeech();
+  var t=e.changedTouches[0];lastTouchId=t.identifier;
+  if(!joyVec.active)grab('t'+t.identifier,t);},{passive:false});
+ window.addEventListener('touchmove',function(e){
+  var t=lastTouchId===null?null:findTouch(e,lastTouchId);if(!t)return;
+  if(joyVec.active&&joyVec.id==='t'+t.identifier){e.preventDefault();update(t);}
+  else if(!joyVec.active&&nearJoy(t,70)){e.preventDefault();grab('t'+t.identifier,t);}
+ },{passive:false});
+ function touchEnd(e){var t=lastTouchId===null?null:findTouch(e,lastTouchId);if(!t)return;
+  if(joyVec.active&&joyVec.id==='t'+t.identifier)reset();lastTouchId=null;}
+ window.addEventListener('touchend',touchEnd);
+ window.addEventListener('touchcancel',touchEnd);})();
 /* 长按绝不选中/拷贝：游戏区禁 contextmenu（词表输入框除外） */
 document.addEventListener('contextmenu',function(e){
  if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
