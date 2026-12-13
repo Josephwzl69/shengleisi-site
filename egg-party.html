@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>圣类思蛋仔大闯关 · 边玩边学英语</title>
-<meta name="description" content="圣类思原创蛋形角色闯关小游戏：移动跳跃收集星星，每颗星星学一个英文单词，12关递增难度，手机电脑都能玩。">
+<title>圣类思游戏乐园 · 蛋仔大闯关 + 地图森林</title>
+<meta name="description" content="圣类思原创小游戏清单：蛋仔大闯关12关收集星星学单词，地图森林探索地图收集单词，支持输入自己的词表，手机电脑都能玩。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(180deg,#bfe8ff,#e8f9ff 55%,#fff6d8);color:#234;min-height:100vh}
@@ -47,15 +47,36 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .wordpanel textarea{width:100%;min-height:128px;border:2px solid #ffd28a;border-radius:14px;padding:12px;font:16px/1.6 inherit;resize:vertical;background:#fffdf4;color:#234}
 .wordpanel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .wordpanel .msg{margin-top:10px;font-weight:700;color:#c25e10;min-height:22px}
+.gamelist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.gamecard{background:#fff;border:3px solid #ffd28a;border-radius:22px;padding:24px 20px;text-align:center;box-shadow:0 8px 24px rgba(60,120,180,.18)}
+.gamecard .icon{font-size:58px;line-height:1.1}
+.gamecard h2{margin:8px 0 6px;color:#e86a17;font-size:25px}
+.gamecard p{color:#567;font-size:15px;line-height:1.6;margin:0 0 14px}
+.dpad{display:flex;justify-content:space-between;align-items:center;margin-top:12px;user-select:none}
+.dpad .pad{display:grid;grid-template-columns:64px 64px 64px;grid-template-rows:64px 64px;gap:6px}
+.dpad .tbtn{width:64px;height:64px;font-size:26px}
 @media(hover:hover) and (pointer:fine){.touch{opacity:.85}}
 </style>
 </head>
 <body>
 <header>
-<h1>🥚 圣类思蛋仔大闯关</h1>
-<p class="sub">跑一跑、跳一跳，收集星星学单词，冲到终点旗子就过关！</p>
+<h1 id="pageTitle">🎮 圣类思游戏乐园</h1>
+<p class="sub" id="pageSub">选一个游戏，边玩边学英语！</p>
 </header>
 <div class="wrap">
+<div id="gameList">
+<div class="gamelist">
+<div class="gamecard"><div class="icon">🥚</div><h2>圣类思蛋仔大闯关</h2>
+<p>跑一跑、跳一跳，收集星星学单词，12 关冲到终点旗子就过关！</p>
+<button class="bigbtn" id="btnPlayEgg">开始闯关 →</button></div>
+<div class="gamecard"><div class="icon">🌲</div><h2>地图森林</h2>
+<p>走进大森林探险，过小桥、找宝箱，收集单词树上的英文单词！</p>
+<button class="bigbtn" id="btnPlayForest">进入森林 →</button></div>
+</div>
+<p class="hint">以后新游戏都会加进这个清单里，敬请期待！</p>
+</div>
+<div id="eggSection" style="display:none">
+<div class="bar"><button class="lvbtn" id="btnBackEgg">← 游戏清单</button></div>
 <div class="bar">
 <span class="pill" id="hudLv">第 1 关</span>
 <span class="pill">⭐ <span id="hudStar">0/0</span></span>
@@ -63,7 +84,8 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <span class="pill">❤️ <span id="hudLife">3</span></span>
 </div>
 <div class="bar" id="lvBar"></div>
-<div class="bar">
+<div id="eggWordSlot"></div>
+<div class="bar" id="wordBar">
 <button class="lvbtn" id="btnBuiltin">内置单词</button>
 <button class="lvbtn" id="btnMyWords">📚 我的词表</button>
 <span class="pill" id="wordMode">正在用：内置单词</span>
@@ -73,7 +95,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <h2>📚 我的词表</h2>
 <p class="tip">把要背的单词整段粘进来，一行一个，三种写法都认：<br>
 ① <b>apple 苹果</b>　② <b>apple=苹果</b>（逗号也可以：apple,苹果）　③ 只写英文 <b>apple</b>，系统自动补中文，补不到就只显示英文。<br>
-至少 3 个词就能用；十二关的星星会轮流用你的词。词表只存在这台手机/电脑里。</p>
+至少 3 个词就能用；蛋仔十二关的星星和地图森林的单词点都会轮流用你的词。词表只存在这台手机/电脑里。</p>
 <textarea id="taWords" placeholder="apple 苹果&#10;banana=香蕉&#10;cat,猫&#10;elephant"></textarea>
 <div class="row">
 <button class="bigbtn" id="btnSaveWords">💾 保存并使用</button>
@@ -98,7 +120,33 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <div class="grp"><button class="tbtn" id="btnL">◀</button><button class="tbtn" id="btnR">▶</button></div>
 <div class="grp"><button class="tbtn jump" id="btnJ">跳！</button></div>
 </div>
-<p class="hint">电脑：← → 移动，空格 / ↑ 跳跃（连按两下二段跳）· 手机：按屏幕按钮<br>
+</div>
+<div id="forestSection" style="display:none">
+<div class="bar"><button class="lvbtn" id="btnBackForest">← 游戏清单</button>
+<span class="pill" id="fHudLv">第 1 关</span>
+<span class="pill">🌿 单词 <span id="fHudWord">0/0</span></span>
+<span class="pill">🏆 <span id="fHudScore">0</span> 分</span></div>
+<div class="bar" id="fLvBar"></div>
+<div id="forestWordSlot"></div>
+<div class="stage">
+<canvas id="fcv" width="960" height="540"></canvas>
+<div class="overlay" id="fOverlay"><div class="card">
+<h2 id="fOvTitle">收集完成！</h2>
+<div class="stars" id="fOvStars">★★★</div>
+<p id="fOvText"></p>
+<button class="bigbtn" id="fOvNext">下一关 →</button>
+<button class="bigbtn ghost" id="fOvRetry">再玩一次</button>
+</div></div>
+</div>
+<div class="dpad">
+<div class="pad">
+<span></span><button class="tbtn" id="btnFU">▲</button><span></span>
+<button class="tbtn" id="btnFL">◀</button><button class="tbtn" id="btnFD">▼</button><button class="tbtn" id="btnFR">▶</button>
+</div>
+<p class="hint" style="margin:0">走到单词树 / 路牌 / 宝箱旁边<br>就能收集单词啦！</p>
+</div>
+</div>
+<p class="hint">蛋仔：← → 移动，空格跳跃（连按两下二段跳）· 地图森林：方向键走路 · 手机：按屏幕按钮<br>
 <a href="index.html">← 回圣类思官网</a> · <a href="word-arena.html">单词擂台</a> · <a href="learn-english.html">跟着圣类思学英语</a></p>
 </div>
 <script>
@@ -528,7 +576,177 @@ function draw(){var L=LEVELS[lv];
  ctx.font='bold 20px system-ui';ctx.textAlign='center';ctx.fillStyle='#c25e10';ctx.fillText('终点 GOAL',gx+8,GROUND-186);
  if(!(egg.invuln>0&&Math.floor(frame/4)%2))drawEgg(egg.x,egg.y);
  ctx.restore();}
-function loop(){step();draw();requestAnimationFrame(loop);}
+function loop(){if(screen==='egg'){step();draw();}else if(screen==='forest'){fStep();fDraw();}requestAnimationFrame(loop);}
+
+/* ===== 游戏清单 + 地图森林（v8，Joe 2026-12-13：新游戏只进清单，不动官网主页） =====
+   玩法：俯视地图走路探索，走到单词树/路牌/宝箱旁收集单词，集齐一关全部单词结算。
+   词表与蛋仔共用 slsegg_words；发音复用 WORD_AUDIO + speechSynthesis 兜底；进度独立 key。 */
+var screen='list';
+var fcv=document.getElementById('fcv'),fctx=fcv.getContext('2d');
+var FOREST_WORDS=[['forest','森林'],['tree','树'],['leaf','树叶'],['owl','猫头鹰'],['fox','狐狸'],['river','小河'],
+['mushroom','蘑菇'],['bear','熊'],['camp','露营'],['mountain','山'],['water','水'],['bridge','桥'],
+['green','绿色'],['sun','太阳'],['cloud','云朵'],['rainbow','彩虹'],['fish','鱼'],['turtle','海龟'],
+['duck','鸭子'],['apple','苹果'],['grape','葡萄'],['flower','花'],['grass','草'],['bird','小鸟'],
+['animal','动物'],['stone','石头'],['path','小路'],['wind','风'],['rain','雨'],['seed','种子'],
+['grow','生长'],['star','星星'],['moon','月亮'],['snow','雪'],['winter','冬天'],['happy','开心的']];
+var FOREST_LEVELS=[{name:'森林入口',spots:10},{name:'河边小路',spots:12},{name:'山顶营地',spots:14}];
+var FMAP={w:1600,h:1000,riverX:760,riverW:90,bridgeY:430,bridgeH:110};
+var fSave={unlock:1,best:{}};
+try{var fs=JSON.parse(localStorage.getItem('slsforest_progress')||'null');if(fs&&fs.unlock)fSave=fs;}catch(e){}
+if(fSave.unlock>FOREST_LEVELS.length)fSave.unlock=FOREST_LEVELS.length;if(!fSave.best)fSave.best={};
+function fPersist(){try{localStorage.setItem('slsforest_progress',JSON.stringify(fSave));}catch(e){}}
+var fLv=0,fScore=0,fGot=0,fTotal=0,fPlaying=false,fFinished=false,fFrame=0;
+var fPlayer={x:120,y:500,face:1,moving:false};
+var fSpots=[],fTrees=[],fCam={x:0,y:0};
+function fWordFor(lvIdx,idx){if(usingMy())return myWords[(lvIdx*10+idx)%myWords.length];
+ var off=0;for(var i=0;i<lvIdx;i++)off+=FOREST_LEVELS[i].spots;
+ return FOREST_WORDS[(off+idx)%FOREST_WORDS.length];}
+function fSeedRand(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+function fBuildMap(i){var rnd=fSeedRand(1234+i*777),L=FOREST_LEVELS[i];
+ /* 单词点：左右两岸错落分布，避开河流与出生点 */
+ fSpots=[];var kinds=['tree','sign','chest'];
+ for(var k=0;k<L.spots;k++){var side=k%2,x,y,tries=0;
+  do{x=side?950+rnd()*560:110+rnd()*560;y=110+rnd()*780;tries++;}
+  while(tries<40&&fSpots.some(function(s){var dx=s.x-x,dy=s.y-y;return dx*dx+dy*dy<150*150;}));
+  var w=fWordFor(i,k);
+  fSpots.push({x:x,y:y,en:w[0],zh:w[1]||'',kind:kinds[k%3],got:false,bob:rnd()*6});}
+ /* 装饰树：避开单词点、河流、桥与出生点 */
+ fTrees=[];var n=34+i*8;
+ for(var t=0;t<n;t++){var tx=60+rnd()*1480,ty=70+rnd()*860;
+  if(tx>FMAP.riverX-50&&tx<FMAP.riverX+FMAP.riverW+50)continue;
+  if(Math.abs(tx-120)<110&&Math.abs(ty-500)<110)continue;
+  if(fSpots.some(function(s){var dx=s.x-tx,dy=s.y-ty;return dx*dx+dy*dy<105*105;}))continue;
+  fTrees.push({x:tx,y:ty,r:24+rnd()*14,pine:rnd()<.5});}}
+function fHud(){$('fHudLv').textContent='第 '+(fLv+1)+' 关 · '+FOREST_LEVELS[fLv].name;
+ $('fHudWord').textContent=fGot+'/'+fTotal;$('fHudScore').textContent=fScore;}
+function fBuildLvBar(){var bar=$('fLvBar');bar.innerHTML='';
+ FOREST_LEVELS.forEach(function(L,i){var b=document.createElement('button');
+  b.className='lvbtn'+(i===fLv?' on':'');
+  b.textContent='第 '+(i+1)+' 关 '+L.name+(fSave.best[i]?(' '+'★'.repeat(fSave.best[i])):'');
+  b.disabled=i>=fSave.unlock;b.onclick=function(){startForest(i);};bar.appendChild(b);});}
+function startForest(i){fLv=i;fScore=0;fGot=0;fTotal=FOREST_LEVELS[i].spots;
+ fFinished=false;fPlaying=true;fPlayer.x=120;fPlayer.y=500;fPlayer.face=1;
+ fBuildMap(i);$('fOverlay').className='overlay';fBuildLvBar();fHud();}
+function fFinish(){fFinished=true;fPlaying=false;var st=3;
+ if(!fSave.best[fLv]||st>fSave.best[fLv])fSave.best[fLv]=st;
+ if(fLv+2>fSave.unlock&&fLv+1<FOREST_LEVELS.length)fSave.unlock=fLv+2;fPersist();fBuildLvBar();
+ showWord('great','太棒了');
+ $('fOvTitle').textContent=fLv>=FOREST_LEVELS.length-1?'🏆 地图森林全通关，你是森林小探险家！':'收集完成！🎉';
+ $('fOvStars').textContent='★★★';
+ $('fOvText').textContent='收集单词 '+fGot+'/'+fTotal+'，得分 '+fScore+' 分。单词都学会啦！';
+ $('fOvNext').style.display=fLv<FOREST_LEVELS.length-1?'':'none';
+ $('fOverlay').className='overlay show';}
+function fCollide(nx,ny){
+ if(nx<40||nx>FMAP.w-40||ny<60||ny>FMAP.h-30)return true;
+ /* 河流：只能从桥上过 */
+ if(nx>FMAP.riverX&&nx<FMAP.riverX+FMAP.riverW&&!(ny>FMAP.bridgeY&&ny<FMAP.bridgeY+FMAP.bridgeH))return true;
+ for(var i=0;i<fTrees.length;i++){var t=fTrees[i],dx=nx-t.x,dy=ny-(t.y+8);
+  if(dx*dx+dy*dy<(t.r*.62)*(t.r*.62))return true;}
+ return false;}
+function fStep(){fFrame++;
+ if(wordTimer>0&&--wordTimer===0)$('wordpop').className='wordpop';
+ if(!fPlaying)return;
+ var vx=(keys.right?1:0)-(keys.left?1:0),vy=(keys.down?1:0)-(keys.up?1:0);
+ fPlayer.moving=!!(vx||vy);
+ if(vx)fPlayer.face=vx>0?1:-1;
+ var sp=4.2/Math.sqrt(vx*vx+vy*vy||1);
+ if(vx&&!fCollide(fPlayer.x+vx*sp,fPlayer.y))fPlayer.x+=vx*sp;
+ if(vy&&!fCollide(fPlayer.x,fPlayer.y+vy*sp))fPlayer.y+=vy*sp;
+ fSpots.forEach(function(s){if(s.got)return;
+  var dx=fPlayer.x-s.x,dy=fPlayer.y-s.y;
+  if(dx*dx+dy*dy<62*62){s.got=true;fGot++;fScore+=100;fHud();showWord(s.en,s.zh);
+   if(fGot>=fTotal)fFinish();}});
+ fCam.x=Math.max(0,Math.min(FMAP.w-W,fPlayer.x-W/2));
+ fCam.y=Math.max(0,Math.min(FMAP.h-H,fPlayer.y-H/2));}
+function fDrawTree(x,y,r,pine){fctx.fillStyle='rgba(0,0,0,.13)';
+ fctx.beginPath();fctx.ellipse(x,y+10,r*.8,r*.28,0,0,7);fctx.fill();
+ fctx.fillStyle='#8a5a33';fctx.fillRect(x-5,y-6,10,18);
+ if(pine){fctx.fillStyle='#2e7d46';
+  [[0,-r*1.9,r*.62],[0,-r*1.35,r*.85],[0,-r*.8,r*1.05]].forEach(function(t){
+   fctx.beginPath();fctx.moveTo(x+t[0],y+t[1]-r*.7);fctx.lineTo(x-t[2],y+t[1]+r*.55);
+   fctx.lineTo(x+t[2],y+t[1]+r*.55);fctx.fill();});}
+ else{fctx.fillStyle='#3e9b4f';
+  [[0,-r*1.25,r*.95],[-r*.62,-r*.85,r*.66],[r*.62,-r*.85,r*.66]].forEach(function(t){
+   fctx.beginPath();fctx.arc(x+t[0],y+t[1],t[2],0,7);fctx.fill();});
+  fctx.fillStyle='#57b25e';fctx.beginPath();fctx.arc(x-r*.3,y-r*1.45,r*.5,0,7);fctx.fill();}}
+function fDrawSpot(s){var y=s.y+Math.sin(fFrame*.06+s.bob)*4;
+ fctx.fillStyle='rgba(255,220,90,.4)';fctx.beginPath();fctx.arc(s.x,s.y,40+Math.sin(fFrame*.08+s.bob)*5,0,7);fctx.fill();
+ if(s.kind==='tree'){fDrawTree(s.x,s.y+16,30,false);
+  fctx.fillStyle='#ff5964';[[-16,-34],[12,-46],[20,-20]].forEach(function(a){
+   fctx.beginPath();fctx.arc(s.x+a[0],s.y+a[1]+16,6.5,0,7);fctx.fill();});}
+ else if(s.kind==='sign'){fctx.fillStyle='#8a5a33';fctx.fillRect(s.x-4,s.y-8,8,34);
+  fctx.fillStyle='#c98d4b';fctx.save();fctx.translate(s.x,s.y-22);fctx.rotate(-.06);
+  fctx.beginPath();fctx.moveTo(-34,-15);fctx.lineTo(24,-15);fctx.lineTo(38,0);fctx.lineTo(24,15);fctx.lineTo(-34,15);fctx.fill();
+  fctx.strokeStyle='#8a5a33';fctx.lineWidth=3;fctx.stroke();fctx.restore();}
+ else{fctx.fillStyle='#a5672e';fctx.fillRect(s.x-27,s.y-12,54,32);
+  fctx.fillStyle='#c98d4b';fctx.beginPath();fctx.arc(s.x,s.y-12,27,Math.PI,0);fctx.fill();
+  fctx.fillStyle='#ffd93c';fctx.fillRect(s.x-27,s.y-15,54,7);fctx.fillRect(s.x-6,s.y-15,12,18);
+  fctx.beginPath();fctx.arc(s.x,s.y-3,6,0,7);fctx.fill();}
+ fctx.font='bold 20px system-ui';fctx.textAlign='center';
+ fctx.lineWidth=4;fctx.strokeStyle='rgba(255,255,255,.92)';
+ fctx.strokeText(s.en,s.x,y-58);fctx.fillStyle='#1e6b34';fctx.fillText(s.en,s.x,y-58);}
+function fDraw(){fFrame=fFrame; /* fStep 已推进帧 */
+ var g=fctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8fd694');g.addColorStop(1,'#c9f0c0');
+ fctx.fillStyle=g;fctx.fillRect(0,0,W,H);
+ fctx.save();fctx.translate(-fCam.x,-fCam.y);
+ /* 草地斑块 */
+ fctx.fillStyle='rgba(255,255,255,.16)';
+ for(var i=0;i<40;i++){var gx=(i*397)%FMAP.w,gy=(i*263)%FMAP.h;
+  fctx.beginPath();fctx.ellipse(gx,gy,70,26,0,0,7);fctx.fill();}
+ /* 小路：出生点→桥→右岸 */
+ fctx.strokeStyle='#ecd9a8';fctx.lineWidth=54;fctx.lineCap='round';
+ fctx.beginPath();fctx.moveTo(60,500);fctx.quadraticCurveTo(430,470,FMAP.riverX,485);
+ fctx.lineTo(FMAP.riverX+FMAP.riverW,485);fctx.quadraticCurveTo(1180,500,1540,470);fctx.stroke();
+ /* 河流 */
+ fctx.fillStyle='#5ec8e8';fctx.fillRect(FMAP.riverX,0,FMAP.riverW,FMAP.h);
+ fctx.strokeStyle='rgba(255,255,255,.75)';fctx.lineWidth=3;
+ for(var wv=0;wv<14;wv++){var wy=(wv*151+fFrame*1.6)%FMAP.h;
+  fctx.beginPath();fctx.arc(FMAP.riverX+22+(wv%3)*24,wy,11,.2,2.6);fctx.stroke();}
+ /* 桥 */
+ fctx.fillStyle='#c98d4b';fctx.fillRect(FMAP.riverX-8,FMAP.bridgeY,FMAP.riverW+16,FMAP.bridgeH);
+ fctx.fillStyle='#a5672e';
+ for(var pl=0;pl<6;pl++)fctx.fillRect(FMAP.riverX-8,FMAP.bridgeY+pl*19,FMAP.riverW+16,4);
+ fctx.fillStyle='#8a5a33';fctx.fillRect(FMAP.riverX-8,FMAP.bridgeY,FMAP.riverW+16,8);
+ fctx.fillRect(FMAP.riverX-8,FMAP.bridgeY+FMAP.bridgeH-8,FMAP.riverW+16,8);
+ /* 花草点缀 */
+ for(var fl=0;fl<46;fl++){var fx=(fl*331)%FMAP.w,fy=(fl*197)%FMAP.h;
+  if(fx>FMAP.riverX-14&&fx<FMAP.riverX+FMAP.riverW+14)continue;
+  fctx.fillStyle=['#ff7eb6','#ffd93c','#ffffff'][fl%3];
+  fctx.beginPath();fctx.arc(fx,fy,4.5,0,7);fctx.fill();}
+ /* 按 y 排序画树/单词点/玩家，营造前后遮挡 */
+ var items=[];
+ fTrees.forEach(function(t){items.push({y:t.y,f:function(){fDrawTree(t.x,t.y,t.r,t.pine);}});});
+ fSpots.forEach(function(s){if(!s.got)items.push({y:s.y+16,f:function(){fDrawSpot(s);}});});
+ items.push({y:fPlayer.y+24,f:function(){
+  var keep={face:egg.face,squash:egg.squash,vx:egg.vx,onGround:egg.onGround,invuln:egg.invuln};
+  egg.face=fPlayer.face;egg.squash=0;egg.vx=fPlayer.moving?2:0;egg.onGround=true;egg.invuln=0;
+  var oldCtx=ctx;ctx=fctx;drawEgg(fPlayer.x-22,fPlayer.y-30);ctx=oldCtx;
+  egg.face=keep.face;egg.squash=keep.squash;egg.vx=keep.vx;egg.onGround=keep.onGround;egg.invuln=keep.invuln;}});
+ items.sort(function(a,b){return a.y-b.y;}).forEach(function(it){it.f();});
+ fctx.restore();
+ /* 小地图进度提示：剩余单词数 */
+ fctx.fillStyle='rgba(255,255,255,.88)';fctx.beginPath();
+ fctx.roundRect?fctx.roundRect(14,14,196,40,20):fctx.rect(14,14,196,40);fctx.fill();
+ fctx.fillStyle='#1e6b34';fctx.font='bold 19px system-ui';fctx.textAlign='center';
+ fctx.fillText('🌿 还剩 '+(fTotal-fGot)+' 个单词',112,41);}
+function showScreen(name){screen=name;
+ $('gameList').style.display=name==='list'?'':'none';
+ $('eggSection').style.display=name==='egg'?'':'none';
+ $('forestSection').style.display=name==='forest'?'':'none';
+ var slot=name==='forest'?$('forestWordSlot'):$('eggWordSlot');
+ slot.appendChild($('wordBar'));slot.appendChild($('wordPanel'));
+ $('wordpop').style.display=name==='list'?'none':'';
+ if(name==='forest')fcv.parentNode.appendChild($('wordpop'));
+ else if(name==='egg')cv.parentNode.appendChild($('wordpop'));
+ if(name==='egg'){$('pageTitle').textContent='🥚 圣类思蛋仔大闯关';
+  $('pageSub').textContent='跑一跑、跳一跳，收集星星学单词，冲到终点旗子就过关！';}
+ else if(name==='forest'){$('pageTitle').textContent='🌲 地图森林';
+  $('pageSub').textContent='在森林里走走逛逛，过小桥、找宝箱，收集全部单词！';}
+ else{$('pageTitle').textContent='🎮 圣类思游戏乐园';
+  $('pageSub').textContent='选一个游戏，边玩边学英语！';}
+ keys.left=keys.right=keys.up=keys.down=false;
+ window.scrollTo(0,0);}
+function restartCurrent(){if(screen==='forest')startForest(fLv);else startLevel(lv);}
 /* ===== 输入 ===== */
 /* 首次触摸/点击/按键就在手势里解锁 iOS 语音，之后游戏循环里朗读才有声 */
 document.addEventListener('pointerdown',unlockSpeech);
@@ -544,16 +762,31 @@ document.addEventListener('keydown',function(e){unlockSpeech();
  if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
  if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
  if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
- if(e.key==='ArrowUp'||e.key==='w'||e.key===' '){if(!e.repeat)jump();e.preventDefault();}});
+ if(screen==='forest'){
+  if(e.key==='ArrowUp'||e.key==='w'){keys.up=true;e.preventDefault();}
+  if(e.key==='ArrowDown'||e.key==='s'){keys.down=true;e.preventDefault();}
+ }else if(e.key==='ArrowUp'||e.key==='w'||e.key===' '){if(!e.repeat)jump();e.preventDefault();}});
 document.addEventListener('keyup',function(e){if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
  if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
- if(e.key==='ArrowRight'||e.key==='d')keys.right=false;});
+ if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
+ if(e.key==='ArrowUp'||e.key==='w')keys.up=false;
+ if(e.key==='ArrowDown'||e.key==='s')keys.down=false;});
 function bindBtn(id,down,up){var b=$(id);
  b.addEventListener('pointerdown',function(e){e.preventDefault();unlockSpeech();down();});
  ['pointerup','pointerleave','pointercancel'].forEach(function(t){b.addEventListener(t,function(){if(up)up();});});}
 bindBtn('btnL',function(){keys.left=true;},function(){keys.left=false;});
 bindBtn('btnR',function(){keys.right=true;},function(){keys.right=false;});
 bindBtn('btnJ',function(){jump();});
+bindBtn('btnFL',function(){keys.left=true;},function(){keys.left=false;});
+bindBtn('btnFR',function(){keys.right=true;},function(){keys.right=false;});
+bindBtn('btnFU',function(){keys.up=true;},function(){keys.up=false;});
+bindBtn('btnFD',function(){keys.down=true;},function(){keys.down=false;});
+$('btnPlayEgg').onclick=function(){unlockSpeech();showScreen('egg');startLevel(lv);};
+$('btnPlayForest').onclick=function(){unlockSpeech();showScreen('forest');startForest(fLv);};
+$('btnBackEgg').onclick=function(){showScreen('list');};
+$('btnBackForest').onclick=function(){showScreen('list');};
+$('fOvNext').onclick=function(){if(fLv<FOREST_LEVELS.length-1)startForest(fLv+1);};
+$('fOvRetry').onclick=function(){startForest(fLv);};
 $('ovNext').onclick=function(){if(lv<LEVELS.length-1)startLevel(lv+1);};
 $('ovRetry').onclick=function(){startLevel(lv);};
 $('btnMyWords').onclick=function(){var p=$('wordPanel');p.className='wordpanel show';
@@ -561,23 +794,25 @@ $('btnMyWords').onclick=function(){var p=$('wordPanel');p.className='wordpanel s
  $('wordMsg').textContent=usingMy()?('正在用你的词表，共 '+myWords.length+' 个词。改完点「保存并使用」。'):'';
  p.scrollIntoView({behavior:'smooth',block:'nearest'});};
 $('btnCloseWords').onclick=function(){$('wordPanel').className='wordpanel';};
-$('btnBuiltin').onclick=function(){useMy=false;persistWords();updateWordUI();startLevel(lv);};
-$('btnUseBuiltin').onclick=function(){useMy=false;persistWords();updateWordUI();startLevel(lv);
+$('btnBuiltin').onclick=function(){useMy=false;persistWords();updateWordUI();restartCurrent();};
+$('btnUseBuiltin').onclick=function(){useMy=false;persistWords();updateWordUI();restartCurrent();
  $('wordMsg').textContent='已切换回内置单词。你的词表还留着，下次点「保存并使用」就能再用。';};
 $('btnClearWords').onclick=function(){myWords=[];useMy=false;
  try{localStorage.removeItem('slsegg_words');}catch(e){}
- $('taWords').value='';updateWordUI();startLevel(lv);
+ $('taWords').value='';updateWordUI();restartCurrent();
  $('wordMsg').textContent='词表已清空，恢复内置单词。';};
 $('btnSaveWords').onclick=function(){var r=parseWords($('taWords').value);
  if(r.words.length<3){$('wordMsg').textContent='只认出 '+r.words.length+' 个词，至少要 3 个才能启用哦。先继续用内置单词，补几个词再保存吧！';return;}
- myWords=r.words;useMy=true;persistWords();updateWordUI();startLevel(lv);
- $('wordMsg').textContent='✅ 已保存 '+r.words.length+' 个词，十二关星星开始用你的词表啦！'
+ myWords=r.words;useMy=true;persistWords();updateWordUI();restartCurrent();
+ $('wordMsg').textContent='✅ 已保存 '+r.words.length+' 个词，蛋仔星星和地图森林开始用你的词表啦！'
   +(r.auto?(' 其中 '+r.auto+' 个自动补了中文。'):'')
   +(r.dup?(' 跳过重复 '+r.dup+' 个。'):'')
   +(r.bad?(' 有 '+r.bad+' 行没认出来，已跳过。'):'');};
 updateWordUI();
 updateSoundUI();
 startLevel(0);
+startForest(0);
+showScreen('list');
 loop();
 </script>
 </body>
