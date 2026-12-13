@@ -656,7 +656,7 @@ var fLife=3,fInvuln=0,fTime=0,fCombo=0,fComboTimer=0,fMaxCombo=0,fShake=0,fDashE
 var fBees=[],fParticles=[],fFloats=[],fChest=null;
 var joyVec={x:0,y:0,mag:0,active:false,id:null};
 var fPlayer={x:120,y:500,face:1,moving:false};
-var fSpots=[],fTrees=[],fCam={x:0,y:0},fScen=null;
+var fSpots=[],fTrees=[],fCam={x:0,y:0},fCamT={x:0,y:0},fVel={x:0,y:0},fScen=null;
 function fWordFor(lvIdx,idx){var off=0;
  for(var i=0;i<lvIdx;i++)off+=FOREST_LEVELS[i].spots;
  if(usingMy())return myWords[(off+idx)%myWords.length];
@@ -731,7 +731,9 @@ function fBuildLvBar(){var bar=$('fLvBar');bar.innerHTML='';
 function startForest(i){fLv=i;fScore=0;fGot=0;fTotal=FOREST_LEVELS[i].spots;
  fLife=3;fInvuln=0;fTime=0;fCombo=0;fComboTimer=0;fMaxCombo=0;fShake=0;fDashEnergy=100;
  fFinished=false;fPlaying=true;var sp0=fSpawnPos(i);fPlayer.x=sp0.x;fPlayer.y=sp0.y;fPlayer.face=1;
- fBuildMap(i);$('fOverlay').className='overlay';fBuildLvBar();fHud();}
+ fBuildMap(i);fVel.x=fVel.y=0;fCamT.x=fCam.x=Math.max(0,Math.min(FMAP.w-W,sp0.x-W/2));
+ fCamT.y=fCam.y=Math.max(0,Math.min(FMAP.h-H,sp0.y-H/2));
+ $('fOverlay').className='overlay';fBuildLvBar();fHud();}
 function fBurst(x,y,colors,n){for(var i=0;i<(n||18);i++){var a=Math.random()*Math.PI*2,sp=1+Math.random()*3.4;
  fParticles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.4,life:34+Math.random()*22,max:56,
   r:2.5+Math.random()*3.5,c:colors[i%colors.length]});}}
@@ -804,8 +806,12 @@ function fStep(){fFrame++;
  if(dashing)fDashEnergy=Math.max(0,fDashEnergy-1.5);
  else fDashEnergy=Math.min(100,fDashEnergy+.85);
  var sp=4.6*(joyVec.active&&joyVec.mag>.12?(.4+.6*mag):1)*(dashing?1.85:1);
+ var ox=fPlayer.x,oy=fPlayer.y;
  if(vx&&!fCollide(fPlayer.x+vx*sp,fPlayer.y))fPlayer.x+=vx*sp;
  if(vy&&!fCollide(fPlayer.x,fPlayer.y+vy*sp))fPlayer.y+=vy*sp;
+ fVel.x=fPlayer.x-ox;fVel.y=fPlayer.y-oy;
+ if(fPlayer.moving&&fFrame%(dashing?4:9)===0&&fParticles.length<170)
+  fParticles.push({x:fPlayer.x-vx*10+(Math.random()-.5)*10,y:fPlayer.y+20,vx:-vx*.7+(Math.random()-.5)*.5,vy:-.25-Math.random()*.4,life:26,max:26,r:dashing?5:3.6,c:'rgba(255,250,230,.55)'});
  if(dashing&&fFrame%3===0)fParticles.push({x:fPlayer.x,y:fPlayer.y+16,vx:-vx*1.2,vy:.4,
   life:22,max:22,r:4,c:'rgba(255,255,255,.9)'});
  /* 蜜蜂巡逻/追逐 */
@@ -831,8 +837,12 @@ function fStep(){fFrame++;
    fBurst(fChest.x,fChest.y-16,['#ffd93c','#ffb84d','#ffffff'],34);
    fFloat(fChest.x,fChest.y-70,'隐藏宝箱 +300','#c25e10');fShake=Math.max(fShake,5);
    fHud();showWord('treasure','宝藏');}}
- fCam.x=Math.max(0,Math.min(FMAP.w-W,fPlayer.x-W/2));
- fCam.y=Math.max(0,Math.min(FMAP.h-H,fPlayer.y-H/2));}
+ /* 相机滞后+速度预判：移动方向多看一点，停下缓缓回中（4D 纵深感） */
+ fCamT.x=Math.max(0,Math.min(FMAP.w-W,fPlayer.x-W/2+fVel.x*11));
+ fCamT.y=Math.max(0,Math.min(FMAP.h-H,fPlayer.y-H/2+fVel.y*8));
+ var ck=fReduced?.35:.075;fCam.x+=(fCamT.x-fCam.x)*ck;fCam.y+=(fCamT.y-fCam.y)*ck;
+ if(Math.abs(fCamT.x-fCam.x)<.15)fCam.x=fCamT.x;
+ if(Math.abs(fCamT.y-fCam.y)<.15)fCam.y=fCamT.y;}
 
 /* ===== 沉浸场景层 v12（Joe 2026-12-13「更真实、身临其境」）=====
    全程序化 Canvas：分层远山/林缘、光束、地面纹理、水面倒影、柔影、前景叶影、雾+暗角。
@@ -873,7 +883,7 @@ function fDrawHorizon(){var L=FOREST_LEVELS[fLv],night=(L.fx==='stars'||L.fx==='
  fctx.fill();}
 /* 地面纹理：斑点/草丛摇曳/花/石/蘑菇/灌木（裁剪后每帧只画视口内一小部分） */
 function fDrawGroundDetail(){var L=FOREST_LEVELS[fLv];if(!fScen)return;
- var sway=fReduced?0:Math.sin(fFrame*.045)*2.2;
+ var sway=fReduced?0:(Math.sin(fFrame*.045)*1.6+fWind()*2.4);
  [true,false].forEach(function(dk){fctx.fillStyle=dk?'rgba(30,70,40,.12)':'rgba(255,255,240,.13)';
   fctx.beginPath();fScen.speck.forEach(function(o){if(o.d!==dk||!fVis(o.x,o.y,20))return;
    fctx.ellipse(o.x,o.y,o.r*1.7,o.r,0,0,7);});fctx.fill();});
@@ -903,7 +913,8 @@ function fDrawGroundDetail(){var L=FOREST_LEVELS[fLv];if(!fScen)return;
   fctx.beginPath();fScen.grass.forEach(function(o){if(!fVis(o.x,o.y,36))return;
    var sw=sway*Math.sin(o.ph);
    fctx.moveTo(o.x+b*5,o.y);
-   fctx.quadraticCurveTo(o.x+b*7+sw,o.y-11*o.s,o.x+b*9+sw*1.7,o.y-(19-Math.abs(b)*3)*o.s);});
+   var ds=o.s*fDepth(o.y);
+   fctx.quadraticCurveTo(o.x+b*7+sw,o.y-11*ds,o.x+b*9+sw*1.7,o.y-(19-Math.abs(b)*3)*ds);});
   fctx.stroke();});
  var petalC=[L.accent,'#ffd93c','#ffffff','#ff9ec4'];
  fctx.strokeStyle=fShade(L.tree,-6);fctx.lineWidth=2;fctx.beginPath();
@@ -957,12 +968,95 @@ function fDrawWater(lay){var L=FOREST_LEVELS[fLv];
   else{var ab=rp*1.71;px2=lay.cx+Math.cos(ab)*lay.rx*.55;py2=lay.cy+Math.sin(ab)*lay.ry*.55;}
   if(!fVis(px2,py2,70))continue;fctx.globalAlpha=(1-ph)*.7;
   fctx.beginPath();fctx.ellipse(px2,py2,8+ph*30,4+ph*13,0,0,7);fctx.stroke();}
+ /* 倒影：岸边树影/天光在水面拉成竖向碎纹，随波摆动 */
+ for(var wr=0;wr<12;wr++){var wx3,wy3;
+  if(lay.t==='riverV'){wx3=lay.x+12+(wr%5)*(lay.w/5);wy3=(wr*149)%FMAP.h;}
+  else if(lay.t==='riverH'){wx3=(wr*173)%FMAP.w;wy3=lay.y+10+(wr%4)*(lay.h/4);}
+  else{var aw=wr*2.83;wx3=lay.cx+Math.cos(aw)*lay.rx*.8;wy3=lay.cy+Math.sin(aw)*lay.ry*.8;}
+  if(!fVis(wx3,wy3,70))continue;
+  var wob=fReduced?0:Math.sin(fFrame*.07+wr*1.9)*4;
+  fctx.fillStyle=fAlpha(wr%3?L.tree:L.accent,.13);
+  fctx.beginPath();fctx.ellipse(wx3+wob,wy3,5.5,20+(wr%3)*9,0,0,7);fctx.fill();
+  fctx.fillStyle='rgba(255,255,255,'+(.10+.12*Math.abs(Math.sin(fFrame*.09+wr)))+')';
+  fctx.beginPath();fctx.ellipse(wx3-wob,wy3+14,9,2.6,0,0,7);fctx.fill();}
  fctx.globalAlpha=1;fctx.restore();
  /* 岸边泡沫线 */
  fctx.strokeStyle='rgba(255,255,255,.8)';fctx.lineWidth=3.4;
  fctx.setLineDash([16,11]);fctx.lineDashOffset=fReduced?0:-fFrame*.7;
  fWaterPath(lay);fctx.stroke();fctx.setLineDash([]);
  fctx.strokeStyle='rgba(120,90,50,.35)';fctx.lineWidth=7;fWaterPath(lay);fctx.stroke();}
+
+/* ===== 4D 纵深层 v13：多层视差/透视地面/云影/前景（柔和、低透明，绝不遮单词） ===== */
+function fDepth(y){return .8+.38*Math.max(0,Math.min(1,y/FMAP.h));} /* 北远小而淡，南近大而实 */
+function fWind(){return fReduced?0:Math.sin(fFrame*.016)+Math.sin(fFrame*.043)*.45;}
+/* 天空层（屏幕空间，视差最慢）：远山→中景林脊→漂移云，顶部地平线带向下淡出 */
+function fDrawSkyParallax(){var L=FOREST_LEVELS[fLv];
+ var night=(L.fx==='stars'||L.fx==='firefly'||L.fx==='aurora'||L.fx==='shooting');
+ var drift=fReduced?0:fFrame*.14;
+ /* 云（最慢层） */
+ fctx.fillStyle=night?'rgba(210,225,255,.10)':'rgba(255,255,255,.5)';
+ for(var c=0;c<6;c++){var cx=((c*263+drift*(4+c)-fCam.x*.05)%(W+340)+(W+340))%(W+340)-170;
+  var cy=26+(c%3)*30-fCam.y*.03,cs=.75+(c%3)*.28;
+  fctx.beginPath();fctx.ellipse(cx,cy,58*cs,17*cs,0,0,7);
+  fctx.ellipse(cx+34*cs,cy+5,40*cs,13*cs,0,0,7);
+  fctx.ellipse(cx-36*cs,cy+6,36*cs,12*cs,0,0,7);fctx.fill();}
+ /* 两层山脊/林脊：平滑曲线，视差 .10 / .22，透明度低 */
+ [[.10,58,night?.16:.13,1.7],[.22,34,night?.22:.17,4.1]].forEach(function(layer){
+  var off=fCam.x*layer[0];
+  fctx.fillStyle=fAlpha(L.tree,layer[2]);fctx.beginPath();fctx.moveTo(-30,118);
+  for(var x=-30;x<=W+30;x+=90){
+   var peak=118-layer[1]-Math.abs(Math.sin((x+off)*.005+layer[3]+fLv))*30-Math.sin((x+off)*.013)*6;
+   fctx.quadraticCurveTo(x+45,peak-12,x+90,118-layer[1]*.42);}
+  fctx.lineTo(W+30,118);fctx.closePath();fctx.fill();});
+ /* 地平线雾：把天空层融进地面 */
+ var hz=fctx.createLinearGradient(0,44,0,168);
+ hz.addColorStop(0,'rgba(255,255,255,0)');
+ hz.addColorStop(.62,'rgba(255,255,255,'+(night?.05:.12)+')');
+ hz.addColorStop(1,'rgba(255,255,255,0)');
+ fctx.fillStyle=hz;fctx.fillRect(0,44,W,124);}
+/* 云影（世界空间）：大片柔影缓缓飘过地面，光影在动 */
+function fDrawCloudShadows(){var L=FOREST_LEVELS[fLv];
+ if(L.fx==='stars'||L.fx==='aurora')return;
+ var drift=fReduced?0:fFrame*.55;
+ for(var i=0;i<5;i++){
+  var cx=((i*431+drift*(1+i*.22))%(FMAP.w+560))-280;
+  var cy=120+((i*293+fFrame*(fReduced?0:.07))%(FMAP.h-160));
+  if(!fVis(cx,cy,340))continue;
+  var cg=fctx.createRadialGradient(cx,cy,20,cx,cy,270);
+  cg.addColorStop(0,'rgba(24,52,44,.085)');cg.addColorStop(1,'rgba(24,52,44,0)');
+  fctx.fillStyle=cg;fctx.beginPath();fctx.ellipse(cx,cy,285,118,-.18,0,7);fctx.fill();}}
+/* 透视地面分级（屏幕空间）：远处提亮发雾、近处加深，营造地面向远方收拢 */
+function fDrawDepthGrade(){var L=FOREST_LEVELS[fLv];
+ var night=(L.fx==='stars'||L.fx==='firefly'||L.fx==='aurora');
+ var dg=fctx.createLinearGradient(0,0,0,H);
+ dg.addColorStop(0,'rgba(235,246,255,'+(night?.05:.13)+')');
+ dg.addColorStop(.42,'rgba(235,246,255,0)');
+ dg.addColorStop(1,'rgba(18,46,34,'+(night?.10:.07)+')');
+ fctx.fillStyle=dg;fctx.fillRect(0,0,W,H);
+ /* 横向雾带：不同深度缓移 */
+ for(var i=0;i<3;i++){var fy=H*(.2+i*.27)+Math.sin(fFrame*.01+i*2)*(fReduced?0:7);
+  var fx=((i*397+(fReduced?0:fFrame*.3)-fCam.x*.3)%(W+520)+(W+520))%(W+520)-260;
+  var fg=fctx.createRadialGradient(fx,fy,8,fx,fy,250);
+  fg.addColorStop(0,'rgba(255,255,255,'+(night?.045:.075)+')');fg.addColorStop(1,'rgba(255,255,255,0)');
+  fctx.fillStyle=fg;fctx.beginPath();fctx.ellipse(fx,fy,265,36,0,0,7);fctx.fill();}}
+/* 前景层（屏幕空间，视差最快）：底部草叶剪影掠过，速度感+身临其境，不挡画面中心 */
+function fDrawForeground(){var L=FOREST_LEVELS[fLv];
+ var night=(L.fx==='stars'||L.fx==='firefly'||L.fx==='aurora');
+ var off=(fCam.x*1.28)%92,sw=fWind()*4;
+ fctx.strokeStyle=fAlpha(L.tree,night?.30:.24);fctx.lineCap='round';
+ [3.2,2.2].forEach(function(lw,li){fctx.lineWidth=lw;fctx.beginPath();
+  for(var x=-92;x<W+92;x+=46){var bx=x-off+(li?23:0);
+   var bh=34+((x*7+li*31)%29+29)%29;
+   fctx.moveTo(bx,H+6);
+   fctx.quadraticCurveTo(bx+sw*.6,H-bh*.6,bx+sw+(li?-7:8),H-bh);}
+  fctx.stroke();});
+ /* 近景漂浮微粒（花粉/尘光）：大而淡、飘得快，与远景小粒子拉开层次 */
+ if(!fReduced){fctx.fillStyle='rgba(255,252,225,.4)';fctx.beginPath();
+  for(var i=0;i<14;i++){
+   var mx=((i*211+fFrame*(.9+(i%3)*.5)-fCam.x*.5)%(W+60)+(W+60))%(W+60)-30;
+   var my=(i*149+Math.sin(fFrame*.03+i*1.7)*22)%H;
+   fctx.arc(mx,my,1.6+(i%3),0,7);}
+  fctx.fill();}}
 /* 屏幕氛围：光束+前景叶影+雾+暗角（HUD 之前画，不挡单词） */
 function fDrawAtmosphere(){var L=FOREST_LEVELS[fLv];
  var night=(L.fx==='stars'||L.fx==='firefly'||L.fx==='aurora'||L.fx==='shooting');
@@ -972,9 +1066,10 @@ function fDrawAtmosphere(){var L=FOREST_LEVELS[fLv];
    rg.addColorStop(0,'rgba(255,246,200,.07)');rg.addColorStop(1,'rgba(255,246,200,0)');
    fctx.fillStyle=rg;fctx.beginPath();fctx.moveTo(rx0,-10);fctx.lineTo(rx0+34,-10);
    fctx.lineTo(rx0-86,H);fctx.lineTo(rx0-132,H);fctx.closePath();fctx.fill();}
-  var sun=fctx.createRadialGradient(W*.86,44,6,W*.86,44,190);
+  var sunX=W*.86+(fReduced?0:Math.sin(fFrame*.0016)*W*.05);
+  var sun=fctx.createRadialGradient(sunX,44,6,sunX,44,190);
   sun.addColorStop(0,'rgba(255,250,215,.34)');sun.addColorStop(1,'rgba(255,250,215,0)');
-  fctx.fillStyle=sun;fctx.fillRect(W*.86-190,-146,380,380);}
+  fctx.fillStyle=sun;fctx.fillRect(sunX-190,-146,380,380);}
  else{var moon=fctx.createRadialGradient(W*.87,52,6,W*.87,52,150);
   moon.addColorStop(0,'rgba(230,238,255,.26)');moon.addColorStop(1,'rgba(230,238,255,0)');
   fctx.fillStyle=moon;fctx.fillRect(W*.87-150,-98,300,300);}
@@ -1077,9 +1172,11 @@ function fDrawSpot(s){var y=s.y+Math.sin(fFrame*.06+s.bob)*4;
 function fDrawBee(b){var bob=Math.sin(fFrame*.35+b.phase)*4,x=b.x,y=b.y+bob;
  fSoftShadow(x,b.y+18,17,6,.15);
  var flap=Math.sin(fFrame*.9+b.phase)*.55;
- fctx.fillStyle='rgba(255,255,255,.85)';
- [-1,1].forEach(function(sd){fctx.save();fctx.translate(x+sd*8,y-13);fctx.rotate(sd*(.5+flap));
-  fctx.beginPath();fctx.ellipse(sd*11,0,14,7,0,0,7);fctx.fill();fctx.restore();});
+ [-1,1].forEach(function(sd){for(var wg2=0;wg2<3;wg2++){
+   fctx.fillStyle='rgba(255,255,255,'+(.28+wg2*.26)+')';
+   fctx.save();fctx.translate(x+sd*8,y-13);
+   fctx.rotate(sd*(.5+Math.sin(fFrame*.9+b.phase-wg2*.55)*.55));
+   fctx.beginPath();fctx.ellipse(sd*11,0,14,7,0,0,7);fctx.fill();fctx.restore();}});
  fctx.fillStyle='#ffd93c';fctx.beginPath();fctx.ellipse(x,y,19,15,0,0,7);fctx.fill();
  fctx.fillStyle='#5a4632';[-7,3].forEach(function(off){fctx.fillRect(x+off-3,y-13,6,26);});
  fctx.fillStyle='#333';fctx.beginPath();fctx.arc(x+12,y-3,2.8,0,7);fctx.fill();
@@ -1183,11 +1280,13 @@ function fDrawFx(){var L=FOREST_LEVELS[fLv],fx=L.fx;
   else if(fx==='stars'){fx2=(i*173)%W;fy2=(i*97)%(H*.62);}
   else{fx2=(seed*7+t*(1+(i%3)*.5)+Math.sin(t*.05+i)*26)%(W+40)-20;
    fy2=(seed*3+t*(fx==='snow'?1.2:1.7))%(H+40)-20;}
+  var dep=.55+(i%3)*.42; /* 三层景深：远小而淡、近大而实 */
   if(fx==='petals'||fx==='leaves'){fctx.save();fctx.translate(fx2,fy2);
-   fctx.rotate(t*.06+i);fctx.fillStyle=fx==='petals'?'rgba(255,158,196,.9)':'rgba(232,106,23,.9)';
-   fctx.beginPath();fctx.ellipse(0,0,7,4,0,0,7);fctx.fill();fctx.restore();}
-  else if(fx==='snow'){fctx.fillStyle='rgba(255,255,255,.95)';
-   fctx.beginPath();fctx.arc(fx2,fy2,2.6+(i%3),0,7);fctx.fill();}
+   fctx.rotate(t*.06+i);fctx.globalAlpha=.45+dep*.4;
+   fctx.fillStyle=fx==='petals'?'rgba(255,158,196,.9)':'rgba(232,106,23,.9)';
+   fctx.beginPath();fctx.ellipse(0,0,7*dep,4*dep,0,0,7);fctx.fill();fctx.restore();fctx.globalAlpha=1;}
+  else if(fx==='snow'){fctx.globalAlpha=.5+dep*.38;fctx.fillStyle='rgba(255,255,255,.95)';
+   fctx.beginPath();fctx.arc(fx2,fy2,(2.2+(i%3))*dep,0,7);fctx.fill();fctx.globalAlpha=1;}
   else if(fx==='bubbles'){fctx.strokeStyle='rgba(255,255,255,.75)';fctx.lineWidth=1.8;
    fctx.beginPath();fctx.arc(fx2,fy2,4+(i%4)*2,0,7);fctx.stroke();}
   else if(fx==='embers'){fctx.globalAlpha=.5+.5*Math.abs(Math.sin(t*.09+i));
@@ -1202,6 +1301,7 @@ function fDrawFx(){var L=FOREST_LEVELS[fLv],fx=L.fx;
 function fDraw(){var L=FOREST_LEVELS[fLv],lay=L.layout;
  var g=fctx.createLinearGradient(0,0,0,H);g.addColorStop(0,L.bg[0]);g.addColorStop(1,L.bg[1]);
  fctx.fillStyle=g;fctx.fillRect(0,0,W,H);
+ fDrawSkyParallax();
  fctx.save();
  var shx=fShake>.4?(Math.random()-.5)*fShake:0,shy=fShake>.4?(Math.random()-.5)*fShake:0;
  fctx.translate(-fCam.x+shx,-fCam.y+shy);
@@ -1286,19 +1386,28 @@ function fDraw(){var L=FOREST_LEVELS[fLv],lay=L.layout;
   fctx.fillStyle=[L.accent,'#ffd93c','#ffffff'][fl%3];
   fctx.beginPath();fctx.arc(fx3,fy3,4.5,0,7);fctx.fill();}
  fDrawGroundDetail();
+ fDrawCloudShadows();
  fDrawLandmark();
  /* 按 y 排序画树/单词点/玩家，营造前后遮挡 */
  var items=[];
- fTrees.forEach(function(t){if(fVis(t.x,t.y,150))items.push({y:t.y,f:function(){fDrawTree(t.x,t.y,t.r,t.pine);}});});
+ fTrees.forEach(function(t){if(fVis(t.x,t.y,170))items.push({y:t.y,f:function(){
+   fctx.save();fctx.translate(t.x,t.y);
+   fctx.rotate(fReduced?0:Math.sin(fFrame*.03+t.seed*3)*.011+fWind()*.006);
+   fctx.globalAlpha=.8+.2*fDepth(t.y);
+   fDrawTree(0,0,t.r*fDepth(t.y),t.pine);fctx.restore();}});});
  fSpots.forEach(function(s){if(!s.got&&fVis(s.x,s.y,150))items.push({y:s.y+16,f:function(){fDrawSpot(s);}});});
  items.push({y:fChest?fChest.y+16:0,f:function(){fDrawChest();}});
- fBees.forEach(function(b){if(fVis(b.x,b.y,90))items.push({y:b.y+24,f:function(){fDrawBee(b);}});});
+ fBees.forEach(function(b){if(fVis(b.x,b.y,90))items.push({y:b.y+24,f:function(){
+   var bs=.88+.24*fDepth(b.y);fctx.save();fctx.translate(b.x,b.y);fctx.scale(bs,bs);
+   fctx.translate(-b.x,-b.y);fDrawBee(b);fctx.restore();}});});
  items.push({y:fPlayer.y+24,f:function(){
   if(fInvuln>0&&Math.floor(fFrame/4)%2)return;
   var keep={face:egg.face,squash:egg.squash,vx:egg.vx,onGround:egg.onGround,invuln:egg.invuln};
   egg.face=fPlayer.face;egg.squash=0;egg.vx=fPlayer.moving?2:0;egg.onGround=true;egg.invuln=0;
-  fSoftShadow(fPlayer.x,fPlayer.y+16,26,9,.2);
-  var oldCtx=ctx;ctx=fctx;drawEgg(fPlayer.x-22,fPlayer.y-30);ctx=oldCtx;
+  var es=.9+.2*fDepth(fPlayer.y);
+  fSoftShadow(fPlayer.x,fPlayer.y+16,26*es,9*es,.2);
+  var oldCtx=ctx;ctx=fctx;fctx.save();fctx.translate(fPlayer.x,fPlayer.y+16);
+  fctx.scale(es,es);drawEgg(-22,-46);fctx.restore();ctx=oldCtx;
   egg.face=keep.face;egg.squash=keep.squash;egg.vx=keep.vx;egg.onGround=keep.onGround;egg.invuln=keep.invuln;}});
  items.sort(function(a,b){return a.y-b.y;}).forEach(function(it){it.f();});
  fParticles.forEach(function(pt){fctx.globalAlpha=Math.max(0,pt.life/pt.max);
@@ -1311,8 +1420,10 @@ function fDraw(){var L=FOREST_LEVELS[fLv],lay=L.layout;
  fctx.globalAlpha=1;
  fctx.restore();
  /* 仙境光效 */
+ fDrawDepthGrade();
  fDrawFx();
  fDrawAtmosphere();
+ fDrawForeground();
  /* 冲刺体力条 */
  fctx.fillStyle='rgba(255,255,255,.85)';fctx.beginPath();
  fctx.roundRect?fctx.roundRect(W-196,14,182,24,12):fctx.rect(W-196,14,182,24);fctx.fill();
