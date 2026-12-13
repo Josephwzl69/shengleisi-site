@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>圣类思游戏乐园 · 蛋仔大闯关 + 地图森林</title>
-<meta name="description" content="圣类思原创小游戏清单：蛋仔大闯关12关收集星星学单词，地图森林探索地图收集单词，支持输入自己的词表，手机电脑都能玩。">
+<meta name="description" content="圣类思原创小游戏清单：蛋仔大闯关12关收集星星学单词，地图森林12关魔幻仙境探索收集单词，支持输入自己的词表，手机电脑都能玩。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{touch-action:manipulation;overscroll-behavior-y:none}
@@ -19,6 +19,12 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-touc
 .lvbtn{background:#fff;border:2px solid #ffb84d;color:#c25e10;border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px}
 .lvbtn.on{background:#ff9f2e;color:#fff}
 .lvbtn:disabled{opacity:.4;cursor:default}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.fgrid .lvbtn{border-radius:16px;padding:8px 4px;font-size:14px;line-height:1.35}
+.fgrid .lvbtn .ic{display:block;font-size:22px}
+.fgrid .lvbtn .st{display:block;font-size:12px;color:#ffb400;letter-spacing:2px}
+.fgrid .lvbtn.on .st{color:#fff3c4}
+@media(max-width:640px){.fgrid{grid-template-columns:repeat(3,1fr)}}
 .stage{position:relative;border:4px solid #fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(60,120,180,.25);background:#aee3ff}
 canvas{display:block;width:100%;height:auto;touch-action:none}
 .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,251,235,.88);z-index:5;text-align:center;padding:16px}
@@ -86,8 +92,8 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <p>跑一跑、跳一跳，收集星星学单词，12 关冲到终点旗子就过关！</p>
 <button class="bigbtn" id="btnPlayEgg">开始闯关 →</button></div>
 <div class="gamecard"><div class="icon">🌲</div><h2>地图森林</h2>
-<p>摇杆探险大森林：躲蜜蜂、冲刺赶路、连击加分，收集单词树上的英文单词！</p>
-<button class="bigbtn" id="btnPlayForest">进入森林 →</button></div>
+<p>12 关魔幻仙境：桃花源、瑶池、极光冰原、九天云阙……摇杆探险，躲蜜蜂、冲刺连击，收集仙境里的英文单词！</p>
+<button class="bigbtn" id="btnPlayForest">进入仙境 →</button></div>
 </div>
 <p class="hint">以后新游戏都会加进这个清单里，敬请期待！</p>
 </div>
@@ -145,7 +151,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <span class="pill">❤️ <span id="fHudLife">3</span></span>
 <span class="pill">⏱ <span id="fHudTime">0:00</span></span>
 <span class="pill">🔥 连击 <span id="fHudCombo">0</span></span></div>
-<div class="bar" id="fLvBar"></div>
+<div class="fgrid" id="fLvBar"></div>
 <div id="forestWordSlot"></div>
 <div class="stage">
 <canvas id="fcv" width="960" height="540"></canvas>
@@ -609,14 +615,38 @@ function loop(){if(screen==='egg'){step();draw();}else if(screen==='forest'){fSt
    词表与蛋仔共用 slsegg_words；发音复用 WORD_AUDIO + speechSynthesis 兜底；进度独立 key。 */
 var screen='list';
 var fcv=document.getElementById('fcv'),fctx=fcv.getContext('2d');
-var FOREST_WORDS=[['forest','森林'],['tree','树'],['leaf','树叶'],['owl','猫头鹰'],['fox','狐狸'],['river','小河'],
-['mushroom','蘑菇'],['bear','熊'],['camp','露营'],['mountain','山'],['water','水'],['bridge','桥'],
-['green','绿色'],['sun','太阳'],['cloud','云朵'],['rainbow','彩虹'],['fish','鱼'],['turtle','海龟'],
-['duck','鸭子'],['apple','苹果'],['grape','葡萄'],['flower','花'],['grass','草'],['bird','小鸟'],
-['animal','动物'],['stone','石头'],['path','小路'],['wind','风'],['rain','雨'],['seed','种子'],
-['grow','生长'],['star','星星'],['moon','月亮'],['snow','雪'],['winter','冬天'],['happy','开心的']];
-var FOREST_LEVELS=[{name:'森林入口',spots:10,bees:1,beeSp:1.5,par:80,weather:'sun'},{name:'河边小路',spots:12,bees:2,beeSp:1.85,par:100,weather:'rain'},{name:'山顶营地',spots:14,bees:3,beeSp:2.15,par:120,weather:'dusk'}];
+/* 12 关仙境词表（按关分组，顺序即关卡取词顺序；优先复用 WORD_AUDIO 预录音，
+   无录音词走 speechSynthesis 兜底+叮声，与蛋仔自定义词一致） */
+var FOREST_WORDS=[
+/*1桃花源*/['flower','花'],['pink','粉色'],['tree','树'],['river','小河'],['bridge','桥'],['sun','太阳'],['happy','开心的'],['apple','苹果'],['green','绿色'],['dream','梦想'],
+/*2竹林听雨*/['rain','雨'],['leaf','树叶'],['forest','森林'],['water','水'],['bird','小鸟'],['wind','风'],['cloud','云朵'],['mushroom','蘑菇'],['path','小路'],['duck','鸭子'],['tree','树'],
+/*3云海松涛*/['sky','天空'],['mountain','山'],['white','白色'],['fly','飞'],['brave','勇敢的'],['pine','松树'],['mist','云雾'],['cloud','云朵'],['climb','爬'],['strong','强壮的'],['light','光'],
+/*4瑶池仙境*/['lake','湖'],['lotus','荷花'],['fish','鱼'],['pearl','珍珠'],['turtle','海龟'],['duck','鸭子'],['rainbow','彩虹'],['blue','蓝色'],['swim','游泳'],['moon','月亮'],['boat','小船'],['magic','魔法'],
+/*5枫林晚霞*/['maple','枫树'],['red','红色'],['orange','橙色'],['yellow','黄色'],['fox','狐狸'],['owl','猫头鹰'],['camp','露营'],['sun','太阳'],['smile','微笑'],['friend','朋友'],['dance','跳舞'],['music','音乐'],
+/*6雪山温泉*/['snow','雪'],['ice','冰'],['cold','寒冷的'],['winter','冬天'],['snowman','雪人'],['scarf','围巾'],['ski','滑雪'],['hot','炎热的'],['bear','熊'],['seed','种子'],['grow','生长'],['super','超棒的'],
+/*7星河瀑布*/['star','星星'],['night','夜晚'],['waterfall','瀑布'],['wave','海浪'],['shine','闪耀'],['wish','愿望'],['purple','紫色'],['gold','金色的'],['treasure','宝藏'],['hero','英雄'],['jump','跳'],['run','跑'],['happy','开心的'],
+/*8月宫桂林*/['osmanthus','桂花'],['sweet','甜的'],['cake','蛋糕'],['grape','葡萄'],['queen','王后'],['castle','城堡'],['crown','王冠'],['gift','礼物'],['party','派对'],['balloon','气球'],['swing','秋千'],['slide','滑梯'],['celebrate','庆祝'],
+/*9极光冰原*/['aurora','极光'],['ice','冰'],['penguin','企鹅'],['seal','海豹'],['whale','鲸鱼'],['sea','大海'],['shell','贝壳'],['color','颜色'],['rainbow','彩虹'],['fly','飞'],['champion','冠军'],['trophy','奖杯'],['winner','胜利者'],['king','国王'],
+/*10凤凰梧桐*/['phoenix','凤凰'],['fire','火'],['wing','翅膀'],['sky','天空'],['animal','动物'],['green','绿色'],['candy','糖果'],['cookie','饼干'],['juice','果汁'],['town','小镇'],['shop','商店'],['park','公园'],['wheel','摩天轮'],['ball','球'],
+/*11海底龙宫*/['dragon','龙'],['coral','珊瑚'],['oasis','绿洲'],['palm','棕榈树'],['camel','骆驼'],['cactus','仙人掌'],['desert','沙漠'],['sand','沙子'],['pyramid','金字塔'],['farm','农场'],['cow','奶牛'],['pig','小猪'],['chicken','小鸡'],['carrot','胡萝卜'],['pumpkin','南瓜'],
+/*12九天云阙*/['heaven','天堂'],['cloud','云朵'],['rainbow','彩虹'],['magic','魔法'],['dream','梦想'],['star','星星'],['moon','月亮'],['sun','太阳'],['king','国王'],['queen','王后'],['castle','城堡'],['treasure','宝藏'],['champion','冠军'],['trophy','奖杯'],['celebrate','庆祝'],['winner','胜利者']];
+/* 12 关魔幻仙境：古装仙侠+森林+自然奇观，Canvas 程序化绘制、无外部素材。
+   layout: riverV竖河/仙桥 riverH横河/石阶桥 lake湖泊/石阶汀步；fx 光效；deco 装饰树种 */
+var FOREST_LEVELS=[
+{name:'桃花源入口',icon:'🌸',spots:10,bees:1,beeSp:1.5,par:80,fx:'petals',deco:'peach',layout:{t:'riverV',x:760,w:90,bridgeY:430,bridgeH:110},bg:['#ffd9e8','#fff3e0'],ground:'#a8dd9a',path:'#f7e3c0',water:'#7fd4e8',accent:'#ff7eb6',tree:'#ff9ec4',tree2:'#ffc7dd'},
+{name:'竹林听雨',icon:'🎋',spots:11,bees:1,beeSp:1.65,par:90,fx:'rain',deco:'bamboo',layout:{t:'riverV',x:700,w:80,bridgeY:180,bridgeH:104},bg:['#bfe3d0','#e6f7ec'],ground:'#8fce9e',path:'#e8dcb8',water:'#6fc3d8',accent:'#2e9e6b',tree:'#3fae6a',tree2:'#7ed3a0'},
+{name:'云海松涛',icon:'☁️',spots:11,bees:2,beeSp:1.8,par:90,fx:'mist',deco:'pine',layout:{t:'lake',cx:800,cy:500,rx:300,ry:240,bridgeY:452,bridgeH:96},bg:['#cfe8ff','#ffffff'],ground:'#9fd8b4',path:'#f2e8cc',water:'#8fd0f0',accent:'#4da3ff',tree:'#2e7d46',tree2:'#57b25e'},
+{name:'瑶池仙境',icon:'🪷',spots:12,bees:2,beeSp:1.9,par:100,fx:'sparkle',deco:'lotus',layout:{t:'lake',cx:800,cy:500,rx:360,ry:280,bridgeY:452,bridgeH:96},bg:['#d8f2ff','#fff0f6'],ground:'#a5e0c0',path:'#f7ecd2',water:'#5ec8e8',accent:'#ff7eb6',tree:'#3e9b4f',tree2:'#7ed3a0'},
+{name:'枫林晚霞',icon:'🍁',spots:12,bees:2,beeSp:2.0,par:100,fx:'leaves',deco:'maple',layout:{t:'riverV',x:820,w:86,bridgeY:660,bridgeH:108},bg:['#ffd9a8','#ffe9d6'],ground:'#c9d68a',path:'#f2ddae',water:'#7fc8e0',accent:'#e86a17',tree:'#e85d3d',tree2:'#f28c3d'},
+{name:'雪山温泉',icon:'♨️',spots:12,bees:3,beeSp:2.05,par:100,fx:'snow',deco:'snowpine',layout:{t:'lake',cx:820,cy:480,rx:320,ry:250,bridgeY:432,bridgeH:96},bg:['#dceeff','#ffffff'],ground:'#e8f4fc',path:'#d8e8f2',water:'#9fd8f0',accent:'#4da3ff',tree:'#3a7d8c',tree2:'#bfe3f2'},
+{name:'星河瀑布',icon:'🌌',spots:13,bees:3,beeSp:2.15,par:110,fx:'stars',deco:'pine',layout:{t:'riverH',y:440,h:92,bridgeX:700,bridgeW:120},bg:['#3b3f7a','#8fa3e8'],ground:'#5f7fb8',path:'#a8b8e0',water:'#7ec8f0',accent:'#ffd93c',tree:'#2e5d7d',tree2:'#4da3c8'},
+{name:'月宫桂林',icon:'🌕',spots:13,bees:3,beeSp:2.25,par:110,fx:'firefly',deco:'osmanthus',layout:{t:'lake',cx:780,cy:520,rx:330,ry:260,bridgeY:472,bridgeH:96},bg:['#2e3260','#7d8fe8'],ground:'#4f7d6b',path:'#c9c2a8',water:'#5e9fd8',accent:'#ffd93c',tree:'#2e6b4f',tree2:'#57a86b'},
+{name:'极光冰原',icon:'🌠',spots:14,bees:3,beeSp:2.35,par:120,fx:'aurora',deco:'icepine',layout:{t:'riverV',x:760,w:110,bridgeY:430,bridgeH:112},bg:['#16264a','#3d6b8c'],ground:'#d8ecf7',path:'#b8d8ea',water:'#7ec8e8',accent:'#5ef2c8',tree:'#2e6b7d',tree2:'#9fd8e8'},
+{name:'凤凰梧桐',icon:'🔥',spots:14,bees:4,beeSp:2.4,par:120,fx:'embers',deco:'wutong',layout:{t:'riverH',y:470,h:84,bridgeX:1080,bridgeW:120},bg:['#ffe0c2','#fff3e0'],ground:'#b8d68a',path:'#f2ddae',water:'#f2a65e',accent:'#e85d17',tree:'#d97c2e',tree2:'#f2b84d'},
+{name:'海底龙宫',icon:'🐉',spots:15,bees:4,beeSp:2.5,par:130,fx:'bubbles',deco:'coral',layout:{t:'lake',cx:800,cy:500,rx:430,ry:320,bridgeY:452,bridgeH:96},bg:['#1e6b9e','#7fd4f7'],ground:'#8fd8c8',path:'#f2e3b8',water:'#2e9fd8',accent:'#ff7e9e',tree:'#ff8fa8',tree2:'#ffb84d'},
+{name:'九天云阙',icon:'🏯',spots:16,bees:4,beeSp:2.6,par:140,fx:'shooting',deco:'cloudtree',layout:{t:'riverV',x:760,w:96,bridgeY:430,bridgeH:112},bg:['#ffe9f2','#e8f6ff'],ground:'#cdeecf',path:'#ffffff',water:'#a8c8f0',accent:'#ffb84d',tree:'#ff9ec4',tree2:'#ffd93c'}];
 var FMAP={w:1600,h:1000,riverX:760,riverW:90,bridgeY:430,bridgeH:110};
+var fReduced=false;try{fReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 var fSave={unlock:1,best:{}};
 try{var fs=JSON.parse(localStorage.getItem('slsforest_progress')||'null');if(fs&&fs.unlock)fSave=fs;}catch(e){}
 if(fSave.unlock>FOREST_LEVELS.length)fSave.unlock=FOREST_LEVELS.length;if(!fSave.best)fSave.best={};
@@ -627,30 +657,42 @@ var fBees=[],fParticles=[],fFloats=[],fChest=null;
 var joyVec={x:0,y:0,mag:0,active:false,id:null};
 var fPlayer={x:120,y:500,face:1,moving:false};
 var fSpots=[],fTrees=[],fCam={x:0,y:0};
-function fWordFor(lvIdx,idx){if(usingMy())return myWords[(lvIdx*10+idx)%myWords.length];
- var off=0;for(var i=0;i<lvIdx;i++)off+=FOREST_LEVELS[i].spots;
+function fWordFor(lvIdx,idx){var off=0;
+ for(var i=0;i<lvIdx;i++)off+=FOREST_LEVELS[i].spots;
+ if(usingMy())return myWords[(off+idx)%myWords.length];
  return FOREST_WORDS[(off+idx)%FOREST_WORDS.length];}
+function fLayout(){return FOREST_LEVELS[fLv].layout;}
+/* 水域判定（带边距）：单词点/装饰树避水，碰撞另算桥面 */
+function fInWater(x,y,m){var L=fLayout();m=m||0;
+ if(L.t==='riverV')return x>L.x-m&&x<L.x+L.w+m;
+ if(L.t==='riverH')return y>L.y-m&&y<L.y+L.h+m;
+ if(L.t==='lake'){var dx=(x-L.cx)/(L.rx+m),dy=(y-L.cy)/(L.ry+m);return dx*dx+dy*dy<1;}
+ return false;}
 function fSeedRand(seed){var s=seed;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
 function fBuildMap(i){var rnd=fSeedRand(1234+i*777),L=FOREST_LEVELS[i];
- /* 单词点：左右两岸错落分布，避开河流与出生点 */
+ /* 单词点：全图错落分布，避开水域/桥面外水边与出生点，间距随词量收紧 */
  fSpots=[];var kinds=['tree','sign','chest'];
- for(var k=0;k<L.spots;k++){var side=k%2,x,y,tries=0;
-  do{x=side?950+rnd()*560:110+rnd()*560;y=110+rnd()*780;tries++;}
-  while(tries<40&&fSpots.some(function(s){var dx=s.x-x,dy=s.y-y;return dx*dx+dy*dy<150*150;}));
+ var minD=L.spots>13?128:148;
+ for(var k=0;k<L.spots;k++){var x=120,y=500,tries=0;
+  do{x=100+rnd()*1400;y=100+rnd()*800;tries++;}
+  while(tries<90&&(fInWater(x,y,26)||(Math.abs(x-120)<150&&Math.abs(y-500)<150)
+   ||fSpots.some(function(s){var dx=s.x-x,dy=s.y-y;return dx*dx+dy*dy<minD*minD;})));
   var w=fWordFor(i,k);
   fSpots.push({x:x,y:y,en:w[0],zh:w[1]||'',kind:kinds[k%3],got:false,bob:rnd()*6});}
- /* 装饰树：避开单词点、河流、桥与出生点 */
- fTrees=[];var n=34+i*8;
+ /* 装饰树：避开单词点、水域与出生点 */
+ fTrees=[];var n=30+i*2;
  for(var t=0;t<n;t++){var tx=60+rnd()*1480,ty=70+rnd()*860;
-  if(tx>FMAP.riverX-50&&tx<FMAP.riverX+FMAP.riverW+50)continue;
+  if(fInWater(tx,ty,34))continue;
   if(Math.abs(tx-120)<110&&Math.abs(ty-500)<110)continue;
   if(fSpots.some(function(s){var dx=s.x-tx,dy=s.y-ty;return dx*dx+dy*dy<105*105;}))continue;
-  fTrees.push({x:tx,y:ty,r:24+rnd()*14,pine:rnd()<.5});}
+  fTrees.push({x:tx,y:ty,r:24+rnd()*14,pine:rnd()<.5,seed:rnd()*10});}
  /* 隐藏宝箱：藏在地图角落，靠近才发光，找到 +300 分（不影响过关） */
- var chestPos=[[1480,880],[140,880],[1480,120]][i]||[1480,880];
- fChest={x:chestPos[0],y:chestPos[1],got:false};
+ var chestPos=[[1480,880],[140,880],[1480,120],[140,120]];
+ var cp=chestPos[i%4];
+ if(fInWater(cp[0],cp[1],30))cp=[1480,880];
+ fChest={x:cp[0],y:cp[1],got:false};
  /* 巡逻小蜜蜂：平时绕圈巡逻，玩家靠近就追过来（碰到扣心，不恐怖） */
- var beeHomes=[[1100,300],[500,760],[1300,720]];
+ var beeHomes=[[1100,300],[500,760],[1300,720],[420,260]];
  fBees=[];for(var bi=0;bi<L.bees;bi++){var bh=beeHomes[bi%beeHomes.length];
   fBees.push({x:bh[0],y:bh[1],hx:bh[0],hy:bh[1],phase:bi*2.1,sp:L.beeSp,chasing:false});}
  fParticles=[];fFloats=[];}
@@ -662,7 +704,11 @@ function fHud(){$('fHudLv').textContent='第 '+(fLv+1)+' 关 · '+FOREST_LEVELS[
 function fBuildLvBar(){var bar=$('fLvBar');bar.innerHTML='';
  FOREST_LEVELS.forEach(function(L,i){var b=document.createElement('button');
   b.className='lvbtn'+(i===fLv?' on':'');
-  b.textContent='第 '+(i+1)+' 关 '+L.name+(fSave.best[i]?(' '+'★'.repeat(fSave.best[i])):'');
+  var ic=document.createElement('span');ic.className='ic';ic.textContent=L.icon;
+  var nm=document.createElement('span');nm.textContent=(i+1)+'. '+L.name;
+  var st=document.createElement('span');st.className='st';
+  st.textContent=fSave.best[i]?('★'.repeat(fSave.best[i])+'☆'.repeat(3-fSave.best[i])):'☆☆☆';
+  b.appendChild(ic);b.appendChild(nm);b.appendChild(st);
   b.disabled=i>=fSave.unlock;b.onclick=function(){startForest(i);};bar.appendChild(b);});}
 function startForest(i){fLv=i;fScore=0;fGot=0;fTotal=FOREST_LEVELS[i].spots;
  fLife=3;fInvuln=0;fTime=0;fCombo=0;fComboTimer=0;fMaxCombo=0;fShake=0;fDashEnergy=100;
@@ -680,7 +726,7 @@ function fFinish(){fFinished=true;fPlaying=false;var st=fStarsFor();
  if(!fSave.best[fLv]||st>fSave.best[fLv])fSave.best[fLv]=st;
  if(fLv+2>fSave.unlock&&fLv+1<FOREST_LEVELS.length)fSave.unlock=fLv+2;fPersist();fBuildLvBar();
  showWord('great','太棒了');
- $('fOvTitle').textContent=fLv>=FOREST_LEVELS.length-1?'🏆 地图森林全通关，你是森林小探险家！':'收集完成！🎉';
+ $('fOvTitle').textContent=fLv>=FOREST_LEVELS.length-1?'🏆 十二仙境全通关，你是仙境小探险家！':('「'+FOREST_LEVELS[fLv].name+'」收集完成！🎉');
  $('fOvStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
  $('fOvText').textContent='收集单词 '+fGot+'/'+fTotal+'，用时 '+fFmtTime(fTime)+'，最高连击 '+fMaxCombo
   +'，得分 '+fScore+' 分。'+(st<3?'跑快一点、少被蜜蜂碰到，就能拿三星哦！':'又快又稳，太厉害了！');
@@ -702,10 +748,14 @@ function fSting(b){if(!fPlaying||fInvuln>0)return;
   $('fOverlay').className='overlay show';}}
 function fCollide(nx,ny){
  if(nx<40||nx>FMAP.w-40||ny<60||ny>FMAP.h-30)return true;
- /* 河流：只能从桥上过 */
- if(nx>FMAP.riverX&&nx<FMAP.riverX+FMAP.riverW&&!(ny>FMAP.bridgeY&&ny<FMAP.bridgeY+FMAP.bridgeH))return true;
- for(var i=0;i<fTrees.length;i++){var t=fTrees[i],dx=nx-t.x,dy=ny-(t.y+8);
-  if(dx*dx+dy*dy<(t.r*.62)*(t.r*.62))return true;}
+ var L=fLayout();
+ /* 水域：只能从桥/石阶汀步上过 */
+ if(L.t==='riverV'&&nx>L.x&&nx<L.x+L.w&&!(ny>L.bridgeY&&ny<L.bridgeY+L.bridgeH))return true;
+ if(L.t==='riverH'&&ny>L.y&&ny<L.y+L.h&&!(nx>L.bridgeX&&nx<L.bridgeX+L.bridgeW))return true;
+ if(L.t==='lake'){var dx=(nx-L.cx)/L.rx,dy=(ny-L.cy)/L.ry;
+  if(dx*dx+dy*dy<1&&!(ny>L.bridgeY&&ny<L.bridgeY+L.bridgeH))return true;}
+ for(var i=0;i<fTrees.length;i++){var t=fTrees[i],tdx=nx-t.x,tdy=ny-(t.y+8);
+  if(tdx*tdx+tdy*tdy<(t.r*.62)*(t.r*.62))return true;}
  return false;}
 function fStep(){fFrame++;
  if(wordTimer>0&&--wordTimer===0)$('wordpop').className='wordpop';
@@ -758,17 +808,43 @@ function fStep(){fFrame++;
    fHud();showWord('treasure','宝藏');}}
  fCam.x=Math.max(0,Math.min(FMAP.w-W,fPlayer.x-W/2));
  fCam.y=Math.max(0,Math.min(FMAP.h-H,fPlayer.y-H/2));}
-function fDrawTree(x,y,r,pine){fctx.fillStyle='rgba(0,0,0,.13)';
+function fDrawTree(x,y,r,pine){var L=FOREST_LEVELS[fLv];
+ fctx.fillStyle='rgba(0,0,0,.13)';
  fctx.beginPath();fctx.ellipse(x,y+10,r*.8,r*.28,0,0,7);fctx.fill();
- fctx.fillStyle='#8a5a33';fctx.fillRect(x-5,y-6,10,18);
- if(pine){fctx.fillStyle='#2e7d46';
+ if(L.deco==='bamboo'){ /* 竹林：三竿竹+竹叶 */
+  [-12,0,12].forEach(function(off,bi){var h=r*(2.1+bi*.35);
+   fctx.fillStyle=bi===1?'#3fae6a':'#57c47e';fctx.fillRect(x+off-4,y-h,8,h+14);
+   fctx.fillStyle='rgba(255,255,255,.5)';
+   for(var seg=1;seg<5;seg++)fctx.fillRect(x+off-4,y-h+seg*h/5,8,3);
+   fctx.strokeStyle='#2e9e6b';fctx.lineWidth=3;
+   for(var lf=0;lf<4;lf++){fctx.beginPath();fctx.moveTo(x+off,y-h+8+lf*14);
+    fctx.quadraticCurveTo(x+off+(lf%2?26:-26),y-h+2+lf*14,x+off+(lf%2?34:-34),y-h+16+lf*14);fctx.stroke();}});
+  return;}
+ if(L.deco==='coral'){ /* 珊瑚丛 */
+  fctx.strokeStyle=L.tree;fctx.lineWidth=9;fctx.lineCap='round';
+  [[0,-r*1.5],[-r*.7,-r], [r*.7,-r*1.1]].forEach(function(t){
+   fctx.beginPath();fctx.moveTo(x,y+8);fctx.quadraticCurveTo(x+t[0]*.4,y+t[1]*.6,x+t[0],y+t[1]);fctx.stroke();
+   fctx.fillStyle=L.tree2;fctx.beginPath();fctx.arc(x+t[0],y+t[1],8,0,7);fctx.fill();});
+  return;}
+ fctx.fillStyle=L.deco==='cloudtree'?'#c9a86a':'#8a5a33';fctx.fillRect(x-5,y-6,10,18);
+ if(pine||L.deco==='pine'||L.deco==='snowpine'||L.deco==='icepine'){
+  fctx.fillStyle=L.tree;
   [[0,-r*1.9,r*.62],[0,-r*1.35,r*.85],[0,-r*.8,r*1.05]].forEach(function(t){
    fctx.beginPath();fctx.moveTo(x+t[0],y+t[1]-r*.7);fctx.lineTo(x-t[2],y+t[1]+r*.55);
-   fctx.lineTo(x+t[2],y+t[1]+r*.55);fctx.fill();});}
- else{fctx.fillStyle='#3e9b4f';
+   fctx.lineTo(x+t[2],y+t[1]+r*.55);fctx.fill();});
+  if(L.deco==='snowpine'||L.deco==='icepine'){fctx.fillStyle='rgba(255,255,255,.92)';
+   fctx.beginPath();fctx.moveTo(x,y-r*2.55);fctx.lineTo(x-r*.34,y-r*2.05);fctx.lineTo(x+r*.34,y-r*2.05);fctx.fill();}
+ }else{
+  fctx.fillStyle=L.tree;
   [[0,-r*1.25,r*.95],[-r*.62,-r*.85,r*.66],[r*.62,-r*.85,r*.66]].forEach(function(t){
    fctx.beginPath();fctx.arc(x+t[0],y+t[1],t[2],0,7);fctx.fill();});
-  fctx.fillStyle='#57b25e';fctx.beginPath();fctx.arc(x-r*.3,y-r*1.45,r*.5,0,7);fctx.fill();}}
+  fctx.fillStyle=L.tree2;fctx.beginPath();fctx.arc(x-r*.3,y-r*1.45,r*.5,0,7);fctx.fill();
+  /* 主题点缀：桃花/枫叶/桂花/梧桐果/祥云金边 */
+  var dot=L.deco==='peach'?'#fff0f6':L.deco==='maple'?'#ffd93c':L.deco==='osmanthus'?'#ffd93c':
+   L.deco==='wutong'?'#ff5964':L.deco==='cloudtree'?'#ffffff':null;
+  if(dot){fctx.fillStyle=dot;
+   [[-.5,-1.5],[.45,-1.65],[.1,-1.05],[-.75,-.95],[.8,-1]].forEach(function(a){
+    fctx.beginPath();fctx.arc(x+a[0]*r,y+a[1]*r,4.2,0,7);fctx.fill();});}}}
 function fDrawSpot(s){var y=s.y+Math.sin(fFrame*.06+s.bob)*4;
  fctx.fillStyle='rgba(255,220,90,.4)';fctx.beginPath();fctx.arc(s.x,s.y,40+Math.sin(fFrame*.08+s.bob)*5,0,7);fctx.fill();
  if(s.kind==='tree'){fDrawTree(s.x,s.y+16,30,false);
@@ -808,36 +884,181 @@ function fDrawChest(){if(!fChest||fChest.got)return;
   fctx.fillStyle='#ffd93c';fctx.fillRect(fChest.x-24,fChest.y-13,48,6);fctx.fillRect(fChest.x-5,fChest.y-13,10,16);
   fctx.font='bold 16px system-ui';fctx.textAlign='center';fctx.fillStyle='#c25e10';
   fctx.fillText('?',fChest.x,fChest.y-42);}}
-function fDraw(){fFrame=fFrame; /* fStep 已推进帧 */
- var g=fctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8fd694');g.addColorStop(1,'#c9f0c0');
+/* 仙境地标：每关一处标志性景致（程序化绘制） */
+function fDrawLandmark(){var L=FOREST_LEVELS[fLv],d=L.deco;
+ if(d==='peach'||d==='osmanthus'||d==='cloudtree'){ /* 仙门牌坊（出生点旁） */
+  var gx=210,gy=430;fctx.fillStyle='#a5672e';
+  fctx.fillRect(gx-58,gy-92,13,104);fctx.fillRect(gx+45,gy-92,13,104);
+  fctx.fillStyle='#c98d4b';fctx.fillRect(gx-76,gy-118,152,16);fctx.fillRect(gx-62,gy-92,124,11);
+  fctx.fillStyle='#8a5a33';fctx.beginPath();
+  fctx.moveTo(gx-86,gy-118);fctx.quadraticCurveTo(gx,gy-146,gx+86,gy-118);
+  fctx.lineTo(gx+70,gy-106);fctx.quadraticCurveTo(gx,gy-128,gx-70,gy-106);fctx.fill();
+  fctx.fillStyle='#fff8e8';fctx.fillRect(gx-40,gy-88,80,26);
+  fctx.fillStyle='#c25e10';fctx.font='bold 17px system-ui';fctx.textAlign='center';
+  fctx.fillText(L.name,gx,gy-69);}
+ if(d==='lotus'||d==='coral'){ /* 湖心亭 / 龙宫门楼（汀步中点上方） */
+  var px=L.layout.cx,py=L.layout.bridgeY-58;
+  fctx.fillStyle=d==='coral'?'#e85d7d':'#a5672e';
+  fctx.fillRect(px-52,py-6,11,58);fctx.fillRect(px+41,py-6,11,58);
+  fctx.fillStyle=d==='coral'?'#ff8fa8':'#c98d4b';fctx.fillRect(px-66,py-24,132,14);
+  fctx.fillStyle=d==='coral'?'#c93d63':'#8a5a33';fctx.beginPath();
+  fctx.moveTo(px-78,py-24);fctx.quadraticCurveTo(px,py-58,px+78,py-24);
+  fctx.lineTo(px+58,py-14);fctx.quadraticCurveTo(px,py-40,px-58,py-14);fctx.fill();
+  fctx.fillStyle='#ffd93c';fctx.beginPath();fctx.arc(px,py-52,7,0,7);fctx.fill();
+  if(d==='coral'){fctx.font='30px system-ui';fctx.textAlign='center';fctx.fillText('🐉',px,py+34);}}
+ if(FOREST_LEVELS[fLv].fx==='stars'){ /* 星河瀑布：横河上方瀑布帘 */
+  var wx=L.layout.bridgeX+L.layout.bridgeW/2;
+  var wg=fctx.createLinearGradient(0,120,0,L.layout.y);
+  wg.addColorStop(0,'rgba(190,230,255,.95)');wg.addColorStop(1,'rgba(126,200,240,.75)');
+  fctx.fillStyle=wg;fctx.fillRect(wx-46,120,92,L.layout.y-120);
+  fctx.strokeStyle='rgba(255,255,255,.8)';fctx.lineWidth=3;
+  for(var wl=0;wl<6;wl++){var lx=wx-36+wl*15;
+   fctx.beginPath();fctx.moveTo(lx,130);
+   fctx.lineTo(lx,130+((fFrame*7+wl*53)%(L.layout.y-150)));fctx.stroke();}
+  fctx.fillStyle='rgba(255,255,255,.85)';
+  for(var sp=0;sp<8;sp++){fctx.beginPath();
+   fctx.arc(wx-40+sp*12,L.layout.y+6+Math.sin(fFrame*.3+sp)*4,7,0,7);fctx.fill();}}
+ if(L.fx==='firefly'){ /* 月宫明月（世界坐标右上） */
+  fctx.fillStyle='rgba(255,243,196,.35)';fctx.beginPath();fctx.arc(1380,150,86,0,7);fctx.fill();
+  fctx.fillStyle='#fff3c4';fctx.beginPath();fctx.arc(1380,150,58,0,7);fctx.fill();
+  fctx.fillStyle='rgba(230,205,140,.7)';
+  [[-18,-10,10],[16,14,8],[4,-26,6]].forEach(function(c){
+   fctx.beginPath();fctx.arc(1380+c[0],150+c[1],c[2],0,7);fctx.fill();});}}
+/* 屏幕光效：花瓣/雨/云雾/雪/星/萤火/极光/火星/气泡/流星（数量受控，reduced-motion 减半且慢） */
+function fDrawFx(){var L=FOREST_LEVELS[fLv],fx=L.fx;
+ var n=fReduced?18:38,sp=fReduced?.35:1,t=fFrame*sp;
+ if(fx==='aurora'){ /* 北极光：三条流动光带 */
+  var bands=[['rgba(94,242,200,',70],['rgba(126,200,240,',118],['rgba(196,140,255,',166]];
+  bands.forEach(function(bd,bi){
+   fctx.beginPath();fctx.moveTo(0,bd[1]);
+   for(var x=0;x<=W;x+=48)
+    fctx.lineTo(x,bd[1]+Math.sin(x*.006+t*.02+bi*1.7)*30+Math.sin(x*.017-t*.013+bi)*12);
+   for(var x2=W;x2>=0;x2-=48)
+    fctx.lineTo(x2,bd[1]+86+Math.sin(x2*.006+t*.02+bi*1.7)*30);
+   fctx.closePath();
+   var ag=fctx.createLinearGradient(0,bd[1]-40,0,bd[1]+130);
+   ag.addColorStop(0,bd[0]+'0)');ag.addColorStop(.45,bd[0]+'.42)');ag.addColorStop(1,bd[0]+'0)');
+   fctx.fillStyle=ag;fctx.fill();});
+  for(var st=0;st<46;st++){var sx=(st*173)%W,sy=(st*97)%240;
+   fctx.globalAlpha=.35+.65*Math.abs(Math.sin(t*.05+st));
+   fctx.fillStyle='#fff';fctx.beginPath();fctx.arc(sx,sy,1.8,0,7);fctx.fill();}
+  fctx.globalAlpha=1;return;}
+ if(fx==='shooting'){for(var st2=0;st2<40;st2++){
+   fctx.globalAlpha=.3+.7*Math.abs(Math.sin(t*.04+st2*1.3));
+   fctx.fillStyle='#fff';fctx.beginPath();fctx.arc((st2*211)%W,(st2*83)%260,1.7,0,7);fctx.fill();}
+  fctx.globalAlpha=1;
+  var cyc=(t%260)/260;if(cyc<.4){var mx=W*.15+cyc*W*1.6,my=40+cyc*230;
+   var mg=fctx.createLinearGradient(mx,my,mx-110,my-44);
+   mg.addColorStop(0,'rgba(255,255,255,.95)');mg.addColorStop(1,'rgba(255,255,255,0)');
+   fctx.strokeStyle=mg;fctx.lineWidth=3.4;fctx.beginPath();
+   fctx.moveTo(mx,my);fctx.lineTo(mx-110,my-44);fctx.stroke();}return;}
+ if(fx==='rain'){fctx.strokeStyle='rgba(90,150,220,.55)';fctx.lineWidth=2.4;fctx.beginPath();
+  for(var rn=0;rn<n+32;rn++){var rx=(rn*149+t*7)%W,ry=(rn*97+t*15)%H;
+   fctx.moveTo(rx,ry);fctx.lineTo(rx-5,ry+17);}fctx.stroke();
+  fctx.fillStyle='rgba(70,110,160,.12)';fctx.fillRect(0,0,W,H);return;}
+ if(fx==='mist'){for(var mi=0;mi<7;mi++){
+   var mx2=((mi*317+t*(.5+mi*.14))%(W+420))-210,my2=70+mi*64;
+   var mgrad=fctx.createRadialGradient(mx2,my2,10,mx2,my2,190);
+   mgrad.addColorStop(0,'rgba(255,255,255,.5)');mgrad.addColorStop(1,'rgba(255,255,255,0)');
+   fctx.fillStyle=mgrad;fctx.beginPath();fctx.ellipse(mx2,my2,200,44,0,0,7);fctx.fill();}return;}
+ for(var i=0;i<n;i++){var seed=i*137.5;
+  var fx2,fy2;
+  if(fx==='bubbles'){fx2=(seed*7+Math.sin(t*.04+i)*22)%W;fy2=H-((seed*3+t*(1.1+(i%4)*.3))%(H+40));}
+  else if(fx==='embers'){fx2=(seed*7+Math.sin(t*.05+i)*30)%W;fy2=H-((seed*3+t*(.9+(i%4)*.35))%(H+40));}
+  else if(fx==='firefly'){fx2=(i*211+Math.sin(t*.03+i)*40)%W;fy2=(i*131+Math.cos(t*.04+i*1.7)*30)%H;}
+  else if(fx==='stars'){fx2=(i*173)%W;fy2=(i*97)%(H*.62);}
+  else{fx2=(seed*7+t*(1+(i%3)*.5)+Math.sin(t*.05+i)*26)%(W+40)-20;
+   fy2=(seed*3+t*(fx==='snow'?1.2:1.7))%(H+40)-20;}
+  if(fx==='petals'||fx==='leaves'){fctx.save();fctx.translate(fx2,fy2);
+   fctx.rotate(t*.06+i);fctx.fillStyle=fx==='petals'?'rgba(255,158,196,.9)':'rgba(232,106,23,.9)';
+   fctx.beginPath();fctx.ellipse(0,0,7,4,0,0,7);fctx.fill();fctx.restore();}
+  else if(fx==='snow'){fctx.fillStyle='rgba(255,255,255,.95)';
+   fctx.beginPath();fctx.arc(fx2,fy2,2.6+(i%3),0,7);fctx.fill();}
+  else if(fx==='bubbles'){fctx.strokeStyle='rgba(255,255,255,.75)';fctx.lineWidth=1.8;
+   fctx.beginPath();fctx.arc(fx2,fy2,4+(i%4)*2,0,7);fctx.stroke();}
+  else if(fx==='embers'){fctx.globalAlpha=.5+.5*Math.abs(Math.sin(t*.09+i));
+   fctx.fillStyle='#ffb84d';fctx.beginPath();fctx.arc(fx2,fy2,3,0,7);fctx.fill();fctx.globalAlpha=1;}
+  else if(fx==='firefly'||fx==='stars'||fx==='sparkle'){
+   fctx.globalAlpha=.3+.7*Math.abs(Math.sin(t*.07+i));
+   fctx.fillStyle=fx==='sparkle'?'#ffffff':'#ffe98a';
+   fctx.beginPath();fctx.arc(fx2,fy2,fx==='stars'?2:3,0,7);fctx.fill();fctx.globalAlpha=1;}}
+ if(fx==='stars'||fx==='firefly'){fctx.fillStyle='rgba(30,34,80,.18)';fctx.fillRect(0,0,W,H);}}
+function fDraw(){var L=FOREST_LEVELS[fLv],lay=L.layout;
+ var g=fctx.createLinearGradient(0,0,0,H);g.addColorStop(0,L.bg[0]);g.addColorStop(1,L.bg[1]);
  fctx.fillStyle=g;fctx.fillRect(0,0,W,H);
  fctx.save();
  var shx=fShake>.4?(Math.random()-.5)*fShake:0,shy=fShake>.4?(Math.random()-.5)*fShake:0;
  fctx.translate(-fCam.x+shx,-fCam.y+shy);
- /* 草地斑块 */
+ /* 地面 */
+ fctx.fillStyle=L.ground;fctx.fillRect(0,0,FMAP.w,FMAP.h);
  fctx.fillStyle='rgba(255,255,255,.16)';
  for(var i=0;i<40;i++){var gx=(i*397)%FMAP.w,gy=(i*263)%FMAP.h;
   fctx.beginPath();fctx.ellipse(gx,gy,70,26,0,0,7);fctx.fill();}
- /* 小路：出生点→桥→右岸 */
- fctx.strokeStyle='#ecd9a8';fctx.lineWidth=54;fctx.lineCap='round';
- fctx.beginPath();fctx.moveTo(60,500);fctx.quadraticCurveTo(430,470,FMAP.riverX,485);
- fctx.lineTo(FMAP.riverX+FMAP.riverW,485);fctx.quadraticCurveTo(1180,500,1540,470);fctx.stroke();
- /* 河流 */
- fctx.fillStyle='#5ec8e8';fctx.fillRect(FMAP.riverX,0,FMAP.riverW,FMAP.h);
+ /* 仙路：出生点→桥/汀步→对岸 */
+ fctx.strokeStyle=L.path;fctx.lineWidth=54;fctx.lineCap='round';
+ var roadY=lay.t==='riverH'?null:(lay.bridgeY+lay.bridgeH/2);
+ fctx.beginPath();
+ if(lay.t==='riverH'){var roadX=lay.bridgeX+lay.bridgeW/2;
+  fctx.moveTo(120,940);fctx.quadraticCurveTo(300,700,roadX,lay.y+lay.h);
+  fctx.lineTo(roadX,lay.y);fctx.quadraticCurveTo(roadX+220,240,1480,180);}
+ else{fctx.moveTo(60,500);fctx.quadraticCurveTo(430,roadY-16,
+   lay.t==='lake'?lay.cx-lay.rx:lay.x,roadY);
+  fctx.lineTo(lay.t==='lake'?lay.cx+lay.rx:lay.x+lay.w,roadY);
+  fctx.quadraticCurveTo(1180,roadY+16,1540,roadY-14);}
+ fctx.stroke();
+ /* 水域 */
+ fctx.fillStyle=L.water;
+ if(lay.t==='riverV')fctx.fillRect(lay.x,0,lay.w,FMAP.h);
+ else if(lay.t==='riverH')fctx.fillRect(0,lay.y,FMAP.w,lay.h);
+ else if(lay.t==='lake'){fctx.beginPath();fctx.ellipse(lay.cx,lay.cy,lay.rx,lay.ry,0,0,7);fctx.fill();
+  fctx.strokeStyle='rgba(255,255,255,.65)';fctx.lineWidth=4;fctx.stroke();}
+ /* 水纹 */
  fctx.strokeStyle='rgba(255,255,255,.75)';fctx.lineWidth=3;
- for(var wv=0;wv<14;wv++){var wy=(wv*151+fFrame*1.6)%FMAP.h;
-  fctx.beginPath();fctx.arc(FMAP.riverX+22+(wv%3)*24,wy,11,.2,2.6);fctx.stroke();}
- /* 桥 */
- fctx.fillStyle='#c98d4b';fctx.fillRect(FMAP.riverX-8,FMAP.bridgeY,FMAP.riverW+16,FMAP.bridgeH);
- fctx.fillStyle='#a5672e';
- for(var pl=0;pl<6;pl++)fctx.fillRect(FMAP.riverX-8,FMAP.bridgeY+pl*19,FMAP.riverW+16,4);
- fctx.fillStyle='#8a5a33';fctx.fillRect(FMAP.riverX-8,FMAP.bridgeY,FMAP.riverW+16,8);
- fctx.fillRect(FMAP.riverX-8,FMAP.bridgeY+FMAP.bridgeH-8,FMAP.riverW+16,8);
+ for(var wv=0;wv<16;wv++){
+  var wx2,wy2;
+  if(lay.t==='riverV'){wx2=lay.x+16+(wv%3)*(lay.w/3);wy2=(wv*137+fFrame*1.6)%FMAP.h;}
+  else if(lay.t==='riverH'){wx2=(wv*197+fFrame*1.6)%FMAP.w;wy2=lay.y+18+(wv%3)*(lay.h/3);}
+  else{var ang=wv*2.4,rr2=.35+(wv%4)*.16;
+   wx2=lay.cx+Math.cos(ang)*lay.rx*rr2;wy2=lay.cy+Math.sin(ang)*lay.ry*rr2;}
+  fctx.beginPath();fctx.arc(wx2,wy2,11,.2,2.6);fctx.stroke();}
+ /* 荷叶/睡莲（瑶池）与珊瑚点缀（龙宫） */
+ if(L.deco==='lotus'||L.deco==='coral'){
+  for(var lp=0;lp<12;lp++){var la=lp*2.1,lrad=.45+(lp%3)*.2;
+   var lx2=lay.cx+Math.cos(la)*lay.rx*lrad,ly2=lay.cy+Math.sin(la)*lay.ry*lrad;
+   if(ly2>lay.bridgeY-24&&ly2<lay.bridgeY+lay.bridgeH+24)continue;
+   if(L.deco==='lotus'){fctx.fillStyle='#3e9b4f';fctx.beginPath();
+     fctx.ellipse(lx2,ly2,26,15,la,0,7);fctx.fill();
+     if(lp%3===0){fctx.fillStyle='#ff9ec4';fctx.beginPath();fctx.arc(lx2,ly2-6,9,0,7);fctx.fill();
+      fctx.fillStyle='#ffd93c';fctx.beginPath();fctx.arc(lx2,ly2-6,4,0,7);fctx.fill();}}
+   else{fctx.fillStyle=lp%2?'#ff8fa8':'#ffb84d';
+     fctx.beginPath();fctx.arc(lx2,ly2,10+(lp%3)*4,0,7);fctx.fill();}}}
+ /* 桥 / 石阶汀步 */
+ if(lay.t==='lake'){ /* 石阶汀步：一排圆石过湖 */
+  for(var stp=0;stp<9;stp++){var sxp=lay.cx-lay.rx+40+stp*((lay.rx*2-80)/8);
+   fctx.fillStyle='rgba(0,0,0,.14)';fctx.beginPath();
+   fctx.ellipse(sxp,roadY+12,44,15,0,0,7);fctx.fill();
+   fctx.fillStyle=stp%2?'#e8e2d2':'#f5efdd';fctx.beginPath();
+   fctx.ellipse(sxp,roadY,46,30,0,0,7);fctx.fill();
+   fctx.strokeStyle=L.accent;fctx.lineWidth=2.4;fctx.stroke();}}
+ else{var bx=lay.t==='riverV'?lay.x-8:lay.bridgeX,by=lay.t==='riverV'?lay.bridgeY:lay.y-8;
+  var bw=lay.t==='riverV'?lay.w+16:lay.bridgeW,bh=lay.t==='riverV'?lay.bridgeH:lay.h+16;
+  fctx.fillStyle='#c98d4b';fctx.fillRect(bx,by,bw,bh);
+  fctx.fillStyle='#a5672e';
+  if(lay.t==='riverV')for(var pl=0;pl<6;pl++)fctx.fillRect(bx,by+pl*(bh/6),bw,4);
+  else for(var pl2=0;pl2<6;pl2++)fctx.fillRect(bx+pl2*(bw/6),by,4,bh);
+  fctx.fillStyle='#8a5a33';
+  if(lay.t==='riverV'){fctx.fillRect(bx,by,bw,8);fctx.fillRect(bx,by+bh-8,bw,8);}
+  else{fctx.fillRect(bx,by,8,bh);fctx.fillRect(bx+bw-8,by,8,bh);}
+  /* 桥头小灯笼 */
+  [[bx+6,by+6],[bx+bw-6,by+bh-6]].forEach(function(lp2){
+   fctx.fillStyle='#ff5964';fctx.beginPath();fctx.ellipse(lp2[0],lp2[1],9,11,0,0,7);fctx.fill();
+   fctx.fillStyle='#ffd93c';fctx.fillRect(lp2[0]-5,lp2[1]-13,10,4);});}
  /* 花草点缀 */
- for(var fl=0;fl<46;fl++){var fx=(fl*331)%FMAP.w,fy=(fl*197)%FMAP.h;
-  if(fx>FMAP.riverX-14&&fx<FMAP.riverX+FMAP.riverW+14)continue;
-  fctx.fillStyle=['#ff7eb6','#ffd93c','#ffffff'][fl%3];
-  fctx.beginPath();fctx.arc(fx,fy,4.5,0,7);fctx.fill();}
+ for(var fl=0;fl<46;fl++){var fx3=(fl*331)%FMAP.w,fy3=(fl*197)%FMAP.h;
+  if(fInWater(fx3,fy3,8))continue;
+  fctx.fillStyle=[L.accent,'#ffd93c','#ffffff'][fl%3];
+  fctx.beginPath();fctx.arc(fx3,fy3,4.5,0,7);fctx.fill();}
+ fDrawLandmark();
  /* 按 y 排序画树/单词点/玩家，营造前后遮挡 */
  var items=[];
  fTrees.forEach(function(t){items.push({y:t.y,f:function(){fDrawTree(t.x,t.y,t.r,t.pine);}});});
@@ -854,24 +1075,14 @@ function fDraw(){fFrame=fFrame; /* fStep 已推进帧 */
  fParticles.forEach(function(pt){fctx.globalAlpha=Math.max(0,pt.life/pt.max);
   fctx.fillStyle=pt.c;fctx.beginPath();fctx.arc(pt.x,pt.y,pt.r,0,7);fctx.fill();});
  fctx.globalAlpha=1;
- fFloats.forEach(function(fl){fctx.globalAlpha=Math.min(1,fl.life/30);
+ fFloats.forEach(function(fl2){fctx.globalAlpha=Math.min(1,fl2.life/30);
   fctx.font='bold 22px system-ui';fctx.textAlign='center';
-  fctx.lineWidth=4;fctx.strokeStyle='rgba(255,255,255,.92)';fctx.strokeText(fl.text,fl.x,fl.y);
-  fctx.fillStyle=fl.color;fctx.fillText(fl.text,fl.x,fl.y);});
+  fctx.lineWidth=4;fctx.strokeStyle='rgba(255,255,255,.92)';fctx.strokeText(fl2.text,fl2.x,fl2.y);
+  fctx.fillStyle=fl2.color;fctx.fillText(fl2.text,fl2.x,fl2.y);});
  fctx.globalAlpha=1;
  fctx.restore();
- /* 天气/时段：第2关下雨、第3关黄昏萤火虫 */
- var weather=FOREST_LEVELS[fLv].weather;
- if(weather==='rain'){fctx.strokeStyle='rgba(90,150,220,.55)';fctx.lineWidth=2.4;fctx.beginPath();
-  for(var rn=0;rn<70;rn++){var rx=(rn*149+fFrame*7)%W,ry=(rn*97+fFrame*15)%H;
-   fctx.moveTo(rx,ry);fctx.lineTo(rx-5,ry+17);}fctx.stroke();
-  fctx.fillStyle='rgba(70,110,160,.13)';fctx.fillRect(0,0,W,H);}
- else if(weather==='dusk'){fctx.fillStyle='rgba(43,38,92,.24)';fctx.fillRect(0,0,W,H);
-  for(var ff=0;ff<26;ff++){var ffx=(ff*211+Math.sin(fFrame*.03+ff)*36)%W,
-   ffy=(ff*131+Math.cos(fFrame*.04+ff*1.7)*26)%H;
-   fctx.globalAlpha=.35+.65*Math.abs(Math.sin(fFrame*.07+ff));
-   fctx.fillStyle='#ffe98a';fctx.beginPath();fctx.arc(ffx,ffy,3,0,7);fctx.fill();}
-  fctx.globalAlpha=1;}
+ /* 仙境光效 */
+ fDrawFx();
  /* 冲刺体力条 */
  fctx.fillStyle='rgba(255,255,255,.85)';fctx.beginPath();
  fctx.roundRect?fctx.roundRect(W-196,14,182,24,12):fctx.rect(W-196,14,182,24);fctx.fill();
@@ -896,7 +1107,7 @@ function showScreen(name){screen=name;
  if(name==='egg'){$('pageTitle').textContent='🥚 圣类思蛋仔大闯关';
   $('pageSub').textContent='跑一跑、跳一跳，收集星星学单词，冲到终点旗子就过关！';}
  else if(name==='forest'){$('pageTitle').textContent='🌲 地图森林';
-  $('pageSub').textContent='在森林里走走逛逛，过小桥、找宝箱，收集全部单词！';}
+  $('pageSub').textContent='12 关魔幻仙境：过仙桥、找宝箱、躲蜜蜂，收集全部单词！';}
  else{$('pageTitle').textContent='🎮 圣类思游戏乐园';
   $('pageSub').textContent='选一个游戏，边玩边学英语！';}
  keys.left=keys.right=keys.up=keys.down=keys.dash=false;
