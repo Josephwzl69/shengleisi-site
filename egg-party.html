@@ -62,11 +62,13 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .gamecard .icon{font-size:58px;line-height:1.1}
 .gamecard h2{margin:8px 0 6px;color:#e86a17;font-size:25px}
 .gamecard p{color:#567;font-size:15px;line-height:1.6;margin:0 0 14px}
-.dpad{display:flex;justify-content:space-between;align-items:center;margin-top:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;padding:0 6px}
-.joy{position:relative;width:148px;height:148px;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #ffd28a;box-shadow:inset 0 0 0 6px rgba(255,255,255,.5),0 5px 0 #d9c9a8;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;flex:none}
+.dpad{display:flex;justify-content:space-between;align-items:center;margin-top:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none;padding:0 6px}
+.joyzone{position:relative;width:min(48vw,224px);height:196px;flex:none;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;border-radius:28px}
+.joyzone:before{content:"";position:absolute;inset:6px;border:2px dashed rgba(232,176,106,.45);border-radius:28px;background:rgba(255,255,255,.18)}
+.joy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:148px;height:148px;transition:left .18s ease,top .18s ease;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #ffd28a;box-shadow:inset 0 0 0 6px rgba(255,255,255,.5),0 5px 0 #d9c9a8;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;flex:none}
 .joy:before{content:"✥";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#e8b06a}
 #joyKnob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#ff9f2e;box-shadow:0 4px 0 #d97c12,0 6px 14px rgba(0,0,0,.18);pointer-events:none}
-.joy.active{background:rgba(255,233,196,.85)}
+.joy.active{background:rgba(255,233,196,.85);transition:none}
 .tbtn.dash{width:100px;height:100px;background:#4da3ff;color:#fff;box-shadow:0 5px 0 #2b6cb0;font-size:30px;line-height:1.05}
 .tbtn.dash span{display:block;font-size:15px}
 .tbtn.dash:active,.tbtn.dash.pressed{background:#2b6cb0;box-shadow:0 1px 0 #2b6cb0}
@@ -76,7 +78,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
  .bar{margin:5px 0}.stage{max-width:min(100%,calc((100vh - 150px)*1.777));margin:0 auto}
  .touch{margin-top:-76px;padding:0 4px}.tbtn{width:68px;height:68px;font-size:28px}
  .tbtn.jump{width:80px;height:80px;font-size:19px}.tbtn.jump span{font-size:10px}
- .dpad{margin-top:6px}.joy{width:112px;height:112px}.tbtn.dash{width:80px;height:80px}
+ .dpad{margin-top:6px}.joyzone{width:min(40vw,180px);height:140px}.joy{width:112px;height:112px}.tbtn.dash{width:80px;height:80px}
 }
 
 /* ===== v14 UI 抛光：卡片/按钮/HUD 渐变+阴影+按压反馈（iPhone 触控优先） ===== */
@@ -196,8 +198,8 @@ button:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
 </div></div>
 </div>
 <div class="dpad">
-<div class="joy" id="joy"><div id="joyKnob"></div></div>
-<p class="hint" style="margin:0">拖动摇杆走路，推得越远跑得越快<br>走到单词树 / 路牌 / 宝箱旁收集单词<br>小心巡逻的小蜜蜂，躲开它！🐝</p>
+<div class="joyzone" id="joyZone"><div class="joy" id="joy"><div id="joyKnob"></div></div></div>
+<p class="hint" style="margin:0">左边大圈里任意处按住拖动走路<br>轻推就走，推远跑得越快<br>走到单词树 / 路牌 / 宝箱旁收集单词<br>小心巡逻的小蜜蜂，躲开它！🐝</p>
 <button class="tbtn dash" id="btnDash">💨<span>冲刺</span></button>
 </div>
 </div>
@@ -1247,7 +1249,7 @@ function fStep(){fFrame++;
  if(fComboTimer>0&&--fComboTimer===0){fCombo=0;fHud();}
  /* 输入向量：摇杆优先（幅度控速），否则键盘 */
  var vx=0,vy=0,mag=1;
- if(joyVec.active&&joyVec.mag>.12){vx=joyVec.x;vy=joyVec.y;mag=joyVec.mag;}
+ if(joyVec.active&&joyVec.mag>.05){vx=joyVec.x;vy=joyVec.y;mag=joyVec.mag;}
  else{vx=(keys.right?1:0)-(keys.left?1:0);vy=(keys.down?1:0)-(keys.up?1:0);
   var kl=Math.sqrt(vx*vx+vy*vy);if(kl>0){vx/=kl;vy/=kl;}}
  fPlayer.moving=!!(vx||vy);
@@ -1256,7 +1258,7 @@ function fStep(){fFrame++;
  var dashing=!!keys.dash&&fPlayer.moving&&fDashEnergy>2;
  if(dashing)fDashEnergy=Math.max(0,fDashEnergy-1.5);
  else fDashEnergy=Math.min(100,fDashEnergy+.85);
- var sp=4.6*(joyVec.active&&joyVec.mag>.12?(.4+.6*mag):1)*(dashing?1.85:1);
+ var sp=4.6*(joyVec.active&&joyVec.mag>.05?(.55+.45*mag):1)*(dashing?1.85:1);
  var ox=fPlayer.x,oy=fPlayer.y;
  if(vx&&!fCollide(fPlayer.x+vx*sp,fPlayer.y))fPlayer.x+=vx*sp;
  if(vy&&!fCollide(fPlayer.x,fPlayer.y+vy*sp))fPlayer.y+=vy*sp;
@@ -2024,52 +2026,64 @@ bindBtn('btnDash',function(){keys.dash=true;},function(){keys.dash=false;});
  bj.addEventListener('touchstart',function(e){e.preventDefault();},{passive:false});
  bj.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 })();
-/* 虚拟摇杆：拖动方向+幅度控速，多点触控可与冲刺同时按（机制参考 nipplejs，代码原创） */
-(function(){var joy=$('joy'),knob=$('joyKnob');
- /* v12.1 摇杆加固（Joe：拖着拖着就不起作用）：随时可重抓、窗口级跟踪防滑出界、
-    lostpointercapture 不再误杀（iOS 拖动中丢捕获很常见）、pointercancel 后
-    手指仍按住移动可自动恢复、touch 事件兜底、失焦清状态。 */
- var lastTouchId=null;
+/* 虚拟摇杆 v14.1（Joe：手柄还不是太好拖到）：浮动摇杆——左侧大触控区任意处
+   按住，底座就出现在手指下；死区 3px、42px 推满、增益曲线轻推也走得快；
+   手指拖远时原点跟随（动态原点），换向不用抬手；旋钮可越过边缘平滑跟随。
+   保留 v12.1 加固：随时重抓、窗口跟踪、cancel 后恢复、touch 兜底、多点冲刺。 */
+(function(){var zone=$('joyZone'),joy=$('joy'),knob=$('joyKnob');
+ var lastTouchId=null,ox=0,oy=0; /* 浮动原点（client 坐标） */
+ var DEAD=3,MAXD=42,FOLLOW=64;
  function setKnob(dx,dy){knob.style.transform='translate('+dx+'px,'+dy+'px)';}
- function update(pt){var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  var dx=pt.clientX-cx,dy=pt.clientY-cy,max=Math.max(24,r.width/2-8),d=Math.sqrt(dx*dx+dy*dy);
-  if(d<=5){joyVec.x=joyVec.y=joyVec.mag=0;setKnob(dx,dy);return;}
-  var mag=Math.min(1,d/max),clamped=Math.min(d,max);
-  setKnob(dx/d*clamped,dy/d*clamped);
+ function placeBase(cx,cy){var r=zone.getBoundingClientRect();
+  var x=Math.max(44,Math.min(r.width-44,cx-r.left));
+  var y=Math.max(44,Math.min(r.height-44,cy-r.top));
+  joy.style.left=x+'px';joy.style.top=y+'px';
+  ox=r.left+x;oy=r.top+y;}
+ function homeBase(){joy.style.left='50%';joy.style.top='50%';}
+ function update(pt){
+  var dx=pt.clientX-ox,dy=pt.clientY-oy,d=Math.sqrt(dx*dx+dy*dy);
+  if(d>FOLLOW){ /* 原点跟随手指：拖再远也不脱手、反向立刻响应 */
+   ox+=dx/d*(d-FOLLOW);oy+=dy/d*(d-FOLLOW);
+   var r=zone.getBoundingClientRect();
+   joy.style.left=(ox-r.left)+'px';joy.style.top=(oy-r.top)+'px';
+   dx=pt.clientX-ox;dy=pt.clientY-oy;d=FOLLOW;}
+  if(d<=DEAD){joyVec.x=joyVec.y=joyVec.mag=0;setKnob(dx,dy);return;}
+  /* 增益：42px 推满，pow 曲线让小拖动也有速度 */
+  var mag=Math.min(1,Math.pow((d-DEAD)/(MAXD-DEAD),0.72));
+  /* 旋钮：42px 内 1:1，越过边缘后渐近外溢到 ~56px，平滑不卡边 */
+  var kd=d<=42?d:42+14*(1-Math.exp(-(d-42)/38));
+  setKnob(dx/d*kd,dy/d*kd);
   joyVec.x=dx/d;joyVec.y=dy/d;joyVec.mag=mag;}
  function grab(id,pt){joyVec.active=true;joyVec.id=id;
-  joy.classList.add('active');update(pt);}
+  joy.classList.add('active');placeBase(pt.clientX,pt.clientY);update(pt);}
  function reset(){joyVec.active=false;joyVec.id=null;joyVec.x=joyVec.y=joyVec.mag=0;
-  joy.classList.remove('active');setKnob(0,0);}
- function nearJoy(pt,pad){var r=joy.getBoundingClientRect();
+  joy.classList.remove('active');setKnob(0,0);homeBase();}
+ function nearZone(pt,pad){var r=zone.getBoundingClientRect();
   return pt.clientX>r.left-pad&&pt.clientX<r.right+pad&&pt.clientY>r.top-pad&&pt.clientY<r.bottom+pad;}
  function start(e){e.preventDefault();unlockSpeech();
-  grab(e.pointerId,e); /* 不查 active：旧触摸卡死/丢 up 时新手指直接接管 */
-  try{joy.setPointerCapture(e.pointerId);}catch(err){}}
+  grab(e.pointerId,e);
+  try{zone.setPointerCapture(e.pointerId);}catch(err){}}
  function move(e){
   if(joyVec.active&&e.pointerId===joyVec.id){e.preventDefault();update(e);return;}
-  /* cancel 后手指没抬、还在摇杆附近拖：自动恢复，不用抬手重按 */
-  if(!joyVec.active&&e.buttons>0&&nearJoy(e,70)){grab(e.pointerId,e);e.preventDefault();}}
+  if(!joyVec.active&&e.buttons>0&&nearZone(e,90)){grab(e.pointerId,e);e.preventDefault();}}
  function end(e){if(joyVec.active&&e.pointerId===joyVec.id)reset();}
- joy.addEventListener('pointerdown',start);
+ zone.addEventListener('pointerdown',start);
  window.addEventListener('pointermove',move,{passive:false});
  window.addEventListener('pointerup',end);
  window.addEventListener('pointercancel',end);
- /* lostpointercapture 只表示捕获释放，手指可能还在拖——窗口监听继续跟踪，绝不 reset */
  window.addEventListener('blur',reset);
  document.addEventListener('visibilitychange',function(){if(document.hidden)reset();});
- joy.addEventListener('contextmenu',function(e){e.preventDefault();});
- /* touch 兜底：pointer 正常时 active 已占用则不抢；pointer 被系统 cancel 后
-    touchmove 往往还在，用同一根手指的 identifier 恢复 */
+ zone.addEventListener('contextmenu',function(e){e.preventDefault();});
+ zone.addEventListener('gesturestart',function(e){e.preventDefault();});
  function findTouch(e,id){for(var i=0;i<e.changedTouches.length;i++)
    if(e.changedTouches[i].identifier===id)return e.changedTouches[i];return null;}
- joy.addEventListener('touchstart',function(e){e.preventDefault();unlockSpeech();
+ zone.addEventListener('touchstart',function(e){e.preventDefault();unlockSpeech();
   var t=e.changedTouches[0];lastTouchId=t.identifier;
   if(!joyVec.active)grab('t'+t.identifier,t);},{passive:false});
  window.addEventListener('touchmove',function(e){
   var t=lastTouchId===null?null:findTouch(e,lastTouchId);if(!t)return;
   if(joyVec.active&&joyVec.id==='t'+t.identifier){e.preventDefault();update(t);}
-  else if(!joyVec.active&&nearJoy(t,70)){e.preventDefault();grab('t'+t.identifier,t);}
+  else if(!joyVec.active&&nearZone(t,90)){e.preventDefault();grab('t'+t.identifier,t);}
  },{passive:false});
  function touchEnd(e){var t=lastTouchId===null?null:findTouch(e,lastTouchId);if(!t)return;
   if(joyVec.active&&joyVec.id==='t'+t.identifier)reset();lastTouchId=null;}
