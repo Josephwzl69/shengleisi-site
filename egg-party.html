@@ -126,7 +126,7 @@ button:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
 <p>跑一跑、跳一跳，收集星星学单词，12 关冲到终点旗子就过关！</p>
 <button class="bigbtn" id="btnPlayEgg">开始闯关 →</button></div>
 <div class="gamecard"><div class="icon">🌲</div><h2>地图森林</h2>
-<p>12 关魔幻仙境：桃花源、瑶池、极光冰原、九天云阙……摇杆探险，躲蜜蜂、冲刺连击，收集仙境里的英文单词！</p>
+<p>20 关魔幻仙境：桃花源、瑶池、极光冰原、九天云阙、糖果王国、恐龙森林、太空星球、魔法独角兽花园……摇杆探险，躲蜜蜂、冲刺连击，收集仙境里的英文单词！</p>
 <button class="bigbtn" id="btnPlayForest">进入仙境 →</button></div>
 </div>
 <p class="hint">以后新游戏都会加进这个清单里，敬请期待！</p>
@@ -1070,7 +1070,7 @@ function loop(){if(screen==='egg'){step();draw();}else if(screen==='forest'){fSt
    词表与蛋仔共用 slsegg_words；发音复用 WORD_AUDIO + speechSynthesis 兜底；进度独立 key。 */
 var screen='list';
 var fcv=document.getElementById('fcv'),fctx=fcv.getContext('2d');
-/* 12 关仙境词表（按关分组，顺序即关卡取词顺序；优先复用 WORD_AUDIO 预录音，
+/* 20 关仙境词表（按关分组，顺序即关卡取词顺序；优先复用 WORD_AUDIO 预录音，
    无录音词走 speechSynthesis 兜底+叮声，与蛋仔自定义词一致） */
 var FOREST_WORDS=[
 /*1桃花源*/['flower','花'],['pink','粉色'],['tree','树'],['river','小河'],['bridge','桥'],['sun','太阳'],['happy','开心的'],['apple','苹果'],['green','绿色'],['dream','梦想'],
@@ -1084,8 +1084,16 @@ var FOREST_WORDS=[
 /*9极光冰原*/['aurora','极光'],['ice','冰'],['penguin','企鹅'],['seal','海豹'],['whale','鲸鱼'],['sea','大海'],['shell','贝壳'],['color','颜色'],['rainbow','彩虹'],['fly','飞'],['champion','冠军'],['trophy','奖杯'],['winner','胜利者'],['king','国王'],
 /*10凤凰梧桐*/['phoenix','凤凰'],['fire','火'],['wing','翅膀'],['sky','天空'],['animal','动物'],['green','绿色'],['candy','糖果'],['cookie','饼干'],['juice','果汁'],['town','小镇'],['shop','商店'],['park','公园'],['wheel','摩天轮'],['ball','球'],
 /*11海底龙宫*/['dragon','龙'],['coral','珊瑚'],['oasis','绿洲'],['palm','棕榈树'],['camel','骆驼'],['cactus','仙人掌'],['desert','沙漠'],['sand','沙子'],['pyramid','金字塔'],['farm','农场'],['cow','奶牛'],['pig','小猪'],['chicken','小鸡'],['carrot','胡萝卜'],['pumpkin','南瓜'],
-/*12九天云阙*/['heaven','天堂'],['cloud','云朵'],['rainbow','彩虹'],['magic','魔法'],['dream','梦想'],['star','星星'],['moon','月亮'],['sun','太阳'],['king','国王'],['queen','王后'],['castle','城堡'],['treasure','宝藏'],['champion','冠军'],['trophy','奖杯'],['celebrate','庆祝'],['winner','胜利者']];
-/* 12 关魔幻仙境：古装仙侠+森林+自然奇观，Canvas 程序化绘制、无外部素材。
+/*12九天云阙*/['heaven','天堂'],['cloud','云朵'],['rainbow','彩虹'],['magic','魔法'],['dream','梦想'],['star','星星'],['moon','月亮'],['sun','太阳'],['king','国王'],['queen','王后'],['castle','城堡'],['treasure','宝藏'],['champion','冠军'],['trophy','奖杯'],['celebrate','庆祝'],['winner','胜利者'],
+/*13糖果王国*/['candy','糖果'],['sweet','甜的'],['cookie','饼干'],['cake','蛋糕'],['juice','果汁'],['pink','粉色'],['rainbow','彩虹'],['castle','城堡'],['queen','王后'],['king','国王'],['gift','礼物'],['party','派对'],['balloon','气球'],['happy','开心的'],['smile','微笑'],['dance','跳舞'],
+/*14彩虹瀑布*/['rainbow','彩虹'],['water','水'],['river','小河'],['bridge','桥'],['color','颜色'],['red','红色'],['orange','橙色'],['yellow','黄色'],['green','绿色'],['blue','蓝色'],['purple','紫色'],['pink','粉色'],['sun','太阳'],['cloud','云朵'],['shine','闪耀'],['dream','梦想'],
+/*15恐龙森林*/['dinosaur','恐龙'],['forest','森林'],['tree','树'],['leaf','树叶'],['egg','蛋'],['green','绿色'],['strong','强壮的'],['brave','勇敢的'],['mountain','山'],['river','小河'],['mushroom','蘑菇'],['bear','熊'],['fox','狐狸'],['owl','猫头鹰'],['seed','种子'],['grow','生长'],['hero','英雄'],
+/*16太空星球*/['rocket','火箭'],['star','星星'],['moon','月亮'],['sun','太阳'],['sky','天空'],['fly','飞'],['night','夜晚'],['light','光'],['shine','闪耀'],['wish','愿望'],['dream','梦想'],['magic','魔法'],['brave','勇敢的'],['hero','英雄'],['super','超棒的'],['winner','胜利者'],['trophy','奖杯'],
+/*17海洋泡泡*/['sea','大海'],['fish','鱼'],['whale','鲸鱼'],['turtle','海龟'],['shell','贝壳'],['pearl','珍珠'],['wave','海浪'],['boat','小船'],['swim','游泳'],['blue','蓝色'],['sand','沙子'],['palm','棕榈树'],['treasure','宝藏'],['gold','金色的'],['rainbow','彩虹'],['happy','开心的'],['dream','梦想'],['magic','魔法'],
+/*18冰雪城堡*/['snow','雪'],['ice','冰'],['castle','城堡'],['queen','王后'],['king','国王'],['crown','王冠'],['cold','寒冷的'],['winter','冬天'],['snowman','雪人'],['scarf','围巾'],['ski','滑雪'],['white','白色'],['blue','蓝色'],['magic','魔法'],['shine','闪耀'],['gift','礼物'],['party','派对'],['celebrate','庆祝'],
+/*19赛车乐园*/['car','汽车'],['race','比赛'],['fast','快的'],['wheel','摩天轮'],['ball','球'],['park','公园'],['town','小镇'],['shop','商店'],['slide','滑梯'],['swing','秋千'],['balloon','气球'],['red','红色'],['yellow','黄色'],['super','超棒的'],['winner','胜利者'],['champion','冠军'],['trophy','奖杯'],['jump','跳'],['run','跑'],
+/*20魔法独角兽花园*/['unicorn','独角兽'],['magic','魔法'],['rainbow','彩虹'],['flower','花'],['pink','粉色'],['purple','紫色'],['star','星星'],['moon','月亮'],['castle','城堡'],['crown','王冠'],['treasure','宝藏'],['gift','礼物'],['dream','梦想'],['wish','愿望'],['shine','闪耀'],['happy','开心的'],['dance','跳舞'],['music','音乐'],['celebrate','庆祝'],['winner','胜利者']];
+/* 20 关魔幻仙境：古装仙侠+森林+自然奇观，Canvas 程序化绘制、无外部素材。
    layout: riverV竖河/仙桥 riverH横河/石阶桥 lake湖泊/石阶汀步；fx 光效；deco 装饰树种 */
 var FOREST_LEVELS=[
 {name:'桃花源入口',icon:'🌸',spots:10,bees:1,beeSp:1.5,par:80,fx:'petals',deco:'peach',layout:{t:'riverV',x:760,w:90,bridgeY:430,bridgeH:110},bg:['#ffd9e8','#fff3e0'],ground:'#a8dd9a',path:'#f7e3c0',water:'#7fd4e8',accent:'#ff7eb6',tree:'#ff9ec4',tree2:'#ffc7dd'},
@@ -1099,12 +1107,22 @@ var FOREST_LEVELS=[
 {name:'极光冰原',icon:'🌠',spots:14,bees:3,beeSp:2.35,par:120,fx:'aurora',deco:'icepine',layout:{t:'riverV',x:760,w:110,bridgeY:430,bridgeH:112},bg:['#16264a','#3d6b8c'],ground:'#d8ecf7',path:'#b8d8ea',water:'#7ec8e8',accent:'#5ef2c8',tree:'#2e6b7d',tree2:'#9fd8e8'},
 {name:'凤凰梧桐',icon:'🔥',spots:14,bees:4,beeSp:2.4,par:120,fx:'embers',deco:'wutong',layout:{t:'riverH',y:470,h:84,bridgeX:1080,bridgeW:120},bg:['#ffe0c2','#fff3e0'],ground:'#b8d68a',path:'#f2ddae',water:'#f2a65e',accent:'#e85d17',tree:'#d97c2e',tree2:'#f2b84d'},
 {name:'海底龙宫',icon:'🐉',spots:15,bees:4,beeSp:2.5,par:130,fx:'bubbles',deco:'coral',layout:{t:'lake',cx:800,cy:500,rx:430,ry:320,bridgeY:452,bridgeH:96},bg:['#1e6b9e','#7fd4f7'],ground:'#8fd8c8',path:'#f2e3b8',water:'#2e9fd8',accent:'#ff7e9e',tree:'#ff8fa8',tree2:'#ffb84d'},
-{name:'九天云阙',icon:'🏯',spots:16,bees:4,beeSp:2.6,par:140,fx:'shooting',deco:'cloudtree',layout:{t:'riverV',x:760,w:96,bridgeY:430,bridgeH:112},bg:['#ffe9f2','#e8f6ff'],ground:'#cdeecf',path:'#ffffff',water:'#a8c8f0',accent:'#ffb84d',tree:'#ff9ec4',tree2:'#ffd93c'}];
+{name:'九天云阙',icon:'🏯',spots:16,bees:4,beeSp:2.6,par:140,fx:'shooting',deco:'cloudtree',layout:{t:'riverV',x:760,w:96,bridgeY:430,bridgeH:112},bg:['#ffe9f2','#e8f6ff'],ground:'#cdeecf',path:'#ffffff',water:'#a8c8f0',accent:'#ffb84d',tree:'#ff9ec4',tree2:'#ffd93c'},
+{name:'糖果王国',icon:'🍬',spots:16,bees:4,beeSp:2.65,par:145,fx:'petals',deco:'peach',layout:{t:'lake',cx:800,cy:500,rx:340,ry:260,bridgeY:452,bridgeH:96},bg:['#ffe3f1','#fff6e0'],ground:'#ffc9de',path:'#fff3d6',water:'#ff9ec4',accent:'#e85d9e',tree:'#ff7eb6',tree2:'#ffd93c'},
+{name:'彩虹瀑布',icon:'🌈',spots:16,bees:4,beeSp:2.7,par:145,fx:'sparkle',deco:'cloudtree',layout:{t:'riverV',x:760,w:104,bridgeY:430,bridgeH:112},bg:['#c9f2ff','#fff7d6'],ground:'#a8e6a1',path:'#ffffff',water:'#5ec8f7',accent:'#ff5964',tree:'#57b25e',tree2:'#ffb84d'},
+{name:'恐龙森林',icon:'🦖',spots:17,bees:5,beeSp:2.75,par:150,fx:'rain',deco:'bamboo',layout:{t:'riverH',y:450,h:88,bridgeX:820,bridgeW:120},bg:['#b8ecc9','#eaffea'],ground:'#6fbf73',path:'#e8dcb8',water:'#4db8a8',accent:'#1e8c5a',tree:'#1e7d46',tree2:'#7ed3a0'},
+{name:'太空星球',icon:'🚀',spots:17,bees:5,beeSp:2.8,par:150,fx:'shooting',deco:'pine',layout:{t:'riverV',x:780,w:100,bridgeY:500,bridgeH:108},bg:['#1e2a5e','#7d8fe8'],ground:'#4f5d9e',path:'#a8b8e0',water:'#3e7fd8',accent:'#ffd93c',tree:'#2e3d7d',tree2:'#8fa3e8'},
+{name:'海洋泡泡',icon:'🫧',spots:18,bees:5,beeSp:2.85,par:160,fx:'bubbles',deco:'coral',layout:{t:'lake',cx:800,cy:500,rx:390,ry:295,bridgeY:452,bridgeH:96},bg:['#7fd4f7','#d8f6ff'],ground:'#8fd8c8',path:'#fff3d6',water:'#1e9fd8',accent:'#ff8fa8',tree:'#ff9ec4',tree2:'#ffb84d'},
+{name:'冰雪城堡',icon:'❄️',spots:18,bees:5,beeSp:2.9,par:160,fx:'snow',deco:'snowpine',layout:{t:'lake',cx:810,cy:490,rx:350,ry:265,bridgeY:442,bridgeH:96},bg:['#dceeff','#ffffff'],ground:'#e8f4fc',path:'#ffffff',water:'#9fd8f7',accent:'#4da3ff',tree:'#3a7d9e',tree2:'#bfe3f7'},
+{name:'赛车乐园',icon:'🏎️',spots:19,bees:6,beeSp:2.95,par:170,fx:'leaves',deco:'wutong',layout:{t:'riverH',y:460,h:90,bridgeX:640,bridgeW:124},bg:['#ffe9b8','#e8f6ff'],ground:'#a8d68a',path:'#8a8f9e',water:'#5ec8e8',accent:'#e83d17',tree:'#57b25e',tree2:'#ffd93c'},
+{name:'魔法独角兽花园',icon:'🦄',spots:20,bees:6,beeSp:3.0,par:180,fx:'firefly',deco:'osmanthus',layout:{t:'lake',cx:800,cy:500,rx:400,ry:300,bridgeY:452,bridgeH:100},bg:['#ffe9f7','#e8e6ff'],ground:'#b8ecc9',path:'#fff3f7',water:'#c9a8f2',accent:'#ff7eb6',tree:'#ff9ec4',tree2:'#a87ed8'}];
 var FMAP={w:1600,h:1000,riverX:760,riverW:90,bridgeY:430,bridgeH:110};
 var fReduced=false;try{fReduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
 var fSave={unlock:1,best:{}};
 try{var fs=JSON.parse(localStorage.getItem('slsforest_progress')||'null');if(fs&&fs.unlock)fSave=fs;}catch(e){}
 if(fSave.unlock>FOREST_LEVELS.length)fSave.unlock=FOREST_LEVELS.length;if(!fSave.best)fSave.best={};
+/* 扩关兼容：旧版已通关第12关的存档直接解锁第13关，不用重打 */
+for(var fbi=0;fbi<FOREST_LEVELS.length-1;fbi++)if(fSave.best[fbi]&&fSave.unlock<fbi+2)fSave.unlock=fbi+2;
 function fPersist(){try{localStorage.setItem('slsforest_progress',JSON.stringify(fSave));}catch(e){}}
 var fLv=0,fScore=0,fGot=0,fTotal=0,fPlaying=false,fFinished=false,fFrame=0;
 var fLife=3,fInvuln=0,fTime=0,fCombo=0,fComboTimer=0,fMaxCombo=0,fShake=0,fDashEnergy=100;
@@ -1201,7 +1219,7 @@ function fFinish(){fFinished=true;fPlaying=false;var st=fStarsFor();
  if(!fSave.best[fLv]||st>fSave.best[fLv])fSave.best[fLv]=st;
  if(fLv+2>fSave.unlock&&fLv+1<FOREST_LEVELS.length)fSave.unlock=fLv+2;fPersist();fBuildLvBar();
  showWord('great','太棒了');
- $('fOvTitle').textContent=fLv>=FOREST_LEVELS.length-1?'🏆 十二仙境全通关，你是仙境小探险家！':('「'+FOREST_LEVELS[fLv].name+'」收集完成！🎉');
+ $('fOvTitle').textContent=fLv>=FOREST_LEVELS.length-1?'🏆 二十仙境全通关，你是仙境大探险家！':('「'+FOREST_LEVELS[fLv].name+'」收集完成！🎉');
  $('fOvStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
  $('fOvText').textContent='收集单词 '+fGot+'/'+fTotal+'，用时 '+fFmtTime(fTime)+'，最高连击 '+fMaxCombo
   +'，得分 '+fScore+' 分。'+(st<3?'跑快一点、少被蜜蜂碰到，就能拿三星哦！':'又快又稳，太厉害了！');
@@ -1922,7 +1940,7 @@ function showScreen(name){screen=name;
  if(name==='egg'){$('pageTitle').textContent='🥚 圣类思蛋仔大闯关';
   $('pageSub').textContent='跑一跑、跳一跳，收集星星学单词，冲到终点旗子就过关！';}
  else if(name==='forest'){$('pageTitle').textContent='🌲 地图森林';
-  $('pageSub').textContent='12 关魔幻仙境：过仙桥、找宝箱、躲蜜蜂，收集全部单词！';}
+  $('pageSub').textContent='20 关魔幻仙境：过仙桥、找宝箱、躲蜜蜂，收集全部单词！';}
  else{$('pageTitle').textContent='🎮 圣类思游戏乐园';
   $('pageSub').textContent='选一个游戏，边玩边学英语！';}
  keys.left=keys.right=keys.up=keys.down=keys.dash=false;
