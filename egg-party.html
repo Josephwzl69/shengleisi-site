@@ -6,7 +6,8 @@
 <title>圣类思游戏乐园 · 蛋仔大闯关 + 地图森林</title>
 <meta name="description" content="圣类思原创小游戏清单：蛋仔大闯关12关收集星星学单词，地图森林探索地图收集单词，支持输入自己的词表，手机电脑都能玩。">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{touch-action:manipulation;overscroll-behavior-y:none}
 body{margin:0;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:linear-gradient(180deg,#bfe8ff,#e8f9ff 55%,#fff6d8);color:#234;min-height:100vh}
 header{text-align:center;padding:14px 10px 4px}
 h1{margin:0;font-size:clamp(22px,5vw,34px);color:#e86a17;text-shadow:0 2px 0 #fff}
@@ -14,7 +15,7 @@ h1{margin:0;font-size:clamp(22px,5vw,34px);color:#e86a17;text-shadow:0 2px 0 #ff
 .wrap{max-width:980px;margin:0 auto;padding:10px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:8px 0}
 .pill{background:#fff;border:2px solid #ffd28a;border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px}
-button{font-family:inherit;cursor:pointer}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .lvbtn{background:#fff;border:2px solid #ffb84d;color:#c25e10;border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px}
 .lvbtn.on{background:#ff9f2e;color:#fff}
 .lvbtn:disabled{opacity:.4;cursor:default}
@@ -33,18 +34,21 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .wordpop .replay{font-size:12px;color:#c25e10;font-weight:700}
 .wordpop .en{font-size:30px;font-weight:900;color:#e86a17;line-height:1.1}
 .wordpop .zh{font-size:15px;color:#567}
-.touch{display:flex;justify-content:space-between;margin-top:12px;user-select:none}
-.touch .grp{display:flex;gap:12px}
-.tbtn{width:72px;height:72px;border-radius:50%;border:none;background:#fff;font-size:30px;box-shadow:0 4px 0 #d9c9a8;color:#c25e10;font-weight:900}
-.tbtn:active{background:#ffe9c4;transform:translateY(2px)}
-.tbtn.jump{background:#ff9f2e;color:#fff;box-shadow:0 4px 0 #d97c12;width:84px;height:84px;font-size:17px}
+.touch{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:6;display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;padding:0 2px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;pointer-events:none}
+.touch .grp{display:flex;gap:8px;pointer-events:auto}
+.touch .dirgrp{padding:6px;border-radius:999px;background:rgba(255,255,255,.32);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.tbtn{width:88px;height:88px;border-radius:50%;border:none;background:rgba(255,255,255,.84);font-size:34px;box-shadow:0 5px 0 rgba(217,201,168,.85);color:#c25e10;font-weight:900;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .05s,background .05s;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.tbtn:active,.tbtn.pressed{background:rgba(255,217,138,.96);transform:translateY(3px) scale(.92);box-shadow:0 1px 0 #d9c9a8}
+.tbtn.jump{background:rgba(255,159,46,.9);color:#fff;box-shadow:0 5px 0 rgba(217,124,18,.9);width:104px;height:104px;font-size:22px;line-height:1.05}
+.tbtn.jump span{display:block;font-size:12px;font-weight:800;margin-top:3px}
+.tbtn.jump:active,.tbtn.jump.pressed{background:rgba(232,106,23,.97)}
 .hint{text-align:center;color:#678;font-size:13px;margin:10px 0 20px}
 .hint a{color:#c25e10;font-weight:700}
 .wordpanel{display:none;background:#fff;border:3px solid #ffd28a;border-radius:20px;padding:16px 18px;margin:10px 0;box-shadow:0 8px 24px rgba(60,120,180,.18)}
 .wordpanel.show{display:block}
 .wordpanel h2{margin:0 0 6px;color:#e86a17;font-size:21px}
 .wordpanel .tip{color:#567;font-size:14px;line-height:1.65;margin:0 0 10px}
-.wordpanel textarea{width:100%;min-height:128px;border:2px solid #ffd28a;border-radius:14px;padding:12px;font:16px/1.6 inherit;resize:vertical;background:#fffdf4;color:#234}
+.wordpanel textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;width:100%;min-height:128px;border:2px solid #ffd28a;border-radius:14px;padding:12px;font:16px/1.6 inherit;resize:vertical;background:#fffdf4;color:#234}
 .wordpanel .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .wordpanel .msg{margin-top:10px;font-weight:700;color:#c25e10;min-height:22px}
 .gamelist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
@@ -52,10 +56,22 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 .gamecard .icon{font-size:58px;line-height:1.1}
 .gamecard h2{margin:8px 0 6px;color:#e86a17;font-size:25px}
 .gamecard p{color:#567;font-size:15px;line-height:1.6;margin:0 0 14px}
-.dpad{display:flex;justify-content:space-between;align-items:center;margin-top:12px;user-select:none}
-.dpad .pad{display:grid;grid-template-columns:64px 64px 64px;grid-template-rows:64px 64px;gap:6px}
-.dpad .tbtn{width:64px;height:64px;font-size:26px}
-@media(hover:hover) and (pointer:fine){.touch{opacity:.85}}
+.dpad{display:flex;justify-content:space-between;align-items:center;margin-top:12px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;padding:0 6px}
+.joy{position:relative;width:148px;height:148px;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #ffd28a;box-shadow:inset 0 0 0 6px rgba(255,255,255,.5),0 5px 0 #d9c9a8;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;flex:none}
+.joy:before{content:"✥";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#e8b06a}
+#joyKnob{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:#ff9f2e;box-shadow:0 4px 0 #d97c12,0 6px 14px rgba(0,0,0,.18);pointer-events:none}
+.joy.active{background:rgba(255,233,196,.85)}
+.tbtn.dash{width:100px;height:100px;background:#4da3ff;color:#fff;box-shadow:0 5px 0 #2b6cb0;font-size:30px;line-height:1.05}
+.tbtn.dash span{display:block;font-size:15px}
+.tbtn.dash:active,.tbtn.dash.pressed{background:#2b6cb0;box-shadow:0 1px 0 #2b6cb0}
+@media(hover:hover) and (pointer:fine){.touch{opacity:.92}}
+@media(orientation:landscape) and (max-height:560px){
+ header{padding:6px 8px 0}h1{font-size:22px}.sub{display:none}.wrap{padding:6px 10px}
+ .bar{margin:5px 0}.stage{max-width:min(100%,calc((100vh - 150px)*1.777));margin:0 auto}
+ .touch{margin-top:-76px;padding:0 4px}.tbtn{width:68px;height:68px;font-size:28px}
+ .tbtn.jump{width:80px;height:80px;font-size:19px}.tbtn.jump span{font-size:10px}
+ .dpad{margin-top:6px}.joy{width:112px;height:112px}.tbtn.dash{width:80px;height:80px}
+}
 </style>
 </head>
 <body>
@@ -70,7 +86,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <p>跑一跑、跳一跳，收集星星学单词，12 关冲到终点旗子就过关！</p>
 <button class="bigbtn" id="btnPlayEgg">开始闯关 →</button></div>
 <div class="gamecard"><div class="icon">🌲</div><h2>地图森林</h2>
-<p>走进大森林探险，过小桥、找宝箱，收集单词树上的英文单词！</p>
+<p>摇杆探险大森林：躲蜜蜂、冲刺赶路、连击加分，收集单词树上的英文单词！</p>
 <button class="bigbtn" id="btnPlayForest">进入森林 →</button></div>
 </div>
 <p class="hint">以后新游戏都会加进这个清单里，敬请期待！</p>
@@ -116,16 +132,19 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 <button class="bigbtn ghost" id="ovRetry">再玩一次</button>
 </div></div>
 </div>
-<div class="touch">
-<div class="grp"><button class="tbtn" id="btnL">◀</button><button class="tbtn" id="btnR">▶</button></div>
-<div class="grp"><button class="tbtn jump" id="btnJ">跳！</button></div>
+<div class="touch" aria-label="蛋仔触屏操作">
+<div class="grp dirgrp" id="dirGrp"><button type="button" class="tbtn" id="btnL" aria-label="向左">◀</button><button type="button" class="tbtn" id="btnR" aria-label="向右">▶</button></div>
+<div class="grp"><button type="button" class="tbtn jump" id="btnJ" aria-label="跳跃">跳！<span>按住跳更高</span></button></div>
 </div>
 </div>
 <div id="forestSection" style="display:none">
 <div class="bar"><button class="lvbtn" id="btnBackForest">← 游戏清单</button>
 <span class="pill" id="fHudLv">第 1 关</span>
 <span class="pill">🌿 单词 <span id="fHudWord">0/0</span></span>
-<span class="pill">🏆 <span id="fHudScore">0</span> 分</span></div>
+<span class="pill">🏆 <span id="fHudScore">0</span> 分</span>
+<span class="pill">❤️ <span id="fHudLife">3</span></span>
+<span class="pill">⏱ <span id="fHudTime">0:00</span></span>
+<span class="pill">🔥 连击 <span id="fHudCombo">0</span></span></div>
 <div class="bar" id="fLvBar"></div>
 <div id="forestWordSlot"></div>
 <div class="stage">
@@ -139,14 +158,12 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
 </div></div>
 </div>
 <div class="dpad">
-<div class="pad">
-<span></span><button class="tbtn" id="btnFU">▲</button><span></span>
-<button class="tbtn" id="btnFL">◀</button><button class="tbtn" id="btnFD">▼</button><button class="tbtn" id="btnFR">▶</button>
-</div>
-<p class="hint" style="margin:0">走到单词树 / 路牌 / 宝箱旁边<br>就能收集单词啦！</p>
+<div class="joy" id="joy"><div id="joyKnob"></div></div>
+<p class="hint" style="margin:0">拖动摇杆走路，推得越远跑得越快<br>走到单词树 / 路牌 / 宝箱旁收集单词<br>小心巡逻的小蜜蜂，躲开它！🐝</p>
+<button class="tbtn dash" id="btnDash">💨<span>冲刺</span></button>
 </div>
 </div>
-<p class="hint">蛋仔：← → 移动，空格跳跃（连按两下二段跳）· 地图森林：方向键走路 · 手机：按屏幕按钮<br>
+<p class="hint">蛋仔：← → 移动，空格跳跃（连按两下二段跳，按住跳更高、松开小跳）· 手机左手方向键可滑动换向、右手跳跃 · 地图森林：方向键/摇杆走路，按住冲刺加速<br>
 <a href="index.html">← 回圣类思官网</a> · <a href="word-arena.html">单词擂台</a> · <a href="learn-english.html">跟着圣类思学英语</a></p>
 </div>
 <script>
@@ -242,6 +259,7 @@ function persist(){try{localStorage.setItem('slsegg_progress',JSON.stringify(sav
 var lv=0,score=0,life=3,collected=0,totalStars=0,cam=0,playing=false,finished=false,frame=0;
 var egg={x:80,y:GROUND-56,w:44,h:56,vx:0,vy:0,onGround:false,jumps:0,face:1,squash:0,invuln:0};
 var stars=[],balls=[],movers=[],keys={},wordTimer=0;
+var kbDir={left:false,right:false},touchDir=0,kbJumpHeld=false,touchJumpPointers={},jumpBuffer=0,coyote=0,jumpCutDone=true,dirPointers={},dirSeq=0;
 function $(id){return document.getElementById(id);}
 /* ===== 声音 v7（110 内置词预生成 Aria 音频 base64 内嵌，WebAudio 播放——WKWebView 的
    speechSynthesis 读不出单词已弃用为主通道；自定义词无音频时回退 speechSynthesis） ===== */
@@ -362,7 +380,7 @@ function buildLvBar(){var bar=$('lvBar');bar.innerHTML='';
   b.textContent='第 '+(i+1)+' 关 '+L.name+(save.best[i]?(' '+'★'.repeat(save.best[i])):'');
   b.disabled=i>=save.unlock;b.onclick=function(){startLevel(i);};bar.appendChild(b);});}
 function startLevel(i){lv=i;var L=LEVELS[i];score=0;life=3;collected=0;totalStars=L.stars.length;cam=0;finished=false;playing=true;
- egg.x=80;egg.y=GROUND-56;egg.vx=0;egg.vy=0;egg.jumps=0;
+ egg.x=80;egg.y=GROUND-56;egg.vx=0;egg.vy=0;egg.jumps=0;jumpBuffer=0;coyote=0;jumpCutDone=true;
  stars=L.stars.map(function(s,si){var w=wordForStar(i,si,[s[2],s[3]]);return{x:s[0],y:s[1],en:w[0],zh:w[1]||'',got:false,bob:Math.random()*6};});
  balls=L.balls.map(function(b){return{x:b[0],min:b[0],max:b[1],sp:b[2],r:26,rot:0};});
  movers=L.movers.map(function(m){return{x:m[0],y:m[1],w:m[2],axis:m[3],range:m[4],sp:m[5],t:Math.random()*6,ox:m[0],oy:m[1],dx:0,dy:0};});
@@ -385,12 +403,18 @@ function finish(){finished=true;playing=false;var ratio=totalStars?collected/tot
  showWord('great','太棒了');
  showOverlay('过关啦！🎉','★'.repeat(st)+'☆'.repeat(3-st),
   '收集星星 '+collected+'/'+totalStars+'，得分 '+score+' 分。'+(st<3?'把星星都收集到，就能拿三星哦！':'星星全收集，太厉害了！'),true);}
+function jumpHeldNow(){return kbJumpHeld||Object.keys(touchJumpPointers).length>0;}
+function doJump(groundJump){egg.vy=groundJump?-14.5:-12;egg.onGround=false;coyote=0;jumpBuffer=0;jumpCutDone=false;egg.squash=-6;}
 function jump(){if(!playing)return;
- if(egg.onGround){egg.vy=-14.5;egg.onGround=false;egg.jumps=1;egg.squash=-6;}
- else if(egg.jumps<2){egg.vy=-12;egg.jumps=2;egg.squash=-6;}}
+ if(egg.onGround||coyote>0){egg.jumps=1;doJump(true);}
+ else if(egg.jumps<2){egg.jumps=2;doJump(false);}
+ else jumpBuffer=9; /* 输入缓冲：落地前提前按跳也不丢，落地瞬间自动起跳 */}
+function releaseJump(){ /* 可变跳高：上升中松手截断速度=小跳，按住=高跳 */
+ if(!jumpHeldNow()&&!jumpCutDone&&egg.vy<-6.5){egg.vy=-6.5;jumpCutDone=true;}}
 function platforms(){var L=LEVELS[lv],ps=L.plats.map(function(p){return{x:p[0],y:p[1],w:p[2],h:H-p[1]};});
  movers.forEach(function(m){ps.push({x:m.x,y:m.y,w:m.w,h:22,mover:m});});return ps;}
 function step(){frame++;if(egg.invuln>0)egg.invuln--;
+ if(jumpBuffer>0)jumpBuffer--;if(coyote>0)coyote--;
  if(wordTimer>0&&--wordTimer===0)$('wordpop').className='wordpop';
  movers.forEach(function(m){m.t+=.016*m.sp;var off=Math.sin(m.t)*m.range;
   var nx=m.axis==='x'?m.ox+off:m.ox,ny=m.axis==='y'?m.oy+off:m.oy;m.dx=nx-m.x;m.dy=ny-m.y;m.x=nx;m.y=ny;});
@@ -399,7 +423,7 @@ function step(){frame++;if(egg.invuln>0)egg.invuln--;
  var L=LEVELS[lv],acc=keys.left?-0.7:(keys.right?0.7:0);
  egg.vx+=acc;if(!acc)egg.vx*=egg.onGround?0.72:0.94;
  egg.vx=Math.max(-5.4,Math.min(5.4,egg.vx));if(Math.abs(egg.vx)>.3)egg.face=egg.vx>0?1:-1;
- egg.vy=Math.min(16,egg.vy+0.62);
+ egg.vy=Math.min(16,egg.vy+(egg.vy<0&&jumpHeldNow()?0.56:0.62)); /* 按住跳跃上升稍慢=跳更高，松手已由 releaseJump 截断 */
  var wasGround=egg.onGround;egg.onGround=false;
  egg.x+=egg.vx;egg.x=Math.max(10,Math.min(L.len-60,egg.x));
  var prevBottom=egg.y+egg.h;egg.y+=egg.vy;
@@ -407,7 +431,9 @@ function step(){frame++;if(egg.invuln>0)egg.invuln--;
   if(egg.x+egg.w>p.x+4&&egg.x<p.x+p.w-4){
    if(egg.vy>=0&&prevBottom<=p.y+14&&egg.y+egg.h>=p.y){egg.y=p.y-egg.h;egg.vy=0;egg.onGround=true;egg.jumps=0;
     if(p.mover){egg.x+=p.mover.dx;egg.y+=p.mover.dy;}}}});
- if(egg.onGround&&!wasGround)egg.squash=7;
+ if(egg.onGround&&!wasGround){egg.squash=7;
+  if(jumpBuffer>0&&playing){egg.jumps=1;doJump(true);}}
+ if(wasGround&&!egg.onGround&&egg.vy>=0)coyote=7; /* 土狼时间：刚跑出平台边缘也能起跳 */
  if(egg.squash>0)egg.squash--;if(egg.squash<0)egg.squash++;
  if(egg.y>H+80){hurt();return;}
  /* 星星 */
@@ -589,13 +615,16 @@ var FOREST_WORDS=[['forest','森林'],['tree','树'],['leaf','树叶'],['owl','�
 ['duck','鸭子'],['apple','苹果'],['grape','葡萄'],['flower','花'],['grass','草'],['bird','小鸟'],
 ['animal','动物'],['stone','石头'],['path','小路'],['wind','风'],['rain','雨'],['seed','种子'],
 ['grow','生长'],['star','星星'],['moon','月亮'],['snow','雪'],['winter','冬天'],['happy','开心的']];
-var FOREST_LEVELS=[{name:'森林入口',spots:10},{name:'河边小路',spots:12},{name:'山顶营地',spots:14}];
+var FOREST_LEVELS=[{name:'森林入口',spots:10,bees:1,beeSp:1.5,par:80,weather:'sun'},{name:'河边小路',spots:12,bees:2,beeSp:1.85,par:100,weather:'rain'},{name:'山顶营地',spots:14,bees:3,beeSp:2.15,par:120,weather:'dusk'}];
 var FMAP={w:1600,h:1000,riverX:760,riverW:90,bridgeY:430,bridgeH:110};
 var fSave={unlock:1,best:{}};
 try{var fs=JSON.parse(localStorage.getItem('slsforest_progress')||'null');if(fs&&fs.unlock)fSave=fs;}catch(e){}
 if(fSave.unlock>FOREST_LEVELS.length)fSave.unlock=FOREST_LEVELS.length;if(!fSave.best)fSave.best={};
 function fPersist(){try{localStorage.setItem('slsforest_progress',JSON.stringify(fSave));}catch(e){}}
 var fLv=0,fScore=0,fGot=0,fTotal=0,fPlaying=false,fFinished=false,fFrame=0;
+var fLife=3,fInvuln=0,fTime=0,fCombo=0,fComboTimer=0,fMaxCombo=0,fShake=0,fDashEnergy=100;
+var fBees=[],fParticles=[],fFloats=[],fChest=null;
+var joyVec={x:0,y:0,mag:0,active:false,id:null};
 var fPlayer={x:120,y:500,face:1,moving:false};
 var fSpots=[],fTrees=[],fCam={x:0,y:0};
 function fWordFor(lvIdx,idx){if(usingMy())return myWords[(lvIdx*10+idx)%myWords.length];
@@ -616,26 +645,61 @@ function fBuildMap(i){var rnd=fSeedRand(1234+i*777),L=FOREST_LEVELS[i];
   if(tx>FMAP.riverX-50&&tx<FMAP.riverX+FMAP.riverW+50)continue;
   if(Math.abs(tx-120)<110&&Math.abs(ty-500)<110)continue;
   if(fSpots.some(function(s){var dx=s.x-tx,dy=s.y-ty;return dx*dx+dy*dy<105*105;}))continue;
-  fTrees.push({x:tx,y:ty,r:24+rnd()*14,pine:rnd()<.5});}}
+  fTrees.push({x:tx,y:ty,r:24+rnd()*14,pine:rnd()<.5});}
+ /* 隐藏宝箱：藏在地图角落，靠近才发光，找到 +300 分（不影响过关） */
+ var chestPos=[[1480,880],[140,880],[1480,120]][i]||[1480,880];
+ fChest={x:chestPos[0],y:chestPos[1],got:false};
+ /* 巡逻小蜜蜂：平时绕圈巡逻，玩家靠近就追过来（碰到扣心，不恐怖） */
+ var beeHomes=[[1100,300],[500,760],[1300,720]];
+ fBees=[];for(var bi=0;bi<L.bees;bi++){var bh=beeHomes[bi%beeHomes.length];
+  fBees.push({x:bh[0],y:bh[1],hx:bh[0],hy:bh[1],phase:bi*2.1,sp:L.beeSp,chasing:false});}
+ fParticles=[];fFloats=[];}
+function fFmtTime(fr){var sec=Math.floor(fr/60);return Math.floor(sec/60)+':'+('0'+(sec%60)).slice(-2);}
 function fHud(){$('fHudLv').textContent='第 '+(fLv+1)+' 关 · '+FOREST_LEVELS[fLv].name;
- $('fHudWord').textContent=fGot+'/'+fTotal;$('fHudScore').textContent=fScore;}
+ $('fHudWord').textContent=fGot+'/'+fTotal;$('fHudScore').textContent=fScore;
+ $('fHudLife').textContent=Math.max(0,fLife);$('fHudTime').textContent=fFmtTime(fTime);
+ $('fHudCombo').textContent=fCombo;}
 function fBuildLvBar(){var bar=$('fLvBar');bar.innerHTML='';
  FOREST_LEVELS.forEach(function(L,i){var b=document.createElement('button');
   b.className='lvbtn'+(i===fLv?' on':'');
   b.textContent='第 '+(i+1)+' 关 '+L.name+(fSave.best[i]?(' '+'★'.repeat(fSave.best[i])):'');
   b.disabled=i>=fSave.unlock;b.onclick=function(){startForest(i);};bar.appendChild(b);});}
 function startForest(i){fLv=i;fScore=0;fGot=0;fTotal=FOREST_LEVELS[i].spots;
+ fLife=3;fInvuln=0;fTime=0;fCombo=0;fComboTimer=0;fMaxCombo=0;fShake=0;fDashEnergy=100;
  fFinished=false;fPlaying=true;fPlayer.x=120;fPlayer.y=500;fPlayer.face=1;
  fBuildMap(i);$('fOverlay').className='overlay';fBuildLvBar();fHud();}
-function fFinish(){fFinished=true;fPlaying=false;var st=3;
+function fBurst(x,y,colors,n){for(var i=0;i<(n||18);i++){var a=Math.random()*Math.PI*2,sp=1+Math.random()*3.4;
+ fParticles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.4,life:34+Math.random()*22,max:56,
+  r:2.5+Math.random()*3.5,c:colors[i%colors.length]});}}
+function fFloat(x,y,text,color){fFloats.push({x:x,y:y,text:text,color:color||'#e86a17',life:64});}
+function fStarsFor(){var L=FOREST_LEVELS[fLv],sec=fTime/60;
+ if(sec<=L.par&&fLife>=2)return 3;if(sec<=L.par*1.8)return 2;return 1;}
+function fFinish(){fFinished=true;fPlaying=false;var st=fStarsFor();
+ var timeBonus=Math.max(0,Math.round((FOREST_LEVELS[fLv].par-fTime/60)*5));
+ fScore+=timeBonus+fLife*50;fBurst(fPlayer.x,fPlayer.y-30,['#ffd93c','#ff7eb6','#7ec850','#4da3ff'],42);
  if(!fSave.best[fLv]||st>fSave.best[fLv])fSave.best[fLv]=st;
  if(fLv+2>fSave.unlock&&fLv+1<FOREST_LEVELS.length)fSave.unlock=fLv+2;fPersist();fBuildLvBar();
  showWord('great','太棒了');
  $('fOvTitle').textContent=fLv>=FOREST_LEVELS.length-1?'🏆 地图森林全通关，你是森林小探险家！':'收集完成！🎉';
- $('fOvStars').textContent='★★★';
- $('fOvText').textContent='收集单词 '+fGot+'/'+fTotal+'，得分 '+fScore+' 分。单词都学会啦！';
+ $('fOvStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('fOvText').textContent='收集单词 '+fGot+'/'+fTotal+'，用时 '+fFmtTime(fTime)+'，最高连击 '+fMaxCombo
+  +'，得分 '+fScore+' 分。'+(st<3?'跑快一点、少被蜜蜂碰到，就能拿三星哦！':'又快又稳，太厉害了！');
  $('fOvNext').style.display=fLv<FOREST_LEVELS.length-1?'':'none';
  $('fOverlay').className='overlay show';}
+function fSting(b){if(!fPlaying||fInvuln>0)return;
+ fLife--;fCombo=0;fComboTimer=0;fScore=Math.max(0,fScore-50);fInvuln=130;fShake=9;
+ fBurst(fPlayer.x,fPlayer.y-24,['#ffd93c','#ff9f2e','#fff3c4'],20);
+ var dx=fPlayer.x-b.x,dy=fPlayer.y-b.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+ var nx=fPlayer.x+dx/d*86,ny=fPlayer.y+dy/d*86;
+ if(!fCollide(nx,fPlayer.y))fPlayer.x=nx;
+ if(!fCollide(fPlayer.x,ny))fPlayer.y=ny;
+ fHud();showWord('bee','蜜蜂',true);
+ if(fLife<=0){fPlaying=false;
+  $('fOvTitle').textContent='小蜜蜂把你赶回营地啦！🐝';
+  $('fOvStars').textContent='☆☆☆';
+  $('fOvText').textContent='没关系，躲开蜜蜂、用冲刺绕过去，再试一次！已收集 '+fGot+'/'+fTotal+' 个单词。';
+  $('fOvNext').style.display='none';
+  $('fOverlay').className='overlay show';}}
 function fCollide(nx,ny){
  if(nx<40||nx>FMAP.w-40||ny<60||ny>FMAP.h-30)return true;
  /* 河流：只能从桥上过 */
@@ -645,17 +709,53 @@ function fCollide(nx,ny){
  return false;}
 function fStep(){fFrame++;
  if(wordTimer>0&&--wordTimer===0)$('wordpop').className='wordpop';
+ /* 粒子/飘字/震屏即使结算也继续播完 */
+ fParticles=fParticles.filter(function(pt){pt.x+=pt.vx;pt.y+=pt.vy;pt.vy+=.09;pt.vx*=.96;return --pt.life>0;});
+ fFloats=fFloats.filter(function(fl){fl.y-=.85;return --fl.life>0;});
+ if(fShake>0)fShake*=.86;
  if(!fPlaying)return;
- var vx=(keys.right?1:0)-(keys.left?1:0),vy=(keys.down?1:0)-(keys.up?1:0);
+ fTime++;if(fTime%20===0)fHud();
+ if(fInvuln>0)fInvuln--;
+ if(fComboTimer>0&&--fComboTimer===0){fCombo=0;fHud();}
+ /* 输入向量：摇杆优先（幅度控速），否则键盘 */
+ var vx=0,vy=0,mag=1;
+ if(joyVec.active&&joyVec.mag>.12){vx=joyVec.x;vy=joyVec.y;mag=joyVec.mag;}
+ else{vx=(keys.right?1:0)-(keys.left?1:0);vy=(keys.down?1:0)-(keys.up?1:0);
+  var kl=Math.sqrt(vx*vx+vy*vy);if(kl>0){vx/=kl;vy/=kl;}}
  fPlayer.moving=!!(vx||vy);
  if(vx)fPlayer.face=vx>0?1:-1;
- var sp=4.2/Math.sqrt(vx*vx+vy*vy||1);
+ /* 冲刺：按住加速，体力条消耗/回复 */
+ var dashing=!!keys.dash&&fPlayer.moving&&fDashEnergy>2;
+ if(dashing)fDashEnergy=Math.max(0,fDashEnergy-1.5);
+ else fDashEnergy=Math.min(100,fDashEnergy+.85);
+ var sp=4.6*(joyVec.active&&joyVec.mag>.12?(.4+.6*mag):1)*(dashing?1.85:1);
  if(vx&&!fCollide(fPlayer.x+vx*sp,fPlayer.y))fPlayer.x+=vx*sp;
  if(vy&&!fCollide(fPlayer.x,fPlayer.y+vy*sp))fPlayer.y+=vy*sp;
+ if(dashing&&fFrame%3===0)fParticles.push({x:fPlayer.x,y:fPlayer.y+16,vx:-vx*1.2,vy:.4,
+  life:22,max:22,r:4,c:'rgba(255,255,255,.9)'});
+ /* 蜜蜂巡逻/追逐 */
+ fBees.forEach(function(b){var dx=fPlayer.x-b.x,dy=fPlayer.y-b.y,d=Math.sqrt(dx*dx+dy*dy);
+  b.chasing=d<270;
+  if(b.chasing&&d>1){b.x+=dx/d*b.sp;b.y+=dy/d*b.sp;}
+  else{b.x=b.hx+Math.cos(fFrame*.018+b.phase)*95;b.y=b.hy+Math.sin(fFrame*.026+b.phase)*62;}
+  if(d<44)fSting(b);});
+ /* 收集单词：连击加分 */
  fSpots.forEach(function(s){if(s.got)return;
   var dx=fPlayer.x-s.x,dy=fPlayer.y-s.y;
-  if(dx*dx+dy*dy<62*62){s.got=true;fGot++;fScore+=100;fHud();showWord(s.en,s.zh);
+  if(dx*dx+dy*dy<62*62){s.got=true;fGot++;
+   fCombo=fComboTimer>0?fCombo+1:1;fComboTimer=480;
+   if(fCombo>fMaxCombo)fMaxCombo=fCombo;
+   var pts=100+Math.min(80,(fCombo-1)*20);fScore+=pts;
+   fBurst(s.x,s.y-20,['#ffd93c','#7ec850','#ff7eb6','#ffffff'],20);
+   fFloat(s.x,s.y-64,'+'+pts+(fCombo>1?' 连击×'+fCombo:''),'#e86a17');
+   fShake=Math.max(fShake,3.2);fHud();showWord(s.en,s.zh);
    if(fGot>=fTotal)fFinish();}});
+ /* 隐藏宝箱 */
+ if(fChest&&!fChest.got){var cdx=fPlayer.x-fChest.x,cdy=fPlayer.y-fChest.y;
+  if(cdx*cdx+cdy*cdy<64*64){fChest.got=true;fScore+=300;
+   fBurst(fChest.x,fChest.y-16,['#ffd93c','#ffb84d','#ffffff'],34);
+   fFloat(fChest.x,fChest.y-70,'隐藏宝箱 +300','#c25e10');fShake=Math.max(fShake,5);
+   fHud();showWord('treasure','宝藏');}}
  fCam.x=Math.max(0,Math.min(FMAP.w-W,fPlayer.x-W/2));
  fCam.y=Math.max(0,Math.min(FMAP.h-H,fPlayer.y-H/2));}
 function fDrawTree(x,y,r,pine){fctx.fillStyle='rgba(0,0,0,.13)';
@@ -685,10 +785,35 @@ function fDrawSpot(s){var y=s.y+Math.sin(fFrame*.06+s.bob)*4;
  fctx.font='bold 20px system-ui';fctx.textAlign='center';
  fctx.lineWidth=4;fctx.strokeStyle='rgba(255,255,255,.92)';
  fctx.strokeText(s.en,s.x,y-58);fctx.fillStyle='#1e6b34';fctx.fillText(s.en,s.x,y-58);}
+function fDrawBee(b){var bob=Math.sin(fFrame*.35+b.phase)*4,x=b.x,y=b.y+bob;
+ fctx.fillStyle='rgba(0,0,0,.14)';fctx.beginPath();fctx.ellipse(x,b.y+24,17,5,0,0,7);fctx.fill();
+ var flap=Math.sin(fFrame*.9+b.phase)*.55;
+ fctx.fillStyle='rgba(255,255,255,.85)';
+ [-1,1].forEach(function(sd){fctx.save();fctx.translate(x+sd*8,y-13);fctx.rotate(sd*(.5+flap));
+  fctx.beginPath();fctx.ellipse(sd*11,0,14,7,0,0,7);fctx.fill();fctx.restore();});
+ fctx.fillStyle='#ffd93c';fctx.beginPath();fctx.ellipse(x,y,19,15,0,0,7);fctx.fill();
+ fctx.fillStyle='#5a4632';[-7,3].forEach(function(off){fctx.fillRect(x+off-3,y-13,6,26);});
+ fctx.fillStyle='#333';fctx.beginPath();fctx.arc(x+12,y-3,2.8,0,7);fctx.fill();
+ fctx.strokeStyle='#5a4632';fctx.lineWidth=2;fctx.beginPath();fctx.arc(x+13,y+3,4.5,.2,2.4);fctx.stroke();
+ if(b.chasing){fctx.font='bold 17px system-ui';fctx.textAlign='center';
+  fctx.fillStyle='#e86a17';fctx.fillText('!',x,y-30);}}
+function fDrawChest(){if(!fChest||fChest.got)return;
+ var dx=fPlayer.x-fChest.x,dy=fPlayer.y-fChest.y,near=dx*dx+dy*dy<230*230;
+ var tw=.5+.5*Math.sin(fFrame*.14);
+ fctx.fillStyle='rgba(255,217,60,'+(near?.5:.22+tw*.18)+')';
+ fctx.beginPath();fctx.arc(fChest.x,fChest.y,30+tw*7,0,7);fctx.fill();
+ fctx.fillStyle='#8a5a33';fctx.beginPath();fctx.ellipse(fChest.x,fChest.y+13,27,9,0,0,7);fctx.fill();
+ if(near){fctx.fillStyle='#a5672e';fctx.fillRect(fChest.x-24,fChest.y-10,48,28);
+  fctx.fillStyle='#c98d4b';fctx.beginPath();fctx.arc(fChest.x,fChest.y-10,24,Math.PI,0);fctx.fill();
+  fctx.fillStyle='#ffd93c';fctx.fillRect(fChest.x-24,fChest.y-13,48,6);fctx.fillRect(fChest.x-5,fChest.y-13,10,16);
+  fctx.font='bold 16px system-ui';fctx.textAlign='center';fctx.fillStyle='#c25e10';
+  fctx.fillText('?',fChest.x,fChest.y-42);}}
 function fDraw(){fFrame=fFrame; /* fStep 已推进帧 */
  var g=fctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8fd694');g.addColorStop(1,'#c9f0c0');
  fctx.fillStyle=g;fctx.fillRect(0,0,W,H);
- fctx.save();fctx.translate(-fCam.x,-fCam.y);
+ fctx.save();
+ var shx=fShake>.4?(Math.random()-.5)*fShake:0,shy=fShake>.4?(Math.random()-.5)*fShake:0;
+ fctx.translate(-fCam.x+shx,-fCam.y+shy);
  /* 草地斑块 */
  fctx.fillStyle='rgba(255,255,255,.16)';
  for(var i=0;i<40;i++){var gx=(i*397)%FMAP.w,gy=(i*263)%FMAP.h;
@@ -717,13 +842,43 @@ function fDraw(){fFrame=fFrame; /* fStep 已推进帧 */
  var items=[];
  fTrees.forEach(function(t){items.push({y:t.y,f:function(){fDrawTree(t.x,t.y,t.r,t.pine);}});});
  fSpots.forEach(function(s){if(!s.got)items.push({y:s.y+16,f:function(){fDrawSpot(s);}});});
+ items.push({y:fChest?fChest.y+16:0,f:function(){fDrawChest();}});
+ fBees.forEach(function(b){items.push({y:b.y+24,f:function(){fDrawBee(b);}});});
  items.push({y:fPlayer.y+24,f:function(){
+  if(fInvuln>0&&Math.floor(fFrame/4)%2)return;
   var keep={face:egg.face,squash:egg.squash,vx:egg.vx,onGround:egg.onGround,invuln:egg.invuln};
   egg.face=fPlayer.face;egg.squash=0;egg.vx=fPlayer.moving?2:0;egg.onGround=true;egg.invuln=0;
   var oldCtx=ctx;ctx=fctx;drawEgg(fPlayer.x-22,fPlayer.y-30);ctx=oldCtx;
   egg.face=keep.face;egg.squash=keep.squash;egg.vx=keep.vx;egg.onGround=keep.onGround;egg.invuln=keep.invuln;}});
  items.sort(function(a,b){return a.y-b.y;}).forEach(function(it){it.f();});
+ fParticles.forEach(function(pt){fctx.globalAlpha=Math.max(0,pt.life/pt.max);
+  fctx.fillStyle=pt.c;fctx.beginPath();fctx.arc(pt.x,pt.y,pt.r,0,7);fctx.fill();});
+ fctx.globalAlpha=1;
+ fFloats.forEach(function(fl){fctx.globalAlpha=Math.min(1,fl.life/30);
+  fctx.font='bold 22px system-ui';fctx.textAlign='center';
+  fctx.lineWidth=4;fctx.strokeStyle='rgba(255,255,255,.92)';fctx.strokeText(fl.text,fl.x,fl.y);
+  fctx.fillStyle=fl.color;fctx.fillText(fl.text,fl.x,fl.y);});
+ fctx.globalAlpha=1;
  fctx.restore();
+ /* 天气/时段：第2关下雨、第3关黄昏萤火虫 */
+ var weather=FOREST_LEVELS[fLv].weather;
+ if(weather==='rain'){fctx.strokeStyle='rgba(90,150,220,.55)';fctx.lineWidth=2.4;fctx.beginPath();
+  for(var rn=0;rn<70;rn++){var rx=(rn*149+fFrame*7)%W,ry=(rn*97+fFrame*15)%H;
+   fctx.moveTo(rx,ry);fctx.lineTo(rx-5,ry+17);}fctx.stroke();
+  fctx.fillStyle='rgba(70,110,160,.13)';fctx.fillRect(0,0,W,H);}
+ else if(weather==='dusk'){fctx.fillStyle='rgba(43,38,92,.24)';fctx.fillRect(0,0,W,H);
+  for(var ff=0;ff<26;ff++){var ffx=(ff*211+Math.sin(fFrame*.03+ff)*36)%W,
+   ffy=(ff*131+Math.cos(fFrame*.04+ff*1.7)*26)%H;
+   fctx.globalAlpha=.35+.65*Math.abs(Math.sin(fFrame*.07+ff));
+   fctx.fillStyle='#ffe98a';fctx.beginPath();fctx.arc(ffx,ffy,3,0,7);fctx.fill();}
+  fctx.globalAlpha=1;}
+ /* 冲刺体力条 */
+ fctx.fillStyle='rgba(255,255,255,.85)';fctx.beginPath();
+ fctx.roundRect?fctx.roundRect(W-196,14,182,24,12):fctx.rect(W-196,14,182,24);fctx.fill();
+ fctx.fillStyle=fDashEnergy>25?'#4da3ff':'#ff9f2e';fctx.beginPath();
+ fctx.roundRect?fctx.roundRect(W-192,18,174*fDashEnergy/100,16,8):fctx.rect(W-192,18,174*fDashEnergy/100,16);fctx.fill();
+ fctx.fillStyle='#234';fctx.font='bold 13px system-ui';fctx.textAlign='center';
+ fctx.fillText('💨 冲刺体力',W-105,31);
  /* 小地图进度提示：剩余单词数 */
  fctx.fillStyle='rgba(255,255,255,.88)';fctx.beginPath();
  fctx.roundRect?fctx.roundRect(14,14,196,40,20):fctx.rect(14,14,196,40);fctx.fill();
@@ -744,7 +899,10 @@ function showScreen(name){screen=name;
   $('pageSub').textContent='在森林里走走逛逛，过小桥、找宝箱，收集全部单词！';}
  else{$('pageTitle').textContent='🎮 圣类思游戏乐园';
   $('pageSub').textContent='选一个游戏，边玩边学英语！';}
- keys.left=keys.right=keys.up=keys.down=false;
+ keys.left=keys.right=keys.up=keys.down=keys.dash=false;
+ kbDir.left=kbDir.right=false;touchDir=0;dirPointers={};touchJumpPointers={};kbJumpHeld=false;jumpBuffer=0;coyote=0;syncDirKeys();
+ var bj0=$('btnJ');if(bj0)bj0.classList.remove('pressed');
+ joyVec.active=false;joyVec.x=joyVec.y=joyVec.mag=0;
  window.scrollTo(0,0);}
 function restartCurrent(){if(screen==='forest')startForest(fLv);else startLevel(lv);}
 /* ===== 输入 ===== */
@@ -758,29 +916,130 @@ $('btnSound').onclick=function(){soundOn=!soundOn;
  updateSoundUI();
  if(soundOn){unlockSpeech();ding();speak(currentWord||'hello');}
  else stopSpeech();};
+function syncDirKeys(){keys.left=kbDir.left||touchDir<0;keys.right=kbDir.right||touchDir>0;
+ var bl=$('btnL'),br=$('btnR');
+ if(bl)bl.classList.toggle('pressed',!!keys.left);
+ if(br)br.classList.toggle('pressed',!!keys.right);}
+function buzz(){try{if(navigator.vibrate)navigator.vibrate(10);}catch(err){}}
 document.addEventListener('keydown',function(e){unlockSpeech();
  if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
- if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;
- if(e.key==='ArrowRight'||e.key==='d')keys.right=true;
+ var k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(k==='ArrowLeft'||k==='a'){kbDir.left=true;syncDirKeys();}
+ if(k==='ArrowRight'||k==='d'){kbDir.right=true;syncDirKeys();}
  if(screen==='forest'){
-  if(e.key==='ArrowUp'||e.key==='w'){keys.up=true;e.preventDefault();}
-  if(e.key==='ArrowDown'||e.key==='s'){keys.down=true;e.preventDefault();}
- }else if(e.key==='ArrowUp'||e.key==='w'||e.key===' '){if(!e.repeat)jump();e.preventDefault();}});
+  if(k==='ArrowUp'||k==='w'){keys.up=true;e.preventDefault();}
+  if(k==='ArrowDown'||k==='s'){keys.down=true;e.preventDefault();}
+  if(k==='Shift'||k===' '){keys.dash=true;e.preventDefault();}
+ }else if(k==='ArrowUp'||k==='w'||k===' '){kbJumpHeld=true;
+  $('btnJ').classList.add('pressed');if(!e.repeat)jump();e.preventDefault();}});
 document.addEventListener('keyup',function(e){if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
- if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;
- if(e.key==='ArrowRight'||e.key==='d')keys.right=false;
- if(e.key==='ArrowUp'||e.key==='w')keys.up=false;
- if(e.key==='ArrowDown'||e.key==='s')keys.down=false;});
-function bindBtn(id,down,up){var b=$(id);
- b.addEventListener('pointerdown',function(e){e.preventDefault();unlockSpeech();down();});
- ['pointerup','pointerleave','pointercancel'].forEach(function(t){b.addEventListener(t,function(){if(up)up();});});}
-bindBtn('btnL',function(){keys.left=true;},function(){keys.left=false;});
-bindBtn('btnR',function(){keys.right=true;},function(){keys.right=false;});
-bindBtn('btnJ',function(){jump();});
-bindBtn('btnFL',function(){keys.left=true;},function(){keys.left=false;});
-bindBtn('btnFR',function(){keys.right=true;},function(){keys.right=false;});
-bindBtn('btnFU',function(){keys.up=true;},function(){keys.up=false;});
-bindBtn('btnFD',function(){keys.down=true;},function(){keys.down=false;});
+ var k=e.key.length===1?e.key.toLowerCase():e.key;
+ if(k==='ArrowLeft'||k==='a'){kbDir.left=false;syncDirKeys();}
+ if(k==='ArrowRight'||k==='d'){kbDir.right=false;syncDirKeys();}
+ if(k==='ArrowUp'||k==='w')keys.up=false;
+ if(k==='ArrowDown'||k==='s')keys.down=false;
+ if(k==='Shift'||k===' ')keys.dash=false;
+ if(screen!=='forest'&&(k==='ArrowUp'||k==='w'||k===' ')){kbJumpHeld=false;
+  if(!Object.keys(touchJumpPointers).length)$('btnJ').classList.remove('pressed');
+  releaseJump();}});
+function bindBtn(id,down,up){var b=$(id),pointers={};
+ function press(e){e.preventDefault();unlockSpeech();
+  if(pointers[e.pointerId])return;pointers[e.pointerId]=1;
+  try{b.setPointerCapture(e.pointerId);}catch(err){}
+  b.classList.add('pressed');buzz();
+  if(Object.keys(pointers).length===1)down();}
+ function release(e){e.preventDefault();
+  if(!pointers[e.pointerId])return;delete pointers[e.pointerId];
+  if(!Object.keys(pointers).length){b.classList.remove('pressed');if(up)up();}}
+ b.addEventListener('pointerdown',press);
+ ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){b.addEventListener(t,release);});
+ b.addEventListener('contextmenu',function(e){e.preventDefault();});
+ b.addEventListener('touchstart',function(e){e.preventDefault();},{passive:false});
+ b.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});}
+bindBtn('btnDash',function(){keys.dash=true;},function(){keys.dash=false;});
+/* 蛋仔方向键：左下方向/右下跳跃分置两边；手指在左右键间滑动不抬手即可换向
+   （pointer capture 后按两键中心中点判定，带 6px 滞回防抖；多指时最后按下/滑到的方向优先，抬指回退另一指） */
+(function(){var bl=$('btnL'),br=$('btnR');
+ function dirFromX(x,cur){var rl=bl.getBoundingClientRect(),rr2=br.getBoundingClientRect();
+  var mid=(rl.left+rl.width/2+rr2.left+rr2.width/2)/2;
+  if(cur<0&&x<mid+6)return -1;if(cur>0&&x>mid-6)return 1;
+  return x<mid?-1:1;}
+ function recompute(){var best=null;
+  Object.keys(dirPointers).forEach(function(id){var d=dirPointers[id];
+   if(!best||d.seq>best.seq)best=d;});
+  var nd=best?best.dir:0;
+  if(nd!==touchDir){touchDir=nd;if(nd)buzz();}
+  syncDirKeys();}
+ function start(dir){return function(e){e.preventDefault();unlockSpeech();
+  dirPointers[e.pointerId]={dir:dir,seq:++dirSeq};
+  try{e.currentTarget.setPointerCapture(e.pointerId);}catch(err){}
+  recompute();};}
+ function move(e){var d=dirPointers[e.pointerId];if(!d)return;e.preventDefault();
+  var nd=dirFromX(e.clientX,d.dir);
+  if(nd!==d.dir){d.dir=nd;d.seq=++dirSeq;recompute();}}
+ function end(e){if(!dirPointers[e.pointerId])return;e.preventDefault();
+  delete dirPointers[e.pointerId];recompute();}
+ bl.addEventListener('pointerdown',start(-1));
+ br.addEventListener('pointerdown',start(1));
+ [bl,br].forEach(function(b){
+  b.addEventListener('pointermove',move);
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){b.addEventListener(t,end);});
+  b.addEventListener('contextmenu',function(e){e.preventDefault();});
+  b.addEventListener('touchstart',function(e){e.preventDefault();},{passive:false});
+  b.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});});
+})();
+/* 蛋仔跳跃键：多点触控与方向同时按；按下即跳（含输入缓冲），按住跳更高、松手小跳 */
+(function(){var bj=$('btnJ');
+ function press(e){e.preventDefault();unlockSpeech();
+  if(touchJumpPointers[e.pointerId])return;
+  touchJumpPointers[e.pointerId]=1;
+  try{bj.setPointerCapture(e.pointerId);}catch(err){}
+  bj.classList.add('pressed');buzz();jump();}
+ function release(e){e.preventDefault();
+  if(!touchJumpPointers[e.pointerId])return;
+  delete touchJumpPointers[e.pointerId];
+  if(!Object.keys(touchJumpPointers).length&&!kbJumpHeld)bj.classList.remove('pressed');
+  releaseJump();}
+ bj.addEventListener('pointerdown',press);
+ ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){bj.addEventListener(t,release);});
+ bj.addEventListener('contextmenu',function(e){e.preventDefault();});
+ bj.addEventListener('touchstart',function(e){e.preventDefault();},{passive:false});
+ bj.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+})();
+/* 虚拟摇杆：拖动方向+幅度控速，多点触控可与冲刺同时按（机制参考 nipplejs，代码原创） */
+(function(){var joy=$('joy'),knob=$('joyKnob');
+ function setKnob(dx,dy){knob.style.transform='translate('+dx+'px,'+dy+'px)';}
+ function update(e){var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=e.clientX-cx,dy=e.clientY-cy,max=r.width/2-8,d=Math.sqrt(dx*dx+dy*dy);
+  var mag=Math.min(1,d/max);
+  if(d>max){dx=dx/d*max;dy=dy/d*max;}
+  setKnob(dx,dy);
+  if(d>4){joyVec.x=dx/(d>max?max:d);joyVec.y=dy/(d>max?max:d);
+   var vl=Math.sqrt(joyVec.x*joyVec.x+joyVec.y*joyVec.y);
+   joyVec.x/=vl;joyVec.y/=vl;}
+  joyVec.mag=mag;}
+ function start(e){e.preventDefault();unlockSpeech();
+  if(joyVec.active)return;joyVec.active=true;joyVec.id=e.pointerId;
+  try{joy.setPointerCapture(e.pointerId);}catch(err){}
+  joy.classList.add('active');update(e);}
+ function move(e){if(!joyVec.active||e.pointerId!==joyVec.id)return;
+  e.preventDefault();update(e);}
+ function end(e){if(!joyVec.active||e.pointerId!==joyVec.id)return;
+  e.preventDefault();joyVec.active=false;joyVec.id=null;joyVec.x=joyVec.y=joyVec.mag=0;
+  joy.classList.remove('active');setKnob(0,0);}
+ joy.addEventListener('pointerdown',start);
+ joy.addEventListener('pointermove',move);
+ ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){joy.addEventListener(t,end);});
+ joy.addEventListener('contextmenu',function(e){e.preventDefault();});
+ joy.addEventListener('touchstart',function(e){e.preventDefault();},{passive:false});
+ joy.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});})();
+/* 长按绝不选中/拷贝：游戏区禁 contextmenu（词表输入框除外） */
+document.addEventListener('contextmenu',function(e){
+ if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
+ e.preventDefault();});
+document.addEventListener('selectstart',function(e){
+ if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
+ e.preventDefault();});
 $('btnPlayEgg').onclick=function(){unlockSpeech();showScreen('egg');startLevel(lv);};
 $('btnPlayForest').onclick=function(){unlockSpeech();showScreen('forest');startForest(fLv);};
 $('btnBackEgg').onclick=function(){showScreen('list');};
