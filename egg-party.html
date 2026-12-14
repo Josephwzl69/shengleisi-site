@@ -132,7 +132,7 @@ button:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
 <p>20 关魔幻仙境：桃花源、瑶池、极光冰原、九天云阙、糖果王国、恐龙森林、太空星球、魔法独角兽花园……摇杆探险，躲蜜蜂、冲刺连击，收集仙境里的英文单词！</p>
 <button class="bigbtn" id="btnPlayForest">进入仙境 →</button></div>
 <div class="gamecard"><div class="icon">🏎️</div><h2>单词赛车大冒险</h2>
-<p>8 条真实感赛道：城市晨光、海滨公路、沙漠夕阳、星空高速、彩虹终点……看中文提示变道撞对英文单词牌，加速连击冲线！可以输入自己的词表。</p>
+<p>20 条真实感赛道：城市晨光、海滨公路、樱花大道、火山熔岩、海底隧道、极光冰原、冠军之夜……关卡越后车速越快、单词门越多、干扰词越像！看中文提示变道撞对英文单词牌，加速连击冲线！可以输入自己的词表。</p>
 <button class="bigbtn" id="btnPlayRace">发车啦 →</button></div>
 </div>
 <p class="hint">以后新游戏都会加进这个清单里，敬请期待！</p>
@@ -1961,33 +1961,66 @@ function fDraw(){var L=FOREST_LEVELS[fLv],lay=L.layout;
  fctx.fillStyle='#1e6b34';fctx.font='bold 19px system-ui';fctx.textAlign='center';
  fctx.fillText('🌿 还剩 '+(fTotal-fGot)+' 个单词',112,41);}
 
-/* ===== 单词赛车大冒险 v16（2026-12-14 Joe：新游戏只进清单；参考高星开源项目机制思路
+/* ===== 单词赛车大冒险 v17（2026-12-14 Joe：扩到20关、难度随关卡增加；v16 新游戏只进清单；参考高星开源项目机制思路
    Phaser(41k★ MIT)/BrowserQuest(9.3k★)/LittleJS(4.4k★) 的场景循环/粒子/视差，代码美术全原创）
-   玩法：伪3D公路赛车，看中文提示，变道撞对英文单词牌加速，撞错减速；集齐目标词冲线。 */
+   玩法：伪3D公路赛车，看中文提示，变道撞对英文单词牌加速，撞错减速；集齐目标词冲线。
+   难度曲线（逐关单调）：车速 spd/bst↑、单词门间距 gap↓（反应时间↓）、门数 gates 8→20↑、
+   干扰词相似度 sim↑（拼写越像越难分）、三星正确率门槛↑、加速时长↓、撞错减速更狠。 */
 var rcv=document.getElementById('rcv'),rctx=rcv.getContext('2d');
 var RACE_LEVELS=[
-{name:'城市晨光',icon:'🏙️',sky:['#7ec8ff','#ffe9c4'],far:'#8fb6d9',ground:'#7fbf6a',road:'#4a4f5a',sc:'city',goal:2600,words:[['car','汽车'],['bus','公交车'],['road','道路'],['city','城市'],['shop','商店'],['park','公园'],['sun','太阳'],['happy','开心的'],['fast','快的'],['go','出发']]},
-{name:'海滨公路',icon:'🏖️',sky:['#6fd3ff','#e8fbff'],far:'#5fb8dd',ground:'#f2dd9b',road:'#555b66',sc:'beach',goal:2800,words:[['sea','大海'],['fish','鱼'],['boat','小船'],['shell','贝壳'],['wave','海浪'],['swim','游泳'],['blue','蓝色'],['sun','太阳'],['duck','鸭子'],['water','水']]},
-{name:'森林弯道',icon:'🌲',sky:['#a8e6c9','#f2ffe8'],far:'#5da873',ground:'#5da85f',road:'#4c5158',sc:'forest',goal:3000,words:[['tree','树'],['forest','森林'],['leaf','树叶'],['fox','狐狸'],['owl','猫头鹰'],['bear','熊'],['river','小河'],['green','绿色'],['bird','小鸟'],['camp','露营']]},
-{name:'沙漠夕阳',icon:'🏜️',sky:['#ffb26b','#ffe3ae'],far:'#d98a4b',ground:'#eec27a',road:'#5a5148',sc:'desert',goal:3200,words:[['desert','沙漠'],['camel','骆驼'],['cactus','仙人掌'],['sand','沙子'],['hot','炎热的'],['palm','棕榈树'],['water','水'],['sun','太阳'],['orange','橙色'],['brave','勇敢的']]},
-{name:'雪山飞驰',icon:'❄️',sky:['#cfeaff','#ffffff'],far:'#a9c8e8',ground:'#eef6ff',road:'#6b7686',sc:'snow',goal:3400,words:[['snow','雪'],['ice','冰'],['cold','寒冷的'],['winter','冬天'],['mountain','山'],['white','白色'],['scarf','围巾'],['snowman','雪人'],['ski','滑雪'],['star','星星']]},
-{name:'糖果小镇',icon:'🍬',sky:['#ffd6f2','#fff6e0'],far:'#f2a7d8',ground:'#b8e6a1',road:'#6a5a72',sc:'candy',goal:3600,words:[['candy','糖果'],['sweet','甜的'],['cookie','饼干'],['juice','果汁'],['apple','苹果'],['grape','葡萄'],['cake','蛋糕'],['milk','牛奶'],['pink','粉色'],['town','小镇']]},
-{name:'星空高速',icon:'🌌',sky:['#2b3a8f','#7d8fe8'],far:'#4a5aa8',ground:'#3d4a7a',road:'#333a4d',sc:'night',goal:3800,words:[['moon','月亮'],['night','夜晚'],['star','星星'],['light','光'],['dream','梦想'],['magic','魔法'],['music','音乐'],['dance','跳舞'],['friend','朋友'],['smile','微笑']]},
-{name:'彩虹终点',icon:'🌈',sky:['#aee3ff','#fff7d6'],far:'#9fd8ae',ground:'#8fd66d',road:'#4a4f5a',sc:'rainbow',goal:4000,words:[['rainbow','彩虹'],['red','红色'],['yellow','黄色'],['green','绿色'],['blue','蓝色'],['purple','紫色'],['color','颜色'],['winner','胜利者'],['champion','冠军'],['trophy','奖杯']]}];
+{name:'城市晨光',icon:'🏙️',sky:['#7ec8ff','#ffe9c4'],far:'#8fb6d9',ground:'#7fbf6a',road:'#4a4f5a',sc:'city',goal:8220,spd:10.5,bst:16.0,gap:940,gates:8,sim:0.15,words:[['car','汽车'],['bus','公交车'],['road','道路'],['city','城市'],['shop','商店'],['park','公园'],['sun','太阳'],['happy','开心的'],['fast','快的'],['go','出发']]},
+{name:'海滨公路',icon:'🏖️',sky:['#6fd3ff','#e8fbff'],far:'#5fb8dd',ground:'#f2dd9b',road:'#555b66',sc:'beach',goal:9016,spd:10.85,bst:16.45,gap:924,gates:9,sim:0.19,words:[['sea','大海'],['fish','鱼'],['boat','小船'],['shell','贝壳'],['wave','海浪'],['swim','游泳'],['blue','蓝色'],['sun','太阳'],['duck','鸭子'],['water','水']]},
+{name:'森林弯道',icon:'🌲',sky:['#a8e6c9','#f2ffe8'],far:'#5da873',ground:'#5da85f',road:'#4c5158',sc:'forest',goal:8872,spd:11.2,bst:16.9,gap:908,gates:9,sim:0.23,words:[['tree','树'],['forest','森林'],['leaf','树叶'],['fox','狐狸'],['owl','猫头鹰'],['bear','熊'],['river','小河'],['green','绿色'],['bird','小鸟'],['camp','露营']]},
+{name:'沙漠夕阳',icon:'🏜️',sky:['#ffb26b','#ffe3ae'],far:'#d98a4b',ground:'#eec27a',road:'#5a5148',sc:'desert',goal:9620,spd:11.55,bst:17.35,gap:892,gates:10,sim:0.27,words:[['desert','沙漠'],['camel','骆驼'],['cactus','仙人掌'],['sand','沙子'],['hot','炎热的'],['palm','棕榈树'],['water','水'],['sun','太阳'],['orange','橙色'],['brave','勇敢的']]},
+{name:'雪山飞驰',icon:'❄️',sky:['#cfeaff','#ffffff'],far:'#a9c8e8',ground:'#eef6ff',road:'#6b7686',sc:'snow',goal:10336,spd:11.9,bst:17.8,gap:876,gates:11,sim:0.31,words:[['snow','雪'],['ice','冰'],['cold','寒冷的'],['winter','冬天'],['mountain','山'],['white','白色'],['scarf','围巾'],['snowman','雪人'],['ski','滑雪'],['star','星星']]},
+{name:'糖果小镇',icon:'🍬',sky:['#ffd6f2','#fff6e0'],far:'#f2a7d8',ground:'#b8e6a1',road:'#6a5a72',sc:'candy',goal:10160,spd:12.25,bst:18.25,gap:860,gates:11,sim:0.35,words:[['candy','糖果'],['sweet','甜的'],['cookie','饼干'],['juice','果汁'],['apple','苹果'],['grape','葡萄'],['cake','蛋糕'],['milk','牛奶'],['pink','粉色'],['town','小镇']]},
+{name:'星空高速',icon:'🌌',sky:['#2b3a8f','#7d8fe8'],far:'#4a5aa8',ground:'#3d4a7a',road:'#333a4d',sc:'night',goal:10828,spd:12.6,bst:18.7,gap:844,gates:12,sim:0.39,words:[['moon','月亮'],['night','夜晚'],['star','星星'],['light','光'],['dream','梦想'],['magic','魔法'],['music','音乐'],['dance','跳舞'],['friend','朋友'],['smile','微笑']]},
+{name:'彩虹终点',icon:'🌈',sky:['#aee3ff','#fff7d6'],far:'#9fd8ae',ground:'#8fd66d',road:'#4a4f5a',sc:'rainbow',goal:10636,spd:12.95,bst:19.15,gap:828,gates:12,sim:0.43,words:[['rainbow','彩虹'],['red','红色'],['yellow','黄色'],['green','绿色'],['blue','蓝色'],['purple','紫色'],['color','颜色'],['winner','胜利者'],['champion','冠军'],['trophy','奖杯']]},
+{name:'樱花大道',icon:'🌸',sky:['#ffd9ec','#fff3f8'],far:'#f2a7c3',ground:'#a8d68a',road:'#5a5566',sc:'sakura',goal:11256,spd:13.3,bst:19.6,gap:812,gates:13,sim:0.47,words:[['pink','粉色'],['fly','飞'],['sky','天空'],['cloud','云朵'],['smile','微笑'],['friend','朋友'],['music','音乐'],['dance','跳舞'],['sweet','甜的'],['wish','愿望'],['shine','闪耀'],['happy','开心的']]},
+{name:'热带雨林',icon:'🌴',sky:['#8fe3c0','#eafff2'],far:'#2e8b57',ground:'#3f9e4d',road:'#4c5158',sc:'jungle',goal:11844,spd:13.65,bst:20.05,gap:796,gates:14,sim:0.51,words:[['forest','森林'],['tree','树'],['leaf','树叶'],['river','小河'],['mushroom','蘑菇'],['bear','熊'],['fox','狐狸'],['owl','猫头鹰'],['camp','露营'],['green','绿色'],['climb','攀爬'],['water','水']]},
+{name:'田园牧场',icon:'🐄',sky:['#aee3ff','#fff7d6'],far:'#9fd8ae',ground:'#8fd66d',road:'#6a6258',sc:'farm',goal:11620,spd:14.0,bst:20.5,gap:780,gates:14,sim:0.55,words:[['farm','农场'],['cow','奶牛'],['pig','小猪'],['chicken','鸡'],['duck','鸭子'],['carrot','胡萝卜'],['pumpkin','南瓜'],['barn','谷仓'],['seed','种子'],['grow','生长'],['sun','太阳'],['happy','开心的']]},
+{name:'港口码头',icon:'⚓',sky:['#7ec8ff','#e8fbff'],far:'#5fb8dd',ground:'#c9d6df',road:'#555b66',sc:'port',goal:12160,spd:14.35,bst:20.95,gap:764,gates:15,sim:0.59,words:[['sea','大海'],['boat','小船'],['wave','海浪'],['fish','鱼'],['shell','贝壳'],['turtle','海龟'],['whale','鲸鱼'],['swim','游泳'],['pearl','珍珠'],['bridge','桥'],['town','小镇'],['shop','商店']]},
+{name:'秋日枫林',icon:'🍁',sky:['#ffb26b','#ffe9c4'],far:'#d98a4b',ground:'#c97b4a',road:'#5a5148',sc:'maple',goal:12668,spd:14.7,bst:21.4,gap:748,gates:16,sim:0.63,words:[['orange','橙色'],['red','红色'],['yellow','黄色'],['leaf','树叶'],['tree','树'],['forest','森林'],['camp','露营'],['bear','熊'],['fox','狐狸'],['river','小河'],['climb','攀爬'],['brave','勇敢的']]},
+{name:'古城街道',icon:'🏮',sky:['#ffd9a8','#fff3e0'],far:'#c98a5a',ground:'#b8a888',road:'#6a5a4a',sc:'oldtown',goal:12412,spd:15.05,bst:21.85,gap:732,gates:16,sim:0.67,words:[['town','小镇'],['shop','商店'],['bridge','桥'],['castle','城堡'],['king','国王'],['queen','女王'],['crown','皇冠'],['gold','金色'],['hero','英雄'],['treasure','宝藏'],['music','音乐'],['dance','跳舞']]},
+{name:'冰川峡湾',icon:'🧊',sky:['#bfeaff','#ffffff'],far:'#8fc8e8',ground:'#dff2ff',road:'#6b7686',sc:'glacier',goal:12872,spd:15.4,bst:22.3,gap:716,gates:17,sim:0.71,words:[['snow','雪'],['ice','冰'],['cold','寒冷的'],['winter','冬天'],['mountain','山'],['white','白色'],['ski','滑雪'],['scarf','围巾'],['snowman','雪人'],['star','星星'],['light','光'],['blue','蓝色']]},
+{name:'火山熔岩',icon:'🌋',sky:['#5a3a4a','#ffb26b'],far:'#7a4a3a',ground:'#5a4a42',road:'#3d3630',sc:'volcano',goal:12600,spd:15.75,bst:22.75,gap:700,gates:17,sim:0.75,words:[['hot','炎热的'],['desert','沙漠'],['sand','沙子'],['camel','骆驼'],['cactus','仙人掌'],['palm','棕榈树'],['oasis','绿洲'],['brave','勇敢的'],['strong','强壮的'],['climb','攀爬'],['hero','英雄'],['gold','金色']]},
+{name:'海底隧道',icon:'🐠',sky:['#2b7ab8','#7ed3e8'],far:'#1e5a8a',ground:'#2e8b9e',road:'#2b4a5e',sc:'undersea',goal:13012,spd:16.1,bst:23.2,gap:684,gates:18,sim:0.79,words:[['sea','大海'],['fish','鱼'],['wish','愿望'],['turtle','海龟'],['whale','鲸鱼'],['shell','贝壳'],['pearl','珍珠'],['wave','海浪'],['swim','游泳'],['blue','蓝色'],['treasure','宝藏'],['magic','魔法']]},
+{name:'太空站',icon:'🛰️',sky:['#141a3d','#3d4a8f'],far:'#2b3566',ground:'#2e3560',road:'#333a4d',sc:'space',goal:13392,spd:16.45,bst:23.65,gap:668,gates:19,sim:0.83,words:[['star','星星'],['moon','月亮'],['night','夜晚'],['light','光'],['dream','梦想'],['magic','魔法'],['fly','飞'],['sky','天空'],['hero','英雄'],['super','超棒的'],['shine','闪耀'],['wish','愿望']]},
+{name:'极光冰原',icon:'✨',sky:['#1e2a5e','#4a7ab8'],far:'#3d5a8a',ground:'#dff2ff',road:'#5a6a82',sc:'aurora',goal:13088,spd:16.8,bst:24.1,gap:652,gates:19,sim:0.87,words:[['night','夜晚'],['light','光'],['magic','魔法'],['dream','梦想'],['snow','雪'],['ice','冰'],['cold','寒冷的'],['white','白色'],['star','星星'],['shine','闪耀'],['wish','愿望'],['color','颜色']]},
+{name:'冠军之夜',icon:'🏆',sky:['#2b1a4d','#7d4ab8'],far:'#4a2e7a',ground:'#3d2e66',road:'#33304d',sc:'champion',goal:13420,spd:17.15,bst:24.55,gap:636,gates:20,sim:0.91,words:[['champion','冠军'],['trophy','奖杯'],['winner','胜利者'],['gold','金色'],['crown','皇冠'],['king','国王'],['queen','女王'],['hero','英雄'],['strong','强壮的'],['super','超棒的'],['celebrate','庆祝'],['party','派对']]}];
 var rLv=0,rSave={unlock:1,best:{}};
 try{var rs=JSON.parse(localStorage.getItem('slsrace_progress')||'null');if(rs&&rs.unlock)rSave=rs;}catch(e){}
+if(!rSave.best)rSave.best={};
+rSave.unlock=Math.max(1,Math.min(RACE_LEVELS.length,rSave.unlock||1));
+Object.keys(rSave.best).forEach(function(k){var n=parseInt(k,10);
+ if(!isNaN(n)&&rSave.best[k]&&n+2>rSave.unlock&&n+1<RACE_LEVELS.length)rSave.unlock=n+2;});
 function rPersist(){try{localStorage.setItem('slsrace_progress',JSON.stringify(rSave));}catch(e){}}
-var rDist=0,rSpeed=0,rX=0,rScore=0,rCombo=0,rRight=0,rWrong=0,rTime=0,rFrame=0,rPlaying=false,rFinished=false,rShake=0,rBoost=0,rTarget=null,rGate=null,rNextGate=0,rWordIdx=0,rParticles=[],rFloats=[],rScenery=[];
+var rDist=0,rSpeed=0,rX=0,rScore=0,rCombo=0,rRight=0,rWrong=0,rTime=0,rFrame=0,rPlaying=false,rFinished=false,rShake=0,rBoost=0,rTarget=null,rGate=null,rNextGate=0,rWordIdx=0,rGatesMade=0,rOrder=[],rParticles=[],rFloats=[],rScenery=[];
 function rPool(){return usingMy()?myWords:RACE_LEVELS[rLv].words;}
+function rSimScore(a,b){a=String(a).toLowerCase();b=String(b).toLowerCase();
+ var pre=0;while(pre<a.length&&pre<b.length&&a[pre]===b[pre])pre++;
+ var suf=0;while(suf<a.length&&suf<b.length&&a[a.length-1-suf]===b[b.length-1-suf])suf++;
+ var shared=0,used={};for(var i=0;i<a.length;i++){var ch=a[i];
+  if(b.indexOf(ch)>=0&&!used[ch]){shared++;used[ch]=1;}}
+ return pre*3+suf*2+shared*.6+(a.length===b.length?2:0)-Math.abs(a.length-b.length)*.8;}
 function rMakeGate(){var pool=rPool();if(pool.length<3)pool=RACE_LEVELS[rLv].words;
- var t=pool[rWordIdx%pool.length];rWordIdx++;rTarget=t;
- var opts=[t],guard=0;
- while(opts.length<3&&guard++<60){var c=pool[Math.floor(Math.random()*pool.length)];
-  if(opts.indexOf(c)<0)opts.push(c);}
+ var L=RACE_LEVELS[rLv];
+ var t=pool[rOrder.length?rOrder[rWordIdx%rOrder.length]:(rWordIdx%pool.length)];
+ rWordIdx++;rTarget=t;
+ var cands=pool.filter(function(c){return c!==t&&c[0]!==t[0];});
+ cands.sort(function(x,y){return rSimScore(t[0],y[0])-rSimScore(t[0],x[0]);});
+ var opts=[t];
+ while(opts.length<3&&cands.length){
+  var pick;
+  if(Math.random()<L.sim){var top=Math.min(4,cands.length);
+   pick=cands.splice(Math.floor(Math.random()*top),1)[0];}
+  else pick=cands.splice(Math.floor(Math.random()*cands.length),1)[0];
+  if(opts.every(function(o){return o[0]!==pick[0];}))opts.push(pick);}
  opts.sort(function(){return Math.random()-.5;});
- rGate={z:rDist+900,opts:opts,done:false};}
+ rGatesMade++;
+ rGate={z:rDist+L.gap,opts:opts,done:false};}
 function rHud(){var L=RACE_LEVELS[rLv];
- $('rHudLv').textContent='第 '+(rLv+1)+' 关 · '+L.name;
+ $('rHudLv').textContent='第 '+(rLv+1)+' 关 · '+L.name+' · 难度'+'★'.repeat(1+Math.floor(rLv/5));
  $('rHudWord').textContent=rRight+' 对 / '+rWrong+' 错';
  $('rHudScore').textContent=rScore;$('rHudCombo').textContent=rCombo;
  $('rHudDist').textContent=Math.min(100,Math.floor(rDist/L.goal*100))+'%';
@@ -2001,20 +2034,26 @@ function rBuildBar(){var bar=$('rLvBar');bar.innerHTML='';
   st.textContent=rSave.best[i]?('★'.repeat(rSave.best[i])):(i>=rSave.unlock?'🔒':'');
   b.appendChild(st);b.disabled=i>=rSave.unlock;
   b.onclick=function(){startRace(i);};bar.appendChild(b);});}
-function startRace(i){rLv=i;rDist=0;rSpeed=0;rX=0;rScore=0;rCombo=0;rRight=0;rWrong=0;
- rTime=0;rFrame=0;rPlaying=true;rFinished=false;rShake=0;rBoost=0;rWordIdx=0;
+function startRace(i){rLv=i;rDist=0;rSpeed=RACE_LEVELS[i].spd*.55;rX=0;rScore=0;rCombo=0;rRight=0;rWrong=0;
+ rTime=0;rFrame=0;rPlaying=true;rFinished=false;rShake=0;rBoost=0;rWordIdx=0;rGatesMade=0;
+ rOrder=rPool().map(function(_,k){return k;});
+ for(var oi=rOrder.length-1;oi>0;oi--){var oj=Math.floor(Math.random()*(oi+1));
+  var ot=rOrder[oi];rOrder[oi]=rOrder[oj];rOrder[oj]=ot;}
  rParticles=[];rFloats=[];rScenery=[];
  for(var s=0;s<26;s++)rScenery.push({z:s*160+80,side:s%2?1:-1,k:s%4,seed:Math.random()});
  rMakeGate();$('rOverlay').className='overlay';rBuildBar();rHud();}
 function rFinish(){rFinished=true;rPlaying=false;var L=RACE_LEVELS[rLv];
  var total=rRight+rWrong,acc=total?rRight/total:1;
- var st=acc>=.9?3:(acc>=.65?2:1);rScore+=rCombo*10+200;
+ var need3=Math.min(.94,.80+rLv*.005),need2=Math.min(.75,.55+rLv*.008);
+ var st=acc>=need3?3:(acc>=need2?2:1);rScore+=rCombo*10+200+rLv*20;
  if(!rSave.best[rLv]||st>rSave.best[rLv])rSave.best[rLv]=st;
  if(rLv+2>rSave.unlock&&rLv+1<RACE_LEVELS.length)rSave.unlock=rLv+2;
  rPersist();rBuildBar();rHud();showWord('winner','胜利者');
- $('rOvTitle').textContent=rLv>=RACE_LEVELS.length-1?'🏆 八关全通关，你是单词赛车王！':'冲线啦！🏁';
+ $('rOvTitle').textContent=rLv>=RACE_LEVELS.length-1?'🏆 二十关全通关，你是单词赛车王！':'冲线啦！🏁';
  $('rOvStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
- $('rOvText').textContent='答对 '+rRight+' 个、答错 '+rWrong+' 个，得分 '+rScore+' 分，用时 '+Math.floor(rTime/60)+' 秒。'+(st<3?'多撞对单词牌就能拿三星哦！':'太厉害了，几乎全对！');
+ $('rOvText').textContent='答对 '+rRight+' 个、答错 '+rWrong+' 个，得分 '+rScore+' 分，用时 '+Math.floor(rTime/60)+' 秒。'
+  +(st<3?'多撞对单词牌就能拿三星哦！':'太厉害了，几乎全对！')
+  +(rLv<RACE_LEVELS.length-1?'下一关车速更快、单词门更多、干扰词更像，小心！':'');
  $('rOvNext').style.display=rLv<RACE_LEVELS.length-1?'':'none';
  $('rOverlay').className='overlay show';}
 function rBurst(x,y,cols,n){for(var i=0;i<n;i++)rParticles.push({x:x,y:y,vx:(Math.random()-.5)*7,vy:-Math.random()*6-1,life:34+Math.random()*20,c:cols[i%cols.length],r:2+Math.random()*4});}
@@ -2023,21 +2062,21 @@ function rStep(){rFrame++;
  if(!rPlaying)return;rTime++;
  var steer=0;if(keys.left)steer-=1;if(keys.right)steer+=1;
  if(rDragX!==null){var want=(rDragX-W/2)/260;steer=Math.max(-1,Math.min(1,(want-rX)*3));}
- rX=Math.max(-1.25,Math.min(1.25,rX+steer*.045*(0.6+rSpeed/14)));
- var top=keys.dash||rBoost>0?17:11.5;
- rSpeed+=(top-rSpeed)*.02;if(rBoost>0)rBoost--;
+ rX=Math.max(-1.25,Math.min(1.25,rX+steer*.045*(0.6+rSpeed/14)*(1+rLv*.012)));
+ var RL=RACE_LEVELS[rLv],top=keys.dash||rBoost>0?RL.bst:RL.spd;
+ rSpeed+=(top-rSpeed)*(.02+rLv*.0006);if(rBoost>0)rBoost--;
  rDist+=rSpeed;if(rShake>0)rShake--;
  rScenery.forEach(function(o){if(o.z<rDist-100){o.z+=26*160;o.side=Math.random()<.5?-1:1;o.k=Math.floor(Math.random()*4);}});
  if(rGate&&!rGate.done&&rDist>=rGate.z){rGate.done=true;
   var lane=rX<-0.38?-1:(rX>0.38?1:0),picked=rGate.opts[lane+1];
-  if(picked===rTarget){rRight++;rCombo++;var pts=100+Math.min(80,(rCombo-1)*20);
-   rScore+=pts;rBoost=110;rBurst(W/2+rX*250,400,['#ffd93c','#7ec850','#4da3ff','#ff7eb6'],26);
+  if(picked===rTarget){rRight++;rCombo++;var pts=100+rLv*6+Math.min(100,(rCombo-1)*(18+rLv));
+   rScore+=pts;rBoost=Math.max(60,115-rLv*2);rBurst(W/2+rX*250,400,['#ffd93c','#7ec850','#4da3ff','#ff7eb6'],26);
    rFloats.push({x:W/2+rX*250,y:330,t:'+'+pts+(rCombo>1?' 连击×'+rCombo:''),life:55});
    showWord(rTarget[0],rTarget[1]||'');}
-  else{rWrong++;rCombo=0;rSpeed=4;rShake=12;
+  else{rWrong++;rCombo=0;rSpeed=Math.max(3.5,RACE_LEVELS[rLv].spd*.32);rShake=12+Math.min(8,Math.floor(rLv/3));
    rFloats.push({x:W/2+rX*250,y:330,t:'正确答案：'+rTarget[0],life:70});
    showWord(rTarget[0],rTarget[1]||'',true);ding();}
-  if(rDist<RACE_LEVELS[rLv].goal-500)rMakeGate();else rTarget=null;}
+  if(rGatesMade<RACE_LEVELS[rLv].gates)rMakeGate();else{rTarget=null;rGate=null;}}
  rParticles=rParticles.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;return --p.life>0;});
  rFloats=rFloats.filter(function(f){f.y-=1.1;return --f.life>0;});
  if(rDist>=RACE_LEVELS[rLv].goal)rFinish();
@@ -2067,13 +2106,120 @@ function rDrawScenery(o,L){var d=o.z-rDist;if(d<-60||d>2600)return;
   rctx.moveTo(30,-92);rctx.arc(0,-92,30,0,7);rctx.fill();
   rctx.strokeStyle='#fff';rctx.lineWidth=6;rctx.beginPath();
   rctx.moveTo(20,-92);rctx.arc(0,-92,20,.4,4.4);rctx.stroke();}
- else{var pine=L.sc==='snow'||L.sc==='forest'||L.sc==='night';
+ else if(L.sc==='sakura'||L.sc==='maple'){
+  rctx.strokeStyle='#6a4632';rctx.lineWidth=9;rctx.beginPath();
+  rctx.moveTo(0,0);rctx.quadraticCurveTo(o.side*8,-44,o.side*16,-72);rctx.stroke();
+  var cols=L.sc==='sakura'?['#ffb7d5','#ff9ecb','#ffd9ec','#ff8fbf']:['#e86a17','#d94f2b','#ffb84d','#c2410c'];
+  [[0,-96,36],[-28,-72,26],[28,-72,26],[o.side*16,-116,24]].forEach(function(c,ci){
+   rctx.fillStyle=cols[(ci+o.k)%4];rctx.beginPath();
+   rctx.moveTo(c[0]+c[2],c[1]);rctx.arc(c[0],c[1],c[2],0,7);rctx.fill();});
+  rctx.fillStyle=L.sc==='sakura'?'rgba(255,183,213,.9)':'rgba(232,106,23,.9)';
+  for(var pi=0;pi<6;pi++){var px=-34+((pi*23+o.k*11)%68),py=-58+((pi*17)%44);
+   rctx.beginPath();rctx.moveTo(px+5,py);rctx.ellipse(px,py,5,3,pi,0,7);rctx.fill();}}
+ else if(L.sc==='jungle'){
+  rctx.fillStyle='#5a4632';rctx.fillRect(-6,-56,12,56);
+  for(var li=0;li<7;li++){var la=-2.6+li*.62;
+   rctx.save();rctx.translate(0,-58);rctx.rotate(la);
+   rctx.fillStyle=li%2?'#2e9e5b':'#1e7d46';rctx.beginPath();
+   rctx.moveTo(52,0);rctx.ellipse(26,0,30,10,0,0,7);rctx.fill();rctx.restore();}
+  rctx.fillStyle='#ff7eb6';rctx.beginPath();rctx.moveTo(16,-34);
+  rctx.arc(8,-34,8,0,7);rctx.fill();}
+ else if(L.sc==='farm'){
+  if(o.k%2){rctx.fillStyle='#c94f3d';rctx.fillRect(-34,-58,68,58);
+   rctx.fillStyle='#8a3a2b';rctx.beginPath();rctx.moveTo(-42,-58);
+   rctx.lineTo(0,-92);rctx.lineTo(42,-58);rctx.closePath();rctx.fill();
+   rctx.strokeStyle='#fff';rctx.lineWidth=5;rctx.strokeRect(-15,-42,30,42);
+   rctx.beginPath();rctx.moveTo(-15,-42);rctx.lineTo(15,0);
+   rctx.moveTo(15,-42);rctx.lineTo(-15,0);rctx.stroke();}
+  else{rctx.fillStyle='#fff7e8';for(var fi=-2;fi<=2;fi++)rctx.fillRect(fi*18-4,-38,8,38);
+   rctx.fillRect(-46,-32,92,7);rctx.fillRect(-46,-16,92,7);
+   rctx.fillStyle='#ffd93c';rctx.beginPath();rctx.moveTo(30,-52);
+   rctx.ellipse(0,-52,30,14,0,0,7);rctx.fill();}}
+ else if(L.sc==='port'){
+  if(o.k%2){rctx.fillStyle='#fff';rctx.fillRect(-14,-104,28,104);
+   rctx.fillStyle='#e83d17';rctx.fillRect(-14,-88,28,18);rctx.fillRect(-14,-52,28,18);
+   rctx.fillStyle='#2b3a8f';rctx.fillRect(-18,-118,36,16);
+   rctx.fillStyle='#ffe98a';rctx.beginPath();rctx.moveTo(9,-110);
+   rctx.arc(0,-110,9,0,7);rctx.fill();}
+  else{rctx.strokeStyle='#8a5a3b';rctx.lineWidth=6;rctx.beginPath();
+   rctx.moveTo(0,0);rctx.lineTo(0,-108);rctx.stroke();
+   rctx.fillStyle='#ffffff';rctx.beginPath();rctx.moveTo(4,-104);
+   rctx.lineTo(44,-34);rctx.lineTo(4,-34);rctx.closePath();rctx.fill();
+   rctx.fillStyle='#4da3ff';rctx.beginPath();rctx.moveTo(-4,-96);
+   rctx.lineTo(-36,-40);rctx.lineTo(-4,-40);rctx.closePath();rctx.fill();
+   rctx.fillStyle='#c97b4a';rctx.fillRect(-40,-16,80,16);}}
+ else if(L.sc==='oldtown'){
+  rctx.fillStyle=['#f2e2c9','#e8d9c9','#f2d9d9','#d9e2c9'][o.k];
+  rctx.fillRect(-32,-66,64,66);
+  rctx.fillStyle='#5a4632';rctx.beginPath();rctx.moveTo(-44,-66);
+  rctx.quadraticCurveTo(0,-96,44,-66);rctx.quadraticCurveTo(0,-78,-44,-66);rctx.fill();
+  rctx.fillStyle='#8a5a3b';rctx.fillRect(-11,-38,22,38);
+  [-26,26].forEach(function(lx){rctx.strokeStyle='#5a4632';rctx.lineWidth=3;
+   rctx.beginPath();rctx.moveTo(lx,-70);rctx.lineTo(lx,-56);rctx.stroke();
+   rctx.fillStyle='#e83d17';rctx.beginPath();rctx.moveTo(lx+11,-44);
+   rctx.ellipse(lx,-44,11,13,0,0,7);rctx.fill();
+   rctx.fillStyle='#ffd93c';rctx.fillRect(lx-5,-32,10,4);});}
+ else if(L.sc==='glacier'){
+  var ig=rctx.createLinearGradient(0,-110,0,0);
+  ig.addColorStop(0,'#eaf9ff');ig.addColorStop(1,'#8fd3f2');rctx.fillStyle=ig;
+  [[-30,0,-8,-96,14,0],[2,0,22,-72,40,0],[-44,0,-30,-52,-14,0]].forEach(function(t){
+   rctx.beginPath();rctx.moveTo(t[0],t[1]);rctx.lineTo(t[2],t[3]);
+   rctx.lineTo(t[4],t[5]);rctx.closePath();rctx.fill();});
+  rctx.strokeStyle='rgba(255,255,255,.9)';rctx.lineWidth=3;rctx.beginPath();
+  rctx.moveTo(-8,-96);rctx.lineTo(-2,-30);rctx.moveTo(22,-72);rctx.lineTo(26,-24);rctx.stroke();}
+ else if(L.sc==='volcano'){
+  rctx.fillStyle='#4a3a36';rctx.beginPath();rctx.moveTo(-46,0);
+  rctx.lineTo(-14,-84);rctx.lineTo(16,-84);rctx.lineTo(48,0);rctx.closePath();rctx.fill();
+  rctx.fillStyle='#ff6b35';rctx.beginPath();rctx.moveTo(19,-84);
+  rctx.ellipse(1,-84,18,7,0,0,7);rctx.fill();
+  rctx.strokeStyle='#ffb84d';rctx.lineWidth=5;rctx.beginPath();
+  rctx.moveTo(-4,-80);rctx.quadraticCurveTo(-12,-48,-6,-14);
+  rctx.moveTo(10,-80);rctx.quadraticCurveTo(18,-52,12,-22);rctx.stroke();
+  rctx.fillStyle='rgba(120,120,130,.55)';
+  [[-6,-104,14],[10,-122,18],[-2,-142,22]].forEach(function(c){
+   rctx.beginPath();rctx.moveTo(c[0]+c[2],c[1]);rctx.arc(c[0],c[1],c[2],0,7);rctx.fill();});}
+ else if(L.sc==='undersea'){
+  rctx.strokeStyle=o.k%2?'#ff7eb6':'#ff9e5c';rctx.lineWidth=8;rctx.lineCap='round';
+  [[0,0,-18,-52],[0,0,2,-68],[0,0,22,-46],[-8,-30,-30,-58],[10,-34,32,-62]].forEach(function(b){
+   rctx.beginPath();rctx.moveTo(b[0],b[1]);
+   rctx.quadraticCurveTo((b[0]+b[2])/2,b[3]*.6,b[2],b[3]);rctx.stroke();});
+  rctx.strokeStyle='rgba(255,255,255,.85)';rctx.lineWidth=2.5;
+  for(var bi=0;bi<5;bi++){var bx=-30+((bi*19+o.k*7)%60),by=-76-((bi*23)%50),br=4+(bi%3)*2;
+   rctx.beginPath();rctx.moveTo(bx+br,by);rctx.arc(bx,by,br,0,7);rctx.stroke();}
+  rctx.fillStyle='#ffd93c';rctx.beginPath();rctx.moveTo(34,-88);
+  rctx.ellipse(24,-88,11,6,0,0,7);rctx.fill();
+  rctx.beginPath();rctx.moveTo(12,-88);rctx.lineTo(2,-96);rctx.lineTo(2,-80);
+  rctx.closePath();rctx.fill();}
+ else if(L.sc==='space'){
+  rctx.fillStyle='#8a93a8';rctx.fillRect(-5,-52,10,52);
+  rctx.save();rctx.translate(0,-72);rctx.rotate(o.side*.5);
+  rctx.fillStyle='#dfe8f5';rctx.fillRect(-16,-13,32,26);
+  rctx.fillStyle='#2b5aa8';rctx.fillRect(-58,-10,38,20);rctx.fillRect(20,-10,38,20);
+  rctx.strokeStyle='rgba(255,255,255,.7)';rctx.lineWidth=2;
+  for(var si=-52;si<-22;si+=10){rctx.beginPath();rctx.moveTo(si,-10);rctx.lineTo(si,10);rctx.stroke();}
+  for(var sj=26;sj<56;sj+=10){rctx.beginPath();rctx.moveTo(sj,-10);rctx.lineTo(sj,10);rctx.stroke();}
+  rctx.restore();
+  rctx.fillStyle='#ffd93c';rctx.beginPath();rctx.moveTo(8,-108);
+  rctx.arc(0,-108,8,0,7);rctx.fill();}
+ else if(L.sc==='champion'){
+  rctx.fillStyle='#5a4632';rctx.fillRect(-24,-18,48,18);
+  var tg=rctx.createLinearGradient(0,-104,0,-18);
+  tg.addColorStop(0,'#ffe98a');tg.addColorStop(1,'#e8a317');rctx.fillStyle=tg;
+  rctx.beginPath();rctx.moveTo(-26,-104);rctx.lineTo(26,-104);
+  rctx.quadraticCurveTo(24,-58,8,-48);rctx.lineTo(8,-30);rctx.lineTo(-8,-30);
+  rctx.lineTo(-8,-48);rctx.quadraticCurveTo(-24,-58,-26,-104);rctx.fill();
+  rctx.strokeStyle='#e8a317';rctx.lineWidth=7;
+  rctx.beginPath();rctx.moveTo(-26,-96);rctx.quadraticCurveTo(-46,-88,-30,-64);rctx.stroke();
+  rctx.beginPath();rctx.moveTo(26,-96);rctx.quadraticCurveTo(46,-88,30,-64);rctx.stroke();
+  rctx.fillStyle='#fff';rctx.font='900 24px system-ui';rctx.textAlign='center';
+  rctx.fillText('★',0,-70);}
+ else{var pine=L.sc==='snow'||L.sc==='forest'||L.sc==='night'||L.sc==='aurora';
   rctx.fillStyle='#7a4a2b';rctx.fillRect(-5,-34,10,34);
   if(pine){rctx.fillStyle=L.sc==='snow'?'#3f7d5c':'#2e7d46';
    for(var lv=0;lv<3;lv++){var w2=42-lv*10,yy=-30-lv*30;
     rctx.beginPath();rctx.moveTo(-w2,yy);rctx.quadraticCurveTo(0,yy-44,w2,yy);
     rctx.quadraticCurveTo(0,yy-12,-w2,yy);rctx.fill();}
-   if(L.sc==='snow'){rctx.fillStyle='rgba(255,255,255,.85)';rctx.beginPath();
+   if(L.sc==='snow'||L.sc==='aurora'){rctx.fillStyle='rgba(255,255,255,.85)';rctx.beginPath();
     rctx.moveTo(16,-104);rctx.ellipse(0,-104,16,7,0,0,7);rctx.fill();}}
   else{rctx.fillStyle=['#ff9ecb','#7ec850','#ffb84d','#b388ff'][o.k];
    [[0,-74,34],[-24,-52,24],[24,-52,24]].forEach(function(c){rctx.beginPath();
@@ -2122,11 +2268,22 @@ function rDraw(){var L=RACE_LEVELS[rLv];
  var sky=rctx.createLinearGradient(0,0,0,230);
  sky.addColorStop(0,L.sky[0]);sky.addColorStop(1,L.sky[1]);
  rctx.fillStyle=sky;rctx.fillRect(-16,-16,W+32,246);
- if(L.sc==='night'){rctx.fillStyle='#fff';
+ if(L.sc==='night'||L.sc==='space'||L.sc==='aurora'||L.sc==='champion'){rctx.fillStyle='#fff';
   for(var i=0;i<70;i++){var sx=(i*137)%W,sy=(i*53)%190;
    rctx.beginPath();rctx.moveTo(sx+2,sy);rctx.arc(sx,sy,1.6,0,7);rctx.fill();}
   rctx.fillStyle='#fff6c9';rctx.beginPath();rctx.moveTo(826,64);
   rctx.arc(800,64,26,0,7);rctx.fill();}
+ else if(L.sc==='undersea'){rctx.fillStyle='rgba(190,240,255,.16)';
+  for(var ri=0;ri<5;ri++){rctx.beginPath();rctx.moveTo(120+ri*190,-16);
+   rctx.lineTo(220+ri*190,-16);rctx.lineTo(150+ri*190,230);rctx.lineTo(60+ri*190,230);
+   rctx.closePath();rctx.fill();}
+  rctx.strokeStyle='rgba(255,255,255,.75)';rctx.lineWidth=2;
+  for(var ub=0;ub<26;ub++){var ux=(ub*83)%W,uy=230-((ub*61+rFrame*1.3)%250),ur=2+(ub%4);
+   rctx.beginPath();rctx.moveTo(ux+ur,uy);rctx.arc(ux,uy,ur,0,7);rctx.stroke();}}
+ else if(L.sc==='volcano'){var vg=rctx.createRadialGradient(810,70,8,810,70,120);
+  vg.addColorStop(0,'rgba(255,140,60,.95)');vg.addColorStop(1,'rgba(255,90,40,0)');
+  rctx.fillStyle=vg;rctx.beginPath();rctx.moveTo(930,70);rctx.arc(810,70,120,0,7);rctx.fill();
+  rctx.fillStyle='#ff8a5c';rctx.beginPath();rctx.moveTo(842,70);rctx.arc(810,70,32,0,7);rctx.fill();}
  else{var sg=rctx.createRadialGradient(810,64,8,810,64,110);
   sg.addColorStop(0,'rgba(255,244,180,.95)');sg.addColorStop(1,'rgba(255,244,180,0)');
   rctx.fillStyle=sg;rctx.beginPath();rctx.moveTo(920,64);rctx.arc(810,64,110,0,7);rctx.fill();
@@ -2135,6 +2292,25 @@ function rDraw(){var L=RACE_LEVELS[rLv];
   rctx.strokeStyle=c;rctx.lineWidth=13;rctx.globalAlpha=.75;rctx.beginPath();
   rctx.moveTo(480+330-i*14,214);rctx.arc(480,214,330-i*14,Math.PI,0);rctx.stroke();});
   rctx.globalAlpha=1;}
+ if(L.sc==='aurora'){['rgba(90,255,170,.34)','rgba(120,220,255,.28)','rgba(200,140,255,.24)'].forEach(function(c,ai){
+   rctx.fillStyle=c;rctx.beginPath();rctx.moveTo(-16,58+ai*30);
+   for(var ax=0;ax<=W;ax+=60)rctx.quadraticCurveTo(ax+30,18+ai*30+Math.sin(ax*.012+rFrame*.02+ai)*22,ax+60,58+ai*30+Math.sin((ax+60)*.012+rFrame*.02+ai)*16);
+   for(var ax2=W;ax2>=0;ax2-=60)rctx.lineTo(ax2,104+ai*30+Math.sin(ax2*.012+rFrame*.02+ai)*16);
+   rctx.closePath();rctx.fill();});}
+ if(L.sc==='space'){rctx.fillStyle='#c98ae8';rctx.beginPath();
+  rctx.moveTo(846,78);rctx.arc(800,78,46,0,7);rctx.fill();
+  rctx.fillStyle='rgba(255,255,255,.35)';rctx.beginPath();
+  rctx.moveTo(838,62);rctx.ellipse(786,62,52,13,-.32,0,7);rctx.fill();
+  rctx.strokeStyle='#ffd9ec';rctx.lineWidth=9;rctx.beginPath();
+  rctx.moveTo(884,92);rctx.ellipse(800,92,84,20,-.32,0,7);rctx.stroke();}
+ if(L.sc==='champion'){for(var fw=0;fw<3;fw++){
+   var fx=170+fw*310,fy=66+(fw%2)*38,ph=((rFrame+fw*47)%110)/110;
+   rctx.strokeStyle=['#ffd93c','#ff7eb6','#7ed3e8'][fw];rctx.lineWidth=3.5;
+   rctx.globalAlpha=Math.max(0,1-ph);
+   for(var fa=0;fa<10;fa++){var fang=fa/10*Math.PI*2,fr=12+ph*58;
+    rctx.beginPath();rctx.moveTo(fx+Math.cos(fang)*fr*.55,fy+Math.sin(fang)*fr*.55);
+    rctx.lineTo(fx+Math.cos(fang)*fr,fy+Math.sin(fang)*fr);rctx.stroke();}
+   rctx.globalAlpha=1;}}
  rctx.fillStyle=L.far;rctx.beginPath();rctx.moveTo(-16,216);
  for(var mx=0;mx<=W;mx+=80)rctx.quadraticCurveTo(mx+40,150+((mx*7)%54),mx+80,216);
  rctx.lineTo(W+16,216);rctx.closePath();rctx.fill();
@@ -2177,6 +2353,10 @@ function rDraw(){var L=RACE_LEVELS[rLv];
     var fs=w[0].length>8?26:(w[0].length>6?32:38);
     rctx.font='900 '+fs+'px system-ui';rctx.fillText(w[0],0,-80);
     rctx.restore();});}}
+ if(L.sc==='sakura'||L.sc==='maple'){rctx.fillStyle=L.sc==='sakura'?'rgba(255,158,203,.9)':'rgba(232,106,23,.9)';
+  for(var fp=0;fp<22;fp++){var fpx=(fp*97+rFrame*(1.2+(fp%3)*.5))%(W+40)-20,
+   fpy=(fp*61+rFrame*(.9+(fp%4)*.35))%560-10;
+   rctx.beginPath();rctx.moveTo(fpx+6,fpy);rctx.ellipse(fpx,fpy,6,3.5,fp+rFrame*.03,0,7);rctx.fill();}}
  rDrawCar();
  rParticles.forEach(function(p){rctx.globalAlpha=Math.max(0,p.life/40);
   rctx.fillStyle=p.c;rctx.beginPath();rctx.moveTo(p.x+p.r,p.y);
