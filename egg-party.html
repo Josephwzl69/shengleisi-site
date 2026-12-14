@@ -229,12 +229,12 @@ button:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
 <button class="bigbtn ghost" id="rOvRetry">再跑一次</button>
 </div></div>
 </div>
-<div class="touch" aria-label="赛车触屏操作">
-<div style="display:flex;flex-direction:column;gap:26px;pointer-events:auto"><button type="button" class="tbtn" id="btnRFwd" aria-label="向前" style="align-self:center">⬆️<span>向前</span></button><div class="grp dirgrp"><button type="button" class="tbtn" id="btnRL" aria-label="向左变道">◀</button><button type="button" class="tbtn" id="btnRR" aria-label="向右变道">▶</button></div></div>
-<div class="grp"><button type="button" class="tbtn dash" id="btnRBoost" aria-label="加速">💨<span>加速</span></button></div>
+<div class="touch" aria-label="赛车触屏操作" style="align-items:center">
+<div class="grp dirgrp"><button type="button" class="tbtn" id="btnRL" aria-label="向左变道">◀</button><button type="button" class="tbtn" id="btnRR" aria-label="向右变道">▶</button></div>
+<div class="grp"><button type="button" class="tbtn dash" id="btnRFwd" aria-label="向前">⬆️<span>向前</span></button></div>
 </div>
 </div>
-<p class="hint">蛋仔：← → 移动，空格跳跃（连按两下二段跳，按住跳更高、松开小跳）· 手机左手方向键可滑动换向、右手跳跃 · 地图森林：方向键/摇杆走路，按住冲刺加速 · 单词赛车：按住⬆️向前（或↑键），← → 变道，空格/加速冲刺，撞对英文牌<br>
+<p class="hint">蛋仔：← → 移动，空格跳跃（连按两下二段跳，按住跳更高、松开小跳）· 手机左手方向键可滑动换向、右手跳跃 · 地图森林：方向键/摇杆走路，按住冲刺加速 · 单词赛车：按住⬆️向前（或↑键），← → 变道，空格冲刺，撞对英文牌<br>
 <a href="index.html">← 回圣类思官网</a> · <a href="word-arena.html">单词擂台</a> · <a href="learn-english.html">跟着圣类思学英语</a></p>
 </div>
 <script>
@@ -2066,8 +2066,8 @@ function rStep(){rFrame++;
  var steer=0;if(keys.left)steer-=1;if(keys.right)steer+=1;
  if(rDragX!==null){var want=(rDragX-W/2)/260;steer=Math.max(-1,Math.min(1,(want-rX)*3));}
  rX=Math.max(-1.25,Math.min(1.25,rX+steer*.045*(0.6+rSpeed/14)*(1+rLv*.012)));
- var RL=RACE_LEVELS[rLv],top=keys.dash||rBoost>0?RL.bst*1.18:(keys.up?RL.spd:0);
- rSpeed+=(top-rSpeed)*((keys.dash||rBoost>0)?.075:(keys.up?.045:.035));if(rBoost>0)rBoost--;
+ var RL=RACE_LEVELS[rLv],top=keys.up||keys.dash?RL.bst*1.18:(rBoost>0?RL.bst:0);
+ rSpeed+=(top-rSpeed)*((keys.up||keys.dash)?.06:.035);if(rBoost>0)rBoost--;
  rDist+=rSpeed;if(rShake>0)rShake--;
  rScenery.forEach(function(o){if(o.z<rDist-100){o.z+=26*160;o.side=Math.random()<.5?-1:1;o.k=Math.floor(Math.random()*4);}});
  if(rGate&&!rGate.done&&rDist>=rGate.z){rGate.done=true;
@@ -2581,7 +2581,6 @@ $('rOvRetry').onclick=function(){startRace(rLv);};
 bindBtn('btnRL',function(){kbDir.left=true;syncDirKeys();},function(){kbDir.left=false;syncDirKeys();});
 bindBtn('btnRR',function(){kbDir.right=true;syncDirKeys();},function(){kbDir.right=false;syncDirKeys();});
 bindBtn('btnRFwd',function(){keys.up=true;},function(){keys.up=false;});
-bindBtn('btnRBoost',function(){keys.dash=true;rBoost=Math.max(rBoost,90);rSpeed=Math.min(RACE_LEVELS[rLv].bst*1.18,rSpeed+2.2);},function(){keys.dash=false;});
 rcv.addEventListener('pointerdown',function(e){unlockSpeech();var r=rcv.getBoundingClientRect();rDragX=(e.clientX-r.left)/r.width*960;try{rcv.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();});
 rcv.addEventListener('pointermove',function(e){if(rDragX===null)return;var r=rcv.getBoundingClientRect();rDragX=(e.clientX-r.left)/r.width*960;e.preventDefault();});
 ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){rcv.addEventListener(t,function(){rDragX=null;});});
