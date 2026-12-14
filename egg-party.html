@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>圣类思游戏乐园 · 蛋仔大闯关 + 地图森林</title>
+<title>圣类思游戏乐园 · 蛋仔大闯关 + 地图森林 + 单词赛车</title>
 <meta name="description" content="圣类思原创小游戏清单：蛋仔大闯关12关收集星星学单词，地图森林12关魔幻仙境探索收集单词，支持输入自己的词表，手机电脑都能玩。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -96,6 +96,9 @@ h1{background:linear-gradient(180deg,#ff9f2e,#e86a17);-webkit-background-clip:te
 .gamecard:nth-child(2) h2{color:#1e7d46}
 .gamecard .icon{filter:drop-shadow(0 6px 8px rgba(120,80,20,.25));animation:eBob 2.6s ease-in-out infinite}
 .gamecard:nth-child(2) .icon{animation-delay:1.3s}
+.gamecard:nth-child(3){background:linear-gradient(165deg,#ffffff 0%,#e3f0ff 55%,#bcd8ff 100%);border-color:#9ec5f5}
+.gamecard:nth-child(3) h2{color:#1d5fb8}
+.gamecard:nth-child(3) .icon{animation-delay:.65s}
 @keyframes eBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .gamecard:active{transform:scale(.985)}
 @media(hover:hover) and (pointer:fine){.gamecard:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(60,120,180,.26),inset 0 1px 0 #fff}.lvbtn:hover:not(:disabled){transform:translateY(-1px)}}
@@ -128,6 +131,9 @@ button:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
 <div class="gamecard"><div class="icon">🌲</div><h2>地图森林</h2>
 <p>20 关魔幻仙境：桃花源、瑶池、极光冰原、九天云阙、糖果王国、恐龙森林、太空星球、魔法独角兽花园……摇杆探险，躲蜜蜂、冲刺连击，收集仙境里的英文单词！</p>
 <button class="bigbtn" id="btnPlayForest">进入仙境 →</button></div>
+<div class="gamecard"><div class="icon">🏎️</div><h2>单词赛车大冒险</h2>
+<p>8 条真实感赛道：城市晨光、海滨公路、沙漠夕阳、星空高速、彩虹终点……看中文提示变道撞对英文单词牌，加速连击冲线！可以输入自己的词表。</p>
+<button class="bigbtn" id="btnPlayRace">发车啦 →</button></div>
 </div>
 <p class="hint">以后新游戏都会加进这个清单里，敬请期待！</p>
 </div>
@@ -203,7 +209,33 @@ button:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
 <button class="tbtn dash" id="btnDash">💨<span>冲刺</span></button>
 </div>
 </div>
-<p class="hint">蛋仔：← → 移动，空格跳跃（连按两下二段跳，按住跳更高、松开小跳）· 手机左手方向键可滑动换向、右手跳跃 · 地图森林：方向键/摇杆走路，按住冲刺加速<br>
+<div id="raceSection" style="display:none">
+<div class="bar"><button class="lvbtn" id="btnBackRace">← 游戏清单</button>
+<span class="pill" id="rHudLv">第 1 关</span>
+<span class="pill">🎯 <span id="rHudWord">0 对 / 0 错</span></span>
+<span class="pill">🏆 <span id="rHudScore">0</span> 分</span>
+<span class="pill">🔥 连击 <span id="rHudCombo">0</span></span>
+<span class="pill">🏁 <span id="rHudDist">0%</span></span>
+<span class="pill" id="rTarget">🎯 找到：汽车</span></div>
+<div class="fgrid" id="rLvBar"></div>
+<div id="raceWordSlot"></div>
+<div class="stage">
+<canvas id="rcv" width="960" height="540"></canvas>
+<div class="overlay" id="rOverlay"><div class="card">
+<h2 id="rOvTitle">冲线啦！</h2>
+<div class="stars" id="rOvStars">★★★</div>
+<p id="rOvText"></p>
+<button class="bigbtn" id="rOvNext">下一关 →</button>
+<button class="bigbtn ghost" id="rOvRetry">再跑一次</button>
+</div></div>
+</div>
+<div class="touch" aria-label="赛车触屏操作">
+<div class="grp dirgrp"><button type="button" class="tbtn" id="btnRL" aria-label="向左变道">◀</button><button type="button" class="tbtn" id="btnRR" aria-label="向右变道">▶</button></div>
+<p class="hint" style="margin:0;align-self:center">看上方中文，变道撞对英文牌<br>也可以在赛道上按住左右拖动</p>
+<div class="grp"><button type="button" class="tbtn dash" id="btnRBoost" aria-label="加速">💨<span>加速</span></button></div>
+</div>
+</div>
+<p class="hint">蛋仔：← → 移动，空格跳跃（连按两下二段跳，按住跳更高、松开小跳）· 手机左手方向键可滑动换向、右手跳跃 · 地图森林：方向键/摇杆走路，按住冲刺加速 · 单词赛车：← → 变道，空格加速，撞对英文牌<br>
 <a href="index.html">← 回圣类思官网</a> · <a href="word-arena.html">单词擂台</a> · <a href="learn-english.html">跟着圣类思学英语</a></p>
 </div>
 <script>
@@ -1063,7 +1095,7 @@ function draw(){var L=LEVELS[lv],T=eTheme(L);
  vg.addColorStop(0,'rgba(24,36,70,0)');vg.addColorStop(1,'rgba(24,36,70,.15)');
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  if(eFlash>0){ctx.fillStyle='rgba(255,80,60,'+(eFlash/10*.09)+')';ctx.fillRect(0,0,W,H);}}
-function loop(){if(screen==='egg'){step();draw();}else if(screen==='forest'){fStep();fDraw();}requestAnimationFrame(loop);}
+function loop(){if(screen==='egg'){step();draw();}else if(screen==='forest'){fStep();fDraw();}else if(screen==='race'){rStep();rDraw();}requestAnimationFrame(loop);}
 
 /* ===== 游戏清单 + 地图森林（v8，Joe 2026-12-13：新游戏只进清单，不动官网主页） =====
    玩法：俯视地图走路探索，走到单词树/路牌/宝箱旁收集单词，集齐一关全部单词结算。
@@ -1928,19 +1960,254 @@ function fDraw(){var L=FOREST_LEVELS[fLv],lay=L.layout;
  fctx.roundRect?fctx.roundRect(14,14,196,40,20):fctx.rect(14,14,196,40);fctx.fill();
  fctx.fillStyle='#1e6b34';fctx.font='bold 19px system-ui';fctx.textAlign='center';
  fctx.fillText('🌿 还剩 '+(fTotal-fGot)+' 个单词',112,41);}
+
+/* ===== 单词赛车大冒险 v16（2026-12-14 Joe：新游戏只进清单；参考高星开源项目机制思路
+   Phaser(41k★ MIT)/BrowserQuest(9.3k★)/LittleJS(4.4k★) 的场景循环/粒子/视差，代码美术全原创）
+   玩法：伪3D公路赛车，看中文提示，变道撞对英文单词牌加速，撞错减速；集齐目标词冲线。 */
+var rcv=document.getElementById('rcv'),rctx=rcv.getContext('2d');
+var RACE_LEVELS=[
+{name:'城市晨光',icon:'🏙️',sky:['#7ec8ff','#ffe9c4'],far:'#8fb6d9',ground:'#7fbf6a',road:'#4a4f5a',sc:'city',goal:2600,words:[['car','汽车'],['bus','公交车'],['road','道路'],['city','城市'],['shop','商店'],['park','公园'],['sun','太阳'],['happy','开心的'],['fast','快的'],['go','出发']]},
+{name:'海滨公路',icon:'🏖️',sky:['#6fd3ff','#e8fbff'],far:'#5fb8dd',ground:'#f2dd9b',road:'#555b66',sc:'beach',goal:2800,words:[['sea','大海'],['fish','鱼'],['boat','小船'],['shell','贝壳'],['wave','海浪'],['swim','游泳'],['blue','蓝色'],['sun','太阳'],['duck','鸭子'],['water','水']]},
+{name:'森林弯道',icon:'🌲',sky:['#a8e6c9','#f2ffe8'],far:'#5da873',ground:'#5da85f',road:'#4c5158',sc:'forest',goal:3000,words:[['tree','树'],['forest','森林'],['leaf','树叶'],['fox','狐狸'],['owl','猫头鹰'],['bear','熊'],['river','小河'],['green','绿色'],['bird','小鸟'],['camp','露营']]},
+{name:'沙漠夕阳',icon:'🏜️',sky:['#ffb26b','#ffe3ae'],far:'#d98a4b',ground:'#eec27a',road:'#5a5148',sc:'desert',goal:3200,words:[['desert','沙漠'],['camel','骆驼'],['cactus','仙人掌'],['sand','沙子'],['hot','炎热的'],['palm','棕榈树'],['water','水'],['sun','太阳'],['orange','橙色'],['brave','勇敢的']]},
+{name:'雪山飞驰',icon:'❄️',sky:['#cfeaff','#ffffff'],far:'#a9c8e8',ground:'#eef6ff',road:'#6b7686',sc:'snow',goal:3400,words:[['snow','雪'],['ice','冰'],['cold','寒冷的'],['winter','冬天'],['mountain','山'],['white','白色'],['scarf','围巾'],['snowman','雪人'],['ski','滑雪'],['star','星星']]},
+{name:'糖果小镇',icon:'🍬',sky:['#ffd6f2','#fff6e0'],far:'#f2a7d8',ground:'#b8e6a1',road:'#6a5a72',sc:'candy',goal:3600,words:[['candy','糖果'],['sweet','甜的'],['cookie','饼干'],['juice','果汁'],['apple','苹果'],['grape','葡萄'],['cake','蛋糕'],['milk','牛奶'],['pink','粉色'],['town','小镇']]},
+{name:'星空高速',icon:'🌌',sky:['#2b3a8f','#7d8fe8'],far:'#4a5aa8',ground:'#3d4a7a',road:'#333a4d',sc:'night',goal:3800,words:[['moon','月亮'],['night','夜晚'],['star','星星'],['light','光'],['dream','梦想'],['magic','魔法'],['music','音乐'],['dance','跳舞'],['friend','朋友'],['smile','微笑']]},
+{name:'彩虹终点',icon:'🌈',sky:['#aee3ff','#fff7d6'],far:'#9fd8ae',ground:'#8fd66d',road:'#4a4f5a',sc:'rainbow',goal:4000,words:[['rainbow','彩虹'],['red','红色'],['yellow','黄色'],['green','绿色'],['blue','蓝色'],['purple','紫色'],['color','颜色'],['winner','胜利者'],['champion','冠军'],['trophy','奖杯']]}];
+var rLv=0,rSave={unlock:1,best:{}};
+try{var rs=JSON.parse(localStorage.getItem('slsrace_progress')||'null');if(rs&&rs.unlock)rSave=rs;}catch(e){}
+function rPersist(){try{localStorage.setItem('slsrace_progress',JSON.stringify(rSave));}catch(e){}}
+var rDist=0,rSpeed=0,rX=0,rScore=0,rCombo=0,rRight=0,rWrong=0,rTime=0,rFrame=0,rPlaying=false,rFinished=false,rShake=0,rBoost=0,rTarget=null,rGate=null,rNextGate=0,rWordIdx=0,rParticles=[],rFloats=[],rScenery=[];
+function rPool(){return usingMy()?myWords:RACE_LEVELS[rLv].words;}
+function rMakeGate(){var pool=rPool();if(pool.length<3)pool=RACE_LEVELS[rLv].words;
+ var t=pool[rWordIdx%pool.length];rWordIdx++;rTarget=t;
+ var opts=[t],guard=0;
+ while(opts.length<3&&guard++<60){var c=pool[Math.floor(Math.random()*pool.length)];
+  if(opts.indexOf(c)<0)opts.push(c);}
+ opts.sort(function(){return Math.random()-.5;});
+ rGate={z:rDist+900,opts:opts,done:false};}
+function rHud(){var L=RACE_LEVELS[rLv];
+ $('rHudLv').textContent='第 '+(rLv+1)+' 关 · '+L.name;
+ $('rHudWord').textContent=rRight+' 对 / '+rWrong+' 错';
+ $('rHudScore').textContent=rScore;$('rHudCombo').textContent=rCombo;
+ $('rHudDist').textContent=Math.min(100,Math.floor(rDist/L.goal*100))+'%';
+ $('rTarget').textContent=rTarget?('🎯 找到：'+(rTarget[1]||rTarget[0])):'🎯 冲线！';}
+function rBuildBar(){var bar=$('rLvBar');bar.innerHTML='';
+ RACE_LEVELS.forEach(function(L,i){var b=document.createElement('button');
+  b.className='lvbtn'+(i===rLv?' on':'');
+  var ic=document.createElement('span');ic.className='ic';ic.textContent=L.icon;b.appendChild(ic);
+  b.appendChild(document.createTextNode(L.name));
+  var st=document.createElement('span');st.className='st';
+  st.textContent=rSave.best[i]?('★'.repeat(rSave.best[i])):(i>=rSave.unlock?'🔒':'');
+  b.appendChild(st);b.disabled=i>=rSave.unlock;
+  b.onclick=function(){startRace(i);};bar.appendChild(b);});}
+function startRace(i){rLv=i;rDist=0;rSpeed=0;rX=0;rScore=0;rCombo=0;rRight=0;rWrong=0;
+ rTime=0;rFrame=0;rPlaying=true;rFinished=false;rShake=0;rBoost=0;rWordIdx=0;
+ rParticles=[];rFloats=[];rScenery=[];
+ for(var s=0;s<26;s++)rScenery.push({z:s*160+80,side:s%2?1:-1,k:s%4,seed:Math.random()});
+ rMakeGate();$('rOverlay').className='overlay';rBuildBar();rHud();}
+function rFinish(){rFinished=true;rPlaying=false;var L=RACE_LEVELS[rLv];
+ var total=rRight+rWrong,acc=total?rRight/total:1;
+ var st=acc>=.9?3:(acc>=.65?2:1);rScore+=rCombo*10+200;
+ if(!rSave.best[rLv]||st>rSave.best[rLv])rSave.best[rLv]=st;
+ if(rLv+2>rSave.unlock&&rLv+1<RACE_LEVELS.length)rSave.unlock=rLv+2;
+ rPersist();rBuildBar();rHud();showWord('winner','胜利者');
+ $('rOvTitle').textContent=rLv>=RACE_LEVELS.length-1?'🏆 八关全通关，你是单词赛车王！':'冲线啦！🏁';
+ $('rOvStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('rOvText').textContent='答对 '+rRight+' 个、答错 '+rWrong+' 个，得分 '+rScore+' 分，用时 '+Math.floor(rTime/60)+' 秒。'+(st<3?'多撞对单词牌就能拿三星哦！':'太厉害了，几乎全对！');
+ $('rOvNext').style.display=rLv<RACE_LEVELS.length-1?'':'none';
+ $('rOverlay').className='overlay show';}
+function rBurst(x,y,cols,n){for(var i=0;i<n;i++)rParticles.push({x:x,y:y,vx:(Math.random()-.5)*7,vy:-Math.random()*6-1,life:34+Math.random()*20,c:cols[i%cols.length],r:2+Math.random()*4});}
+function rStep(){rFrame++;
+ if(wordTimer>0&&--wordTimer===0)$('wordpop').className='wordpop';
+ if(!rPlaying)return;rTime++;
+ var steer=0;if(keys.left)steer-=1;if(keys.right)steer+=1;
+ if(rDragX!==null){var want=(rDragX-W/2)/260;steer=Math.max(-1,Math.min(1,(want-rX)*3));}
+ rX=Math.max(-1.25,Math.min(1.25,rX+steer*.045*(0.6+rSpeed/14)));
+ var top=keys.dash||rBoost>0?17:11.5;
+ rSpeed+=(top-rSpeed)*.02;if(rBoost>0)rBoost--;
+ rDist+=rSpeed;if(rShake>0)rShake--;
+ rScenery.forEach(function(o){if(o.z<rDist-100){o.z+=26*160;o.side=Math.random()<.5?-1:1;o.k=Math.floor(Math.random()*4);}});
+ if(rGate&&!rGate.done&&rDist>=rGate.z){rGate.done=true;
+  var lane=rX<-0.38?-1:(rX>0.38?1:0),picked=rGate.opts[lane+1];
+  if(picked===rTarget){rRight++;rCombo++;var pts=100+Math.min(80,(rCombo-1)*20);
+   rScore+=pts;rBoost=110;rBurst(W/2+rX*250,400,['#ffd93c','#7ec850','#4da3ff','#ff7eb6'],26);
+   rFloats.push({x:W/2+rX*250,y:330,t:'+'+pts+(rCombo>1?' 连击×'+rCombo:''),life:55});
+   showWord(rTarget[0],rTarget[1]||'');}
+  else{rWrong++;rCombo=0;rSpeed=4;rShake=12;
+   rFloats.push({x:W/2+rX*250,y:330,t:'正确答案：'+rTarget[0],life:70});
+   showWord(rTarget[0],rTarget[1]||'',true);ding();}
+  if(rDist<RACE_LEVELS[rLv].goal-500)rMakeGate();else rTarget=null;}
+ rParticles=rParticles.filter(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;return --p.life>0;});
+ rFloats=rFloats.filter(function(f){f.y-=1.1;return --f.life>0;});
+ if(rDist>=RACE_LEVELS[rLv].goal)rFinish();
+ rHud();}
+var rDragX=null;
+function rProj(z){var d=Math.max(1,z-rDist),t=1/(1+d/260);
+ return{t:t,y:212+(540-212)*(1-t)*1.0,scale:t};}
+function rRoadCenter(y){var p=(y-212)/(540-212);
+ return W/2+Math.sin((rDist*.004)+(1-p)*2.2)*90*p-Math.sin(rDist*.004)*0;}
+function rDrawScenery(o,L){var d=o.z-rDist;if(d<-60||d>2600)return;
+ var t=1/(1+Math.max(0,d)/300),y=212+328*(1-t),cx=rRoadCenter(y);
+ var roadHalf=46+300*(1-t),x=cx+o.side*(roadHalf+70*t+40),s=.25+1.5*(1-t);
+ rctx.save();rctx.translate(x,y);rctx.scale(s,s);
+ rctx.fillStyle='rgba(0,0,0,.18)';rctx.beginPath();
+ rctx.moveTo(26,4);rctx.ellipse(0,4,26,7,0,0,7);rctx.fill();
+ if(L.sc==='city'){var h=90+o.k*28;rctx.fillStyle=['#d9e6f2','#f2d9c9','#c9e2d9','#e8d9f2'][o.k];
+  rctx.fillRect(-26,-h,52,h);rctx.fillStyle='rgba(255,220,120,.9)';
+  for(var wy=-h+12;wy<-12;wy+=18)for(var wx=-18;wx<18;wx+=16)if((wx+wy+o.k)%3)rctx.fillRect(wx,wy,9,11);
+  rctx.fillStyle='#8a5a3b';rctx.fillRect(-30,-h-8,60,9);}
+ else if(L.sc==='beach'||L.sc==='desert'){rctx.strokeStyle='#8a5a3b';rctx.lineWidth=7;
+  rctx.beginPath();rctx.moveTo(0,0);rctx.quadraticCurveTo(o.side*10,-46,o.side*20,-78);rctx.stroke();
+  rctx.strokeStyle=L.sc==='beach'?'#2e9e5b':'#3f9e4d';rctx.lineWidth=6;
+  for(var a=0;a<6;a++){rctx.beginPath();rctx.moveTo(o.side*20,-78);
+   rctx.quadraticCurveTo(o.side*20+Math.cos(a)*34,-96,o.side*20+Math.cos(a)*52,-76+Math.sin(a)*16);rctx.stroke();}}
+ else if(L.sc==='candy'){rctx.fillStyle='#fff';rctx.fillRect(-4,-72,8,72);
+  rctx.fillStyle=['#ff7eb6','#4da3ff','#ffd93c','#b388ff'][o.k];rctx.beginPath();
+  rctx.moveTo(30,-92);rctx.arc(0,-92,30,0,7);rctx.fill();
+  rctx.strokeStyle='#fff';rctx.lineWidth=6;rctx.beginPath();
+  rctx.moveTo(20,-92);rctx.arc(0,-92,20,.4,4.4);rctx.stroke();}
+ else{var pine=L.sc==='snow'||L.sc==='forest'||L.sc==='night';
+  rctx.fillStyle='#7a4a2b';rctx.fillRect(-5,-34,10,34);
+  if(pine){rctx.fillStyle=L.sc==='snow'?'#3f7d5c':'#2e7d46';
+   for(var lv=0;lv<3;lv++){var w2=42-lv*10,yy=-30-lv*30;
+    rctx.beginPath();rctx.moveTo(-w2,yy);rctx.quadraticCurveTo(0,yy-44,w2,yy);
+    rctx.quadraticCurveTo(0,yy-12,-w2,yy);rctx.fill();}
+   if(L.sc==='snow'){rctx.fillStyle='rgba(255,255,255,.85)';rctx.beginPath();
+    rctx.moveTo(16,-104);rctx.ellipse(0,-104,16,7,0,0,7);rctx.fill();}}
+  else{rctx.fillStyle=['#ff9ecb','#7ec850','#ffb84d','#b388ff'][o.k];
+   [[0,-74,34],[-24,-52,24],[24,-52,24]].forEach(function(c){rctx.beginPath();
+    rctx.moveTo(c[0]+c[2],c[1]);rctx.arc(c[0],c[1],c[2],0,7);rctx.fill();});}}
+ rctx.restore();}
+function rDrawCar(){var x=W/2+rX*250,y=452,tilt=(keys.left?-0.06:(keys.right?0.06:0));
+ rctx.save();rctx.translate(x,y+Math.sin(rFrame*.5)*1.5);rctx.rotate(tilt);
+ rctx.fillStyle='rgba(0,0,0,.30)';rctx.beginPath();
+ rctx.moveTo(96,52);rctx.ellipse(0,52,96,17,0,0,7);rctx.fill();
+ if(rBoost>0||keys.dash){var fl=34+Math.sin(rFrame*1.4)*10;
+  var fg=rctx.createLinearGradient(0,44,0,44+fl+30);
+  fg.addColorStop(0,'rgba(120,200,255,.95)');fg.addColorStop(.5,'rgba(255,170,60,.9)');fg.addColorStop(1,'rgba(255,90,60,0)');
+  rctx.fillStyle=fg;[-38,38].forEach(function(ex){rctx.beginPath();
+   rctx.moveTo(ex-13,44);rctx.lineTo(ex+13,44);rctx.lineTo(ex,44+fl+30);rctx.closePath();rctx.fill();});}
+ [-78,58].forEach(function(wx){rctx.fillStyle='#22262e';rctx.beginPath();
+  rctx.moveTo(wx+22,34);rctx.ellipse(wx,34,22,27,0,0,7);rctx.fill();
+  rctx.fillStyle='#cfd8e3';rctx.beginPath();rctx.moveTo(wx+10,34);
+  rctx.arc(wx,34,10,0,7);rctx.fill();});
+ var bg=rctx.createLinearGradient(0,-58,0,50);
+ bg.addColorStop(0,'#ff8a5c');bg.addColorStop(.55,'#f24d3d');bg.addColorStop(1,'#c22e2e');
+ rctx.fillStyle=bg;rctx.beginPath();
+ rctx.moveTo(-88,44);rctx.quadraticCurveTo(-92,4,-58,-8);rctx.lineTo(-40,-42);
+ rctx.quadraticCurveTo(0,-58,40,-42);rctx.lineTo(58,-8);
+ rctx.quadraticCurveTo(92,4,88,44);rctx.quadraticCurveTo(0,56,-88,44);rctx.fill();
+ rctx.fillStyle='rgba(255,255,255,.92)';rctx.fillRect(-14,-52,28,102);
+ var gg=rctx.createLinearGradient(0,-48,0,-6);
+ gg.addColorStop(0,'#bfeaff');gg.addColorStop(1,'#5aa7d6');
+ rctx.fillStyle=gg;rctx.beginPath();rctx.moveTo(-36,-40);
+ rctx.quadraticCurveTo(0,-52,36,-40);rctx.lineTo(44,-10);rctx.lineTo(-44,-10);
+ rctx.closePath();rctx.fill();
+ rctx.fillStyle='#fff6e8';rctx.beginPath();rctx.moveTo(21,-26);
+ rctx.ellipse(0,-26,21,24,0,0,7);rctx.fill();
+ rctx.fillStyle='#234';[-8,8].forEach(function(ex){rctx.beginPath();
+  rctx.moveTo(ex+3,-28);rctx.arc(ex,-28,3,0,7);rctx.fill();});
+ rctx.strokeStyle='#e86a17';rctx.lineWidth=3;rctx.beginPath();
+ rctx.moveTo(-7,-16);rctx.quadraticCurveTo(0,-11,7,-16);rctx.stroke();
+ rctx.fillStyle='#2b3a8f';rctx.fillRect(-92,-34,184,12);
+ rctx.fillRect(-70,-24,12,20);rctx.fillRect(58,-24,12,20);
+ rctx.fillStyle='#ffe98a';[-62,62].forEach(function(hx){rctx.beginPath();
+  rctx.moveTo(hx+17,26);rctx.ellipse(hx,26,17,10,0,0,7);rctx.fill();});
+ rctx.fillStyle='#fff';rctx.font='900 19px system-ui';rctx.textAlign='center';
+ rctx.fillText('GO!',0,42);
+ rctx.restore();}
+function rDraw(){var L=RACE_LEVELS[rLv];
+ rctx.save();if(rShake>0)rctx.translate((Math.random()-.5)*rShake,(Math.random()-.5)*rShake);
+ var sky=rctx.createLinearGradient(0,0,0,230);
+ sky.addColorStop(0,L.sky[0]);sky.addColorStop(1,L.sky[1]);
+ rctx.fillStyle=sky;rctx.fillRect(-16,-16,W+32,246);
+ if(L.sc==='night'){rctx.fillStyle='#fff';
+  for(var i=0;i<70;i++){var sx=(i*137)%W,sy=(i*53)%190;
+   rctx.beginPath();rctx.moveTo(sx+2,sy);rctx.arc(sx,sy,1.6,0,7);rctx.fill();}
+  rctx.fillStyle='#fff6c9';rctx.beginPath();rctx.moveTo(826,64);
+  rctx.arc(800,64,26,0,7);rctx.fill();}
+ else{var sg=rctx.createRadialGradient(810,64,8,810,64,110);
+  sg.addColorStop(0,'rgba(255,244,180,.95)');sg.addColorStop(1,'rgba(255,244,180,0)');
+  rctx.fillStyle=sg;rctx.beginPath();rctx.moveTo(920,64);rctx.arc(810,64,110,0,7);rctx.fill();
+  rctx.fillStyle='#fff3b0';rctx.beginPath();rctx.moveTo(842,64);rctx.arc(810,64,32,0,7);rctx.fill();}
+ if(L.sc==='rainbow'){['#ff6b6b','#ffb84d','#ffd93c','#7ec850','#4da3ff','#b388ff'].forEach(function(c,i){
+  rctx.strokeStyle=c;rctx.lineWidth=13;rctx.globalAlpha=.75;rctx.beginPath();
+  rctx.moveTo(480+330-i*14,214);rctx.arc(480,214,330-i*14,Math.PI,0);rctx.stroke();});
+  rctx.globalAlpha=1;}
+ rctx.fillStyle=L.far;rctx.beginPath();rctx.moveTo(-16,216);
+ for(var mx=0;mx<=W;mx+=80)rctx.quadraticCurveTo(mx+40,150+((mx*7)%54),mx+80,216);
+ rctx.lineTo(W+16,216);rctx.closePath();rctx.fill();
+ var gr=rctx.createLinearGradient(0,212,0,540);
+ gr.addColorStop(0,L.ground);gr.addColorStop(1,L.ground);
+ rctx.fillStyle=gr;rctx.fillRect(-16,212,W+32,344);
+ for(var stripe=0;stripe<14;stripe++){var zz=((stripe*220-(rDist%220))+220*14)%(220*14);
+  var tt=1/(1+zz/300),yy=212+328*(1-tt);
+  if(stripe%2===0){rctx.fillStyle='rgba(255,255,255,.07)';rctx.fillRect(-16,yy,W+32,Math.max(2,26*(1-tt)+3));}}
+ rctx.beginPath();
+ for(var yy2=540;yy2>=212;yy2-=16){var p=(yy2-212)/328,half=46+300*p,cx=rRoadCenter(yy2);
+  if(yy2===540)rctx.moveTo(cx-half,yy2);else rctx.lineTo(cx-half,yy2);}
+ for(var yy3=212;yy3<=540;yy3+=16){var p3=(yy3-212)/328,half3=46+300*p3;
+  rctx.lineTo(rRoadCenter(yy3)+half3,yy3);}
+ rctx.closePath();var rg=rctx.createLinearGradient(0,212,0,540);
+ rg.addColorStop(0,'#6a707c');rg.addColorStop(1,L.road);rctx.fillStyle=rg;rctx.fill();
+ for(var seg=0;seg<16;seg++){var dz=((seg*180-(rDist%180))+180*16)%(180*16);
+  var t4=1/(1+dz/300),y4=212+328*(1-t4),p4=(y4-212)/328,half4=46+300*p4,cx4=rRoadCenter(y4);
+  rctx.fillStyle=seg%2?'#ff5964':'#ffffff';
+  rctx.fillRect(cx4-half4-14*p4-3,y4,14*p4+4,Math.max(2,20*p4));
+  rctx.fillRect(cx4+half4-1,y4,14*p4+4,Math.max(2,20*p4));
+  if(seg%2===0){rctx.fillStyle='rgba(255,255,255,.92)';
+   [-0.34,0.34].forEach(function(off){rctx.fillRect(cx4+off*half4*1.45-3*p4,y4,Math.max(2,7*p4),Math.max(2,22*p4));});}}
+ var sorted=rScenery.slice().sort(function(a,b){return b.z-a.z;});
+ sorted.forEach(function(o){rDrawScenery(o,L);});
+ if(rGate&&!rGate.done){var gd=rGate.z-rDist;
+  if(gd<2600){var gt=1/(1+Math.max(0,gd)/300),gy=212+328*(1-gt);
+   var gcx=rRoadCenter(gy),ghalf=46+300*(1-gt),gs=.3+1.15*(1-gt);
+   rGate.opts.forEach(function(w,oi){var lane=oi-1,x=gcx+lane*ghalf*.72;
+    rctx.save();rctx.translate(x,gy);rctx.scale(gs,gs);
+    rctx.fillStyle='rgba(0,0,0,.22)';rctx.beginPath();
+    rctx.moveTo(58,4);rctx.ellipse(0,4,58,10,0,0,7);rctx.fill();
+    rctx.fillStyle='#8a5a3b';rctx.fillRect(-4,-58,8,58);
+    var wg=rctx.createLinearGradient(0,-128,0,-54);
+    wg.addColorStop(0,'#ffffff');wg.addColorStop(1,'#ffe9b8');
+    rctx.fillStyle=wg;rctx.strokeStyle='#e86a17';rctx.lineWidth=5;
+    rctx.beginPath();if(rctx.roundRect)rctx.roundRect(-72,-128,144,74,18);else rctx.rect(-72,-128,144,74);
+    rctx.fill();rctx.stroke();
+    rctx.fillStyle='#c2410c';rctx.textAlign='center';
+    var fs=w[0].length>8?26:(w[0].length>6?32:38);
+    rctx.font='900 '+fs+'px system-ui';rctx.fillText(w[0],0,-80);
+    rctx.restore();});}}
+ rDrawCar();
+ rParticles.forEach(function(p){rctx.globalAlpha=Math.max(0,p.life/40);
+  rctx.fillStyle=p.c;rctx.beginPath();rctx.moveTo(p.x+p.r,p.y);
+  rctx.arc(p.x,p.y,p.r,0,7);rctx.fill();});
+ rctx.globalAlpha=1;rctx.textAlign='center';rctx.font='900 26px system-ui';
+ rFloats.forEach(function(f){rctx.fillStyle='rgba(255,255,255,.92)';
+  rctx.fillText(f.t,f.x+2,f.y+2);rctx.fillStyle='#e86a17';rctx.fillText(f.t,f.x,f.y);});
+ var spd=Math.round(rSpeed*9);
+ rctx.fillStyle='rgba(20,30,50,.55)';rctx.beginPath();
+ if(rctx.roundRect)rctx.roundRect(W-158,14,144,54,16);else rctx.rect(W-158,14,144,54);
+ rctx.fill();rctx.fillStyle='#fff';rctx.font='900 30px system-ui';
+ rctx.fillText(spd+' km/h',W-86,50);
+ rctx.restore();}
+
 function showScreen(name){screen=name;
  $('gameList').style.display=name==='list'?'':'none';
  $('eggSection').style.display=name==='egg'?'':'none';
  $('forestSection').style.display=name==='forest'?'':'none';
- var slot=name==='forest'?$('forestWordSlot'):$('eggWordSlot');
+ $('raceSection').style.display=name==='race'?'':'none';
+ var slot=name==='forest'?$('forestWordSlot'):(name==='race'?$('raceWordSlot'):$('eggWordSlot'));
  slot.appendChild($('wordBar'));slot.appendChild($('wordPanel'));
  $('wordpop').style.display=name==='list'?'none':'';
  if(name==='forest')fcv.parentNode.appendChild($('wordpop'));
+ else if(name==='race')rcv.parentNode.appendChild($('wordpop'));
  else if(name==='egg')cv.parentNode.appendChild($('wordpop'));
  if(name==='egg'){$('pageTitle').textContent='🥚 圣类思蛋仔大闯关';
   $('pageSub').textContent='跑一跑、跳一跳，收集星星学单词，冲到终点旗子就过关！';}
  else if(name==='forest'){$('pageTitle').textContent='🌲 地图森林';
   $('pageSub').textContent='20 关魔幻仙境：过仙桥、找宝箱、躲蜜蜂，收集全部单词！';}
+ else if(name==='race'){$('pageTitle').textContent='🏎️ 单词赛车大冒险';
+  $('pageSub').textContent='看中文提示，变道撞对英文单词牌，加速连击冲线！';}
  else{$('pageTitle').textContent='🎮 圣类思游戏乐园';
   $('pageSub').textContent='选一个游戏，边玩边学英语！';}
  keys.left=keys.right=keys.up=keys.down=keys.dash=false;
@@ -1948,7 +2215,7 @@ function showScreen(name){screen=name;
  var bj0=$('btnJ');if(bj0)bj0.classList.remove('pressed');
  joyVec.active=false;joyVec.id=null;joyVec.x=joyVec.y=joyVec.mag=0;
  window.scrollTo(0,0);}
-function restartCurrent(){if(screen==='forest')startForest(fLv);else startLevel(lv);}
+function restartCurrent(){if(screen==='forest')startForest(fLv);else if(screen==='race')startRace(rLv);else startLevel(lv);}
 /* ===== 输入 ===== */
 /* 首次触摸/点击/按键就在手势里解锁 iOS 语音，之后游戏循环里朗读才有声 */
 document.addEventListener('pointerdown',unlockSpeech);
@@ -1970,11 +2237,11 @@ document.addEventListener('keydown',function(e){unlockSpeech();
  var k=e.key.length===1?e.key.toLowerCase():e.key;
  if(k==='ArrowLeft'||k==='a'){kbDir.left=true;syncDirKeys();}
  if(k==='ArrowRight'||k==='d'){kbDir.right=true;syncDirKeys();}
- if(screen==='forest'){
+ if(screen==='forest'||screen==='race'){
   if(k==='ArrowUp'||k==='w'){keys.up=true;e.preventDefault();}
   if(k==='ArrowDown'||k==='s'){keys.down=true;e.preventDefault();}
   if(k==='Shift'||k===' '){keys.dash=true;e.preventDefault();}
- }else if(k==='ArrowUp'||k==='w'||k===' '){kbJumpHeld=true;
+ }else if(screen==='egg'&&(k==='ArrowUp'||k==='w'||k===' ')){kbJumpHeld=true;
   $('btnJ').classList.add('pressed');if(!e.repeat)jump();e.preventDefault();}});
 document.addEventListener('keyup',function(e){if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;
  var k=e.key.length===1?e.key.toLowerCase():e.key;
@@ -2122,6 +2389,16 @@ document.addEventListener('selectstart',function(e){
  e.preventDefault();});
 $('btnPlayEgg').onclick=function(){unlockSpeech();showScreen('egg');startLevel(lv);};
 $('btnPlayForest').onclick=function(){unlockSpeech();showScreen('forest');startForest(fLv);};
+$('btnPlayRace').onclick=function(){unlockSpeech();showScreen('race');startRace(rLv);};
+$('btnBackRace').onclick=function(){showScreen('list');};
+$('rOvNext').onclick=function(){if(rLv<RACE_LEVELS.length-1)startRace(rLv+1);};
+$('rOvRetry').onclick=function(){startRace(rLv);};
+bindBtn('btnRL',function(){kbDir.left=true;syncDirKeys();},function(){kbDir.left=false;syncDirKeys();});
+bindBtn('btnRR',function(){kbDir.right=true;syncDirKeys();},function(){kbDir.right=false;syncDirKeys();});
+bindBtn('btnRBoost',function(){keys.dash=true;},function(){keys.dash=false;});
+rcv.addEventListener('pointerdown',function(e){unlockSpeech();var r=rcv.getBoundingClientRect();rDragX=(e.clientX-r.left)/r.width*960;try{rcv.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();});
+rcv.addEventListener('pointermove',function(e){if(rDragX===null)return;var r=rcv.getBoundingClientRect();rDragX=(e.clientX-r.left)/r.width*960;e.preventDefault();});
+['pointerup','pointercancel','lostpointercapture'].forEach(function(t){rcv.addEventListener(t,function(){rDragX=null;});});
 $('btnBackEgg').onclick=function(){showScreen('list');};
 $('btnBackForest').onclick=function(){showScreen('list');};
 $('fOvNext').onclick=function(){if(fLv<FOREST_LEVELS.length-1)startForest(fLv+1);};
@@ -2143,7 +2420,7 @@ $('btnClearWords').onclick=function(){myWords=[];useMy=false;
 $('btnSaveWords').onclick=function(){var r=parseWords($('taWords').value);
  if(r.words.length<3){$('wordMsg').textContent='只认出 '+r.words.length+' 个词，至少要 3 个才能启用哦。先继续用内置单词，补几个词再保存吧！';return;}
  myWords=r.words;useMy=true;persistWords();updateWordUI();restartCurrent();
- $('wordMsg').textContent='✅ 已保存 '+r.words.length+' 个词，蛋仔星星和地图森林开始用你的词表啦！'
+ $('wordMsg').textContent='✅ 已保存 '+r.words.length+' 个词，蛋仔星星、地图森林和单词赛车开始用你的词表啦！'
   +(r.auto?(' 其中 '+r.auto+' 个自动补了中文。'):'')
   +(r.dup?(' 跳过重复 '+r.dup+' 个。'):'')
   +(r.bad?(' 有 '+r.bad+' 行没认出来，已跳过。'):'');};
@@ -2151,6 +2428,7 @@ updateWordUI();
 updateSoundUI();
 startLevel(0);
 startForest(0);
+startRace(0);
 showScreen('list');
 loop();
 </script>
