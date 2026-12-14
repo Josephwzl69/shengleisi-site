@@ -230,9 +230,8 @@ button:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
 </div></div>
 </div>
 <div class="touch" aria-label="赛车触屏操作">
-<div class="grp dirgrp"><button type="button" class="tbtn" id="btnRL" aria-label="向左变道">◀</button><button type="button" class="tbtn" id="btnRR" aria-label="向右变道">▶</button></div>
-<p class="hint" style="margin:0;align-self:center">看上方中文，变道撞对英文牌<br>也可以在赛道上按住左右拖动</p>
-<div class="grp"><button type="button" class="tbtn" id="btnRFwd" aria-label="向前">⬆️<span>向前</span></button><button type="button" class="tbtn dash" id="btnRBoost" aria-label="加速">💨<span>加速</span></button></div>
+<div style="display:flex;flex-direction:column;gap:8px;pointer-events:auto"><button type="button" class="tbtn" id="btnRFwd" aria-label="向前" style="align-self:center">⬆️<span>向前</span></button><div class="grp dirgrp"><button type="button" class="tbtn" id="btnRL" aria-label="向左变道">◀</button><button type="button" class="tbtn" id="btnRR" aria-label="向右变道">▶</button></div></div>
+<div class="grp"><button type="button" class="tbtn dash" id="btnRBoost" aria-label="加速">💨<span>加速</span></button></div>
 </div>
 </div>
 <p class="hint">蛋仔：← → 移动，空格跳跃（连按两下二段跳，按住跳更高、松开小跳）· 手机左手方向键可滑动换向、右手跳跃 · 地图森林：方向键/摇杆走路，按住冲刺加速 · 单词赛车：按住⬆️向前（或↑键），← → 变道，空格/加速冲刺，撞对英文牌<br>
